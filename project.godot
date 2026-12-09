@@ -1,0 +1,38 @@
+config_version=5
+
+[application]
+config/name="Another Day of the Grind"
+config/name_localized={"en": "Another Day of the Grind", "zh": "牛马的一天", "zh_CN": "牛马的一天", "zh_TW": "牛马的一天"}
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/IdleRoom"
+run/main_scene="res://scenes/desktop.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+run/max_fps=30
+run/low_processor_mode=true
+
+[display]
+window/energy_saving/keep_screen_on=false
+window/size/viewport_width=560
+window/size/viewport_height=176
+window/size/resizable=false
+window/size/borderless=true
+window/size/transparent=true
+window/size/always_on_top=true
+window/size/no_focus=true
+window/per_pixel_transparency/allowed=true
+window/subwindows/embed_subwindows=false
+
+[internationalization]
+locale/translations=PackedStringArray("res://locale/en.po", "res://locale/zh_CN.po", "res://locale/zh_TW.po")
+locale/fallback="zh_CN"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+viewport/transparent_background=true
+environment/defaults/default_clear_color=Color(0, 0, 0, 0)
+textures/default_filters/use_nearest_mipmap_filter=false
+textures/vram_compression/import_etc2_astc=true
+
+[weather]
+met_contact="https://github.com/weather401/another-day-of-the-grind"

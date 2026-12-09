@@ -1,0 +1,9 @@
+.godot/
+exports/
+reports/
+__pycache__/
+.DS_Store
+native/macos/activity.gdextension
+native/macos/activity.gdextension.uid
+native/macos/libidle_room_activity.dylib
+native/macos/idleroom-activity-*/

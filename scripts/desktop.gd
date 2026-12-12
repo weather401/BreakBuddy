@@ -372,6 +372,14 @@ func _primary_screen() -> int:
 	return maxi(0, DisplayServer.get_primary_screen())
 
 
+func _display_density(screen: int) -> float:
+	# macOS window sizes and screen rectangles use the process-wide coordinate scale.
+	# The per-screen backing scale can change while the login session is starting.
+	if OS.get_name() == "macOS":
+		return maxf(1.0, DisplayServer.screen_get_max_scale())
+	return maxf(1.0, DisplayServer.screen_get_scale(screen))
+
+
 func _restore_position(saved_position: Variant) -> void:
 	var screens := _screen_rects()
 	var identifiers := _screen_identifiers(screens.size())
@@ -438,7 +446,7 @@ func _apply_layout(keep_position := false, screen := -1, keep_origin := false) -
 	if native_desktop:
 		active_screen = maxi(0, overlay.current_screen) if screen < 0 else screen
 		active_usable = DisplayServer.screen_get_usable_rect(active_screen)
-		active_density = maxf(1.0, DisplayServer.screen_get_scale(active_screen))
+		active_density = _display_density(active_screen)
 	_resize_overlay(base, pivot, Vector2(old_bounds.position) + Vector2(old_bounds.size) * pivot, keep_position)
 	room.set_work_music(_work_music())
 	room.show_layout(layout, companion, activity, _apartment_pose())
@@ -511,8 +519,13 @@ func _refresh_display(moved_by_user := false) -> void:
 		var preferred := identifiers.find(_preferred_display_id)
 		selected = preferred if preferred >= 0 else _primary_screen()
 	var changed_display := identifiers[selected] != _active_display_id
+	var base := RoomArt.layout_size(layout, theme)
+	var density := _display_density(selected)
+	var expected_scale := Geometry.scene_scale(base, screens[selected].size, density, _size_percent())
+	var expected_size := Vector2i((Vector2(base) * expected_scale).ceil())
+	var changed_size: bool = overlay.size != expected_size or not room.scale.is_equal_approx(Vector2.ONE * expected_scale)
 	if changed_display or selected != active_screen or screens[selected] != active_usable or (
-			not is_equal_approx(DisplayServer.screen_get_scale(selected), active_density)):
+			not is_equal_approx(density, active_density)) or changed_size:
 		_active_display_id = identifiers[selected]
 		_apply_layout(moved_by_user, selected)
 		if not moved_by_user and not _position_is_locked_anchor() and not _restore_display_slot():
@@ -984,7 +997,7 @@ func _process(_delta: float) -> void:
 func _open_desk_menu(position: Vector2i) -> void:
 	var screen := DisplayServer.get_screen_from_rect(Rect2i(position, Vector2i.ONE))
 	var usable := DisplayServer.screen_get_usable_rect(screen) if screen >= 0 else Rect2i()
-	var density := maxf(1.0, DisplayServer.screen_get_scale(screen)) if screen >= 0 else active_density
+	var density := _display_density(screen) if screen >= 0 else active_density
 	if not usable.has_area():
 		usable = _scene_usable_rect()
 	_rebuild_menu()
@@ -1059,7 +1072,7 @@ func _open_status_menu(_mouse_button: int, mouse_position: Vector2i) -> void:
 	var usable := DisplayServer.screen_get_usable_rect(screen) if screen >= 0 else active_usable
 	if not usable.has_area():
 		usable = _scene_usable_rect()
-	var density := maxf(1.0, DisplayServer.screen_get_scale(screen)) if screen >= 0 else active_density
+	var density := _display_density(screen) if screen >= 0 else active_density
 	status_menu.theme = SettingsTheme.room_menu(DisplayServer.is_dark_mode(), density)
 	_update_status_menu_icons(DisplayServer.is_dark_mode(), density)
 	var size := _fit_popup(status_menu, usable)

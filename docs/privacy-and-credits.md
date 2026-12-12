@@ -2,17 +2,41 @@
 
 ## 隐私
 
-- **前台应用**。应用在本机读取前台应用标识，以决定桌宠在电脑前的动作。联动无需录屏、辅助功能或输入监控权限。
-- **每日统计**。运行期间按本地日期保存工作、娱乐和休息时长，以及键盘按下和鼠标点击的总数。键盘计数使用系统提供的累计值。可在「高级 → 使用统计」导出时长 CSV 或清空时长记录。
-- **当地天气**。默认关闭。可手动选择城市或坐标，也可以主动请求一次系统定位。查询时，MET Norway 会收到用于查询的坐标与请求 IP。离线天气预览可直接使用。
-- **软件更新**。支持应用内更新的发布构建从 GitHub 获取版本信息。登录时启动由用户在设置中开启。
+应用在你的 Mac 上识别前台应用、驱动角色动作并累计每日统计。键鼠总次数、活动时长、自定义联动规则和偏好设置保存在本机，应用不会将这些记录上传给开发者或其他服务器。
+
+| 信息 | 用途与保存方式 |
+| --- | --- |
+| 前台应用名称和标识 | 在本机选择电脑桌前的活动。你配置的应用规则保存在本机。 |
+| 键盘按下、鼠标点击累计次数和空闲时间 | 使用 macOS 系统计数驱动动作和当天统计。统计只保存总次数。 |
+| 活动时长和近期角色动作 | 在本机保存工作、娱乐、休息时长和近期角色活动。时长可在「高级 → 使用统计」导出 CSV 或清空。 |
+| 窗口边界、屏幕标识和会话状态 | 判断全屏、锁屏和息屏，并恢复不同布局的位置和大小。屏幕标识与位置偏好保存在本机。 |
+
+键盘计数通过 macOS 累计计数接口完成，应用不会把键入文字、具体按键内容、密码、网页内容或鼠标点击对象记录进统计。前台应用联动和全屏判断无需录屏、辅助功能或输入监控权限。
+
+当地天气默认关闭。离线模拟天气直接在本机显示。主动开启当地天气后，MET Norway 会收到所选坐标、应用的通用天气请求标识和请求 IP。城市名称搜索在本机完成。选择系统定位时，会请求一次位置，并在本机将经纬度取整到小数点后一位。可手动选择城市或坐标。
+
+软件更新从 GitHub 及其下载服务获取版本清单和安装包，这些服务会收到正常联网请求的 IP 等连接信息。天气与更新请求不包含本机的键鼠计数、活动记录或自定义应用规则。
+
+登录时启动由用户主动开启，由 macOS 登录项管理。用户手动导出 CSV、提交问题或分享截图时，可自行选择需要分享的内容。
 
 ## English
 
-- **Foreground apps.** The app processes the foreground app identifier locally to select a computer-side action. App following requires no Screen Recording, Accessibility, or Input Monitoring permission.
-- **Daily totals.** While running, the app stores work, leisure, and rest durations by local date, along with aggregate key press and mouse click counts. Keyboard counts come from a macOS counter that exposes no typed text. Export or clear duration records in **Advanced → Activity Stats**.
-- **Local weather.** Off by default. Pick a city or coordinates manually, or explicitly request a one-time system location. MET Norway receives the forecast coordinates and request IP. Offline weather previews are available.
-- **Updates and startup.** Builds with in-app updates fetch release information from GitHub. Launch at login is opt-in.
+Foreground app recognition, character behavior, and daily statistics are processed on your Mac. Input totals, activity durations, custom app rules, and preferences are stored locally. The app does not upload these records to the developer or other servers.
+
+| Information | Purpose and storage |
+| --- | --- |
+| Foreground app name and identifier | Choose computer-side activities locally. Custom rules are saved locally. |
+| Aggregate key press and mouse click counts, and idle time | Drive animation and daily totals through macOS counters. Only aggregate counts enter the statistics. |
+| Activity durations and recent character actions | Keep local work, leisure, and rest records. Export or clear duration totals in Advanced → Activity Stats. |
+| Window bounds, display identifier, and session state | Detect fullscreen, lock, and sleep, and restore layout placement and size. Display and position preferences are saved locally. |
+
+Input statistics exclude typed text, individual key contents, passwords, page content, and click targets. App following and fullscreen detection require no Screen Recording, Accessibility, or Input Monitoring permission.
+
+The local forecast is off by default. Offline weather previews run locally. When you enable the forecast, MET Norway receives the selected coordinates, the app's generic weather request identifier, and the request IP. City name search runs locally. System location is requested once when you choose it, and coordinates are rounded to one decimal place on your Mac. You may also select a city or coordinates manually.
+
+Update checks and downloads contact GitHub and its download services. These services receive connection information such as the request IP. Weather and update requests do not contain your input totals, activity records, or custom app rules.
+
+Launch at login is opt-in and managed by macOS. You choose what to share when exporting CSV files, reporting an issue, or sharing screenshots.
 
 ## 源码许可 / Source code license
 

@@ -1,46 +1,120 @@
 # Another Day of the Grind
 
-[简体中文](README.md) · [Download for macOS](https://github.com/weather401/another-day-of-the-grind/releases) · [Report an issue](https://github.com/weather401/another-day-of-the-grind/issues)
+**A little corner of your desktop with a life of its own.**
 
-**A tiny pixel-art desk companion for work, breaks, and the hours in between.**
+While you work at your computer, your companion settles in at theirs. Back at the desktop, they might get a drink, rest, or watch the view. A cat and dog wander nearby, and the city outside changes from dawn to night, rain to snow.
 
-Open your editor, and your companion settles in at its own computer. Return to the desktop, and it finds something else to do. Send it to the window for a breather, or give the cat some attention.
+[Download for macOS](https://github.com/weather401/another-day-of-the-grind/releases/latest) · [简体中文](README.md) · [Report an issue](https://github.com/weather401/another-day-of-the-grind/issues)
 
-![A macOS screenshot of two coworkers at their desks in the Cloudview Office, with a city skyline outside](docs/screenshots/cloudview-office.webp)
+macOS 13+ · Universal build for Apple silicon and Intel · English and Chinese · Developer ID signed and Apple notarized
 
-*Cloudview Office · macOS screenshot*
+![Two coworkers in the Cloudview Office, with city lights outside at night](docs/screenshots/office-night.webp)
 
-## Two rooms, two daily routines
+## A room to make your own
 
-| Room | Things to try |
+Choose the boy or girl in the Cozy Room. Each has different furniture, colors, and decorations. Keep a cat, a dog, or both. Your companion can work, watch TV, play games, listen to music in bed, or pause at the window.
+
+![The girl's Cozy Room with pink curtains, flowers, a desk, and both pets](docs/screenshots/cozy-girl-day.webp)
+
+![The boy's Cozy Room with blue bedding and space decorations](docs/screenshots/cozy-boy-day.webp)
+
+Click a pet to see its response, refill the food and water bowls, or click the cup at the desk. Small everyday interactions make the room feel lived in.
+
+## A different view throughout the day
+
+Follow your Mac's local time or hold the scene at your favorite time of day. The same room moves through a pink dawn, a bright afternoon, warm evening lamps, and a city after dark.
+
+| Dawn | Day |
 | --- | --- |
-| **Cozy Room** | Choose a character and keep a cat, a dog, or both. Click the pets to see how they respond, refill their bowls, or have your companion watch TV, play a game, listen to music in bed, or look out the window. |
-| **Cloudview Office** | Pick one of two coworkers to control. The other has a routine of their own, from typing to getting a drink or heading to the window. Rest at your desk or walk over to the sofa for a nap. |
+| ![The girl's room at dawn](docs/screenshots/cozy-girl-dawn.webp) | ![The girl's room during the day](docs/screenshots/cozy-girl-day.webp) |
 
-![Cozy Room artwork preview with a character at the desk beside a furnished living area](docs/screenshots/cozy-room-preview.webp)
+| Dusk | Night |
+| --- | --- |
+| ![Warm lamps and evening sky](docs/screenshots/cozy-girl-dusk.webp) | ![City lights outside at night](docs/screenshots/cozy-girl-night.webp) |
 
-*Cozy Room · scene artwork preview*
+Try clear skies, clouds, fog, three rain intensities, sleet, snow, and thunderstorms with offline weather previews. Enable the local forecast whenever you want it.
 
-## Make it part of your workday
+| Rain at home | Snow at home |
+| --- | --- |
+| ![Rain outside the Cozy Room](docs/screenshots/cozy-girl-rain.webp) | ![Snow outside the Cozy Room](docs/screenshots/cozy-girl-snow.webp) |
 
-- **Follow the foreground app.** The character acts out supported computer-side activities as you switch between work, media, and game apps. Back at the desktop, it can pick a break activity. Add your own app rules to customize the behavior.
-- **Take over any time.** Choose an action from the quick toolbar in Manual mode, or send your companion on a 30-second window break before it resumes following apps.
-- **Fit it around your windows.** Full mode shows the whole room. Mini mode focuses on the active area. Drag or resize the companion and use click-through when you need the space.
-- **Watch the light and weather change.** The scene follows local time from dawn to night. Try rain or snow offline, or enable the optional local forecast.
-- **See how the day went.** Overview shows daily key press and mouse click totals. Activity Stats tracks work, leisure, and rest while the app runs and can export daily totals to CSV.
+On suitable evenings, a brief fireworks display may appear outside. Your companion can take a minute to watch, then return to their previous activity.
 
-![An early Cozy Room Mini render showing a desk and both pets](docs/screenshots/cozy-room-mini-preview.png)
+## Share the Cloudview Office
 
-*Mini layout · early development render*
+Two desks, two coworkers, and a wide city view. Control one coworker while the other follows their own routine. Take a rest at the desk or walk to the sofa for a nap.
 
-## Install and get started
+![Two coworkers at their desks in the daytime office](docs/screenshots/office-day.webp)
 
-1. Choose the macOS ZIP on [GitHub Releases](https://github.com/weather401/another-day-of-the-grind/releases). The app requires **macOS 13 or later** and targets Apple silicon and Intel Macs.
-2. Unzip it, move **Another Day of the Grind.app** to Applications, and open it from Finder.
-3. Use the menu bar paw icon to open **Settings → Appearance** and choose a scene, layout, and language. Hover near the top or bottom center of the scene to reveal the quick toolbar.
+| A rainy workday | Snow beyond the glass |
+| --- | --- |
+| ![Rain falling outside the office windows](docs/screenshots/office-rain.webp) | ![Snow outside the office](docs/screenshots/office-snow.webp) |
 
-Activity totals and input counts are stored on your Mac. The local forecast is optional. See [privacy and credits](docs/privacy-and-credits.md#english).
+## Full or Mini, wherever it fits
+
+Full mode shows the whole room. Mini focuses on the active area, keeping your companion close while leaving more space for your windows.
+
+| Cozy Room · Mini | Cloudview Office · Mini |
+| --- | --- |
+| ![The current Mini Cozy Room with the girl and both pets](docs/screenshots/mini-cozy-girl.webp) | ![The current Mini Office with two desks and the full window view](docs/screenshots/mini-office.webp) |
+
+- Drag the companion around. Full and Mini remember their own size and placement.
+- Set the scene size from 70% to 150%, or drag its resize corner.
+- Turn on click-through and use the menu bar paw icon to reach Settings.
+- Hover near the top or bottom center of the scene for quick actions, characters, and weather.
+
+## A companion for your workday
+
+| Feature | What to try |
+| --- | --- |
+| Foreground app following | Computer-side work, media, music, and supported game activities. Back at the desktop, the character can choose a break. |
+| Manual activities | Choose work, leisure, or rest yourself, or take a temporary 30-second window break. |
+| Custom app rules | Assign activities to the apps you use. |
+| Daily totals | See aggregate key presses, mouse clicks, and daily work, leisure, and rest durations. Export duration totals to CSV. |
+| Sound and appearance | Adjust input, pet, and weather sound levels independently. Choose light, dark, or system settings appearance. |
+| Launch at login | Enable it in Settings when you want the companion to start with your Mac. |
+
+| Scene and display settings | Behavior and sound preferences |
+| --- | --- |
+| ![Appearance settings for scene, character, layout, size, time, and language](docs/screenshots/settings-appearance.webp) | ![Preferences for behavior, placement, and sounds](docs/screenshots/settings-preferences.webp) |
+
+<details>
+<summary>See custom application rules</summary>
+
+![Application rules grouped by work, video, games, and music](docs/screenshots/settings-rules.webp)
+
+</details>
+
+The settings screenshots above show the Chinese interface. The app also supports English.
+
+## Privacy and local data
+
+**Foreground app recognition happens on your Mac. Input totals, activity durations, app rules, and preferences stay on your Mac. The app does not upload these records to the developer or other servers.**
+
+| Information used | Purpose and storage |
+| --- | --- |
+| Foreground app name and identifier | Choose the companion's activity locally. Your custom app rules are saved locally. |
+| Aggregate key press and mouse click counts, and idle time | Drive animations and daily totals using macOS counters. Typed text, individual key contents, and click targets are excluded from those totals. |
+| Activity durations and recent character actions | Keep local work, leisure, and rest records. Export or clear duration totals yourself. |
+| Window bounds, display, and session state | Detect fullscreen, lock, and sleep, and restore placement and size. App following requires no Screen Recording, Accessibility, or Input Monitoring permission. |
+
+**Use online features when you choose.** The local forecast is off by default. When enabled, it sends the selected coordinates to MET Norway, which also receives the request IP. Choosing system location makes a one-time request and rounds coordinates to one decimal place locally. You can also select a city manually or keep using offline previews.
+
+Update checks and downloads connect to GitHub and its download services. Weather and update requests do not include your input counts, activity records, or app rules. Launch at login is enabled by you in Settings.
+
+See [privacy and credits](docs/privacy-and-credits.md#english) for details.
+
+## Your first few minutes
+
+1. Download the macOS ZIP from [Releases](https://github.com/weather401/another-day-of-the-grind/releases/latest), unzip it, move **Another Day of the Grind.app** to Applications, and open it from Finder.
+2. Use the menu bar paw icon to open **Settings → Appearance**, then choose your room, character, and layout.
+3. Switch to your editor or a media app, then back to the desktop. You can also choose an activity in Manual mode.
+4. Try a rainy window or snow, click a pet or the desk cup, and take a little break.
+
+If you have an older test build, install the latest ZIP manually once to adopt the production update key. Subsequent releases can use **Check for Updates**.
 
 ## Development and feedback
 
-Build the Godot project and its native macOS extension with the [build guide](docs/development.md). The project source code uses the [MIT License](LICENSE). See the [credits](docs/privacy-and-credits.md) for third-party dependencies, assets, and documentation references. For bug reports, include the app version, macOS version, Mac chip, and steps to reproduce. [Open an issue](https://github.com/weather401/another-day-of-the-grind/issues)
+Source code is available under the [MIT License](LICENSE). Follow the [build guide](docs/development.md) for Godot and the native macOS extension. [Credits](docs/privacy-and-credits.md) list the engine, audio, weather data, and documentation references.
+
+[Open an issue](https://github.com/weather401/another-day-of-the-grind/issues) with suggestions or a bug report. Include the app version, macOS version, chip type, and steps to reproduce.

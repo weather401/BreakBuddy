@@ -74,6 +74,20 @@ Full mode shows the whole room. Mini focuses on the active area, keeping your co
 | Sound and appearance | Adjust input, pet, and weather sound levels independently. Choose light, dark, or system settings appearance. |
 | Launch at login | Enable it in Settings when you want the companion to start with your Mac. |
 
+### A little companion with a state of their own
+
+![Detail of the Overview character card showing the current action, Mood, Energy, and Focus](docs/screenshots/settings-character-status-en.webp)
+
+**Settings → Overview** shows your character's portrait, current action, and whether actions are controlled manually or switched automatically. Three meters change gradually with the character's activities:
+
+| Character state | How it changes |
+| --- | --- |
+| Mood | Work slowly drains it; leisure, breaks, and scene interactions help it recover. |
+| Energy | Work and games use energy; rest, music, and sleep restore it. Work-related drain is paced around an eight-hour workday. |
+| Focus | Builds during work and eases during downtime. Low energy also slows its growth. |
+
+These are **virtual character stats**, not assessments of your emotions, health, or productivity. Overview also shows today's keyboard and mouse totals and recent character activities; activity durations are accumulated by day separately. These records stay on your Mac.
+
 | Scene and display settings | Behavior and sound preferences |
 | --- | --- |
 | ![Appearance settings for scene, character, layout, size, time, and language](docs/screenshots/settings-appearance.webp) | ![Preferences for behavior, placement, and sounds](docs/screenshots/settings-preferences.webp) |

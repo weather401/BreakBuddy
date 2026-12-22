@@ -2,23 +2,20 @@
 
 **You keep an eye on the deadline. Your buddy keeps an eye on the sunset.**
 
-A pixel-art companion that lives in the corner of your Mac. Open your editor and your buddy pulls up a chair. Switch back to the desktop and they might wander over to the window. Looks like the other coworker has the late shift.
+A pixel-art companion that lives in the corner of your Mac or Windows desktop. Open your editor and your buddy pulls up a chair. Switch back to the desktop and they might wander over to the window. Looks like the other coworker has the late shift.
 
-[Download for macOS](https://github.com/weather401/another-day-of-the-grind/releases/latest) · [简体中文](README.md) · [Build from source](docs/development.md) · [Report an issue](https://github.com/weather401/another-day-of-the-grind/issues)
+[macOS preview](https://github.com/weather401/another-day-of-the-grind/releases/download/v0.9.61-breakbuddy.1/BreakBuddy-0.9.61-macOS.zip) · [Windows x64 test build](https://github.com/weather401/another-day-of-the-grind/releases/download/v0.9.61-breakbuddy.1/BreakBuddy-0.9.61-Windows-x64.zip) · [Release notes & checksums](https://github.com/weather401/another-day-of-the-grind/releases/tag/v0.9.61-breakbuddy.1) · [简体中文](README.md) · [Build from source](docs/development.md) · [Report an issue](https://github.com/weather401/another-day-of-the-grind/issues)
 
 ![Sunset spills across the office floor as one coworker looks out the window and the other keeps coding](docs/screenshots/breakbuddy/break.webp)
 
-> **New name, same desk buddy.** The scene screenshots on this page come from the BreakBuddy development build. The [v0.9.61 release](https://github.com/weather401/another-day-of-the-grind/releases/tag/v0.9.61) and the source in this repository still use **Another Day of the Grind**. Artwork and menus may differ.
+> **0.9.61 Preview 1** · The Mac build is signed but lacks Apple notarization, so macOS may block it. The Windows build is unsigned and has yet to be tested on Windows hardware. Prefer the [stable Mac release](https://github.com/weather401/another-day-of-the-grind/releases/tag/v0.9.61)? Look for Another Day of the Grind. The scenes here show the preview. The repository still contains the earlier source.
 
 ## Meet your new coworker
 
-Runs on macOS 13 or later, on Apple silicon and Intel. Available in English and Chinese.
+- **macOS 13+ (Apple silicon or Intel)** Quit the old app, unzip, and drag **BreakBuddy.app** to Applications.
+- **Windows 11 x64** Extract the whole archive to a permanent folder and open **BreakBuddy.exe**. Keep the PCK and DLL in the same folder.
 
-1. Download the macOS ZIP from [Releases](https://github.com/weather401/another-day-of-the-grind/releases/latest), unzip it, drag **Another Day of the Grind.app** to Applications, and open it in Finder.
-2. Click the paw in the menu bar and open **Settings → Appearance** to pick a character, room, and layout. Hover over the middle of the top or bottom edge of the scene for quick controls.
-3. Switch from your editor to a music or video app. Give your buddy a few seconds to catch up. Choose **Manual** to direct the action yourself.
-
-Upgrading from an older test build? Install the release ZIP manually once. After that, use **Check for Updates**.
+Choose a room and character on the welcome screen. Right-click the scene or click the paw in the Mac menu bar or Windows system tray for settings. Hover over the center of the top or bottom edge for quick controls.
 
 ## Cloudview Office · A meeting that ends in 30 seconds
 
@@ -50,7 +47,7 @@ Let the light follow your local time or make golden hour last all day. Try rain,
 | --- | --- |
 | ![A compact view of the bed, drawing desk, and orange cat](docs/screenshots/breakbuddy/mini-home.webp) | ![Two desks under string lights on a snowy night](docs/screenshots/breakbuddy/mini-office.webp) |
 
-**Full** shows the whole room. **Mini** keeps the action in view. Drag to move, pull a corner to resize, or enable **click-through** to reach the window behind your buddy. Ready to pet the cat again? Turn click-through off from the menu bar paw.
+**Full** shows the whole room. **Mini** keeps the action in view. Drag to move, pull a corner to resize, or enable **click-through** to reach the window behind your buddy. Ready to pet the cat again? Turn click-through off from the paw in the menu bar or system tray.
 
 ## A performance review for your buddy
 
@@ -68,6 +65,8 @@ See daily keypress and click totals, or review time spent on work, entertainment
 </details>
 
 ## Privacy and local data
+
+Local stats are disabled by default on a fresh preview install. Windows matches apps by EXE filename and stores data in `%APPDATA%\BreakBuddy`. The details below cover macOS.
 
 **Foreground app recognition happens on your Mac. Input totals, activity durations, app rules, and preferences stay on your Mac. The app does not upload these records to the developer or other servers.**
 
@@ -88,4 +87,4 @@ See [privacy and credits](docs/privacy-and-credits.md#english) for details.
 
 Source code is available under the [MIT License](LICENSE). Follow the [build guide](docs/development.md) for Godot and the native macOS extension. [Credits](docs/privacy-and-credits.md) list the engine, audio, weather data, and documentation references.
 
-[Open an issue](https://github.com/weather401/another-day-of-the-grind/issues) with suggestions or a bug report. Include the app version, macOS version, chip type, and steps to reproduce.
+[Open an issue](https://github.com/weather401/another-day-of-the-grind/issues) with suggestions or a bug report. Include the app version, OS version, chip type, and steps to reproduce.

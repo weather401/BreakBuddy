@@ -2,23 +2,20 @@
 
 **你负责上班，搭子负责提醒你，窗外的晚霞快结束了。**
 
-一款住在 Mac 桌角的像素桌宠。打开编辑器，搭子也坐回电脑前。切回桌面，它可能已经去看风景了。旁边那位同事还在敲键盘，看来今天轮到他值班。
+一款住在 Mac 和 Windows 桌角的像素桌宠。打开编辑器，搭子也坐回电脑前。切回桌面，它可能已经去看风景了。旁边那位同事还在敲键盘，看来今天轮到他值班。
 
-[下载 macOS 版](https://github.com/weather401/another-day-of-the-grind/releases/latest) · [English](README.en.md) · [本地构建](docs/development.md) · [反馈问题](https://github.com/weather401/another-day-of-the-grind/issues)
+[macOS 预览版](https://github.com/weather401/another-day-of-the-grind/releases/download/v0.9.61-breakbuddy.1/BreakBuddy-0.9.61-macOS.zip) · [Windows x64 测试版](https://github.com/weather401/another-day-of-the-grind/releases/download/v0.9.61-breakbuddy.1/BreakBuddy-0.9.61-Windows-x64.zip) · [版本说明与校验](https://github.com/weather401/another-day-of-the-grind/releases/tag/v0.9.61-breakbuddy.1) · [English](README.en.md) · [本地构建](docs/development.md) · [反馈问题](https://github.com/weather401/another-day-of-the-grind/issues)
 
 ![云窗办公室的落日照在木地板上，女孩站在窗边，男孩还在写代码](docs/screenshots/breakbuddy/break.webp)
 
-> **新名字，老搭子。** 本页场景截图来自「摸鱼搭子」开发版。公开版 [v0.9.61](https://github.com/weather401/another-day-of-the-grind/releases/tag/v0.9.61) 和仓库源码仍叫「牛马的一天」（Another Day of the Grind），画面和菜单会有差异。
+> **0.9.61 预览版 1** · macOS 包已签名，未经 Apple 公证，系统可能阻止打开。Windows 包未签名，尚未实机验证。需要稳定版可下载 [Mac 正式版「牛马的一天」](https://github.com/weather401/another-day-of-the-grind/releases/tag/v0.9.61)。本页场景来自预览版，仓库源码仍对应旧版。
 
 ## 先领一位同事
 
-支持 macOS 13 及以上，Apple 芯片和 Intel 均可用。提供中文和英文界面。
+- **macOS 13 及以上（Apple 芯片 / Intel）** 退出旧版，解压后把 **BreakBuddy.app** 拖到「应用程序」。
+- **Windows 11 x64** 完整解压到固定目录，双击 **BreakBuddy.exe**。请保留同目录的 PCK 和 DLL。
 
-1. 下载 [Releases](https://github.com/weather401/another-day-of-the-grind/releases/latest) 里的 macOS ZIP，解压后把 **Another Day of the Grind.app** 拖进「应用程序」，从 Finder 打开。
-2. 点菜单栏的爪印，在「设置 → 外观」选人物、房间和布局。鼠标移到场景顶部或底部中央，还能叫出快捷操作条。
-3. 打开常用编辑器，再切到音乐或视频应用，给搭子几秒钟反应。想自己安排剧情，就切到「手动」。
-
-从旧测试包升级时，先手动安装一次正式版 ZIP，之后可用「检查更新」。
+首次打开，在欢迎页选好角色和房间，点「开始陪伴」。右键场景，或点 Mac 菜单栏、Windows 系统托盘里的爪印打开设置。鼠标移到场景顶部或底部中央，就能叫出快捷操作条。
 
 ## 云窗办公室 · 最短的会，开 30 秒
 
@@ -50,7 +47,7 @@
 | --- | --- |
 | ![迷你小屋里的床、画桌和橘猫](docs/screenshots/breakbuddy/mini-home.webp) | ![迷你办公室的两个工位和雪夜灯串](docs/screenshots/breakbuddy/mini-office.webp) |
 
-完整布局能看见整间屋子，迷你布局只留眼前这块地方。拖动场景挪位置，拉动边角调大小。开启 **点击穿透** 就能点到后面的窗口。想重新摸猫，去菜单栏爪印里关掉穿透。
+完整布局能看见整间屋子，迷你布局只留眼前这块地方。拖动场景挪位置，拉动边角调大小。开启 **点击穿透** 就能点到后面的窗口。想重新摸猫，去菜单栏或系统托盘的爪印里关掉穿透。
 
 ## 今天专注了吗？问的是搭子
 
@@ -68,6 +65,8 @@
 </details>
 
 ## 隐私与本地数据
+
+预览版首次安装默认关闭本机统计。Windows 按 EXE 文件名匹配应用，数据保存在 `%APPDATA%\BreakBuddy`。以下说明针对 macOS。
 
 **前台应用识别在本机完成。键鼠总次数、活动时长、应用联动规则和偏好设置保存在你的 Mac 上，应用不会把这些记录上传给开发者或其他服务器。**
 
@@ -88,4 +87,4 @@
 
 源码采用 [MIT 许可证](LICENSE)。[本地构建说明](docs/development.md)列出 Godot 与 macOS 原生扩展的构建步骤。[素材和第三方署名](docs/privacy-and-credits.md)列出引擎、音效、天气数据及参考文档的来源。
 
-欢迎在 [Issues](https://github.com/weather401/another-day-of-the-grind/issues) 提交建议或问题，附上应用版本、macOS 版本、芯片型号和复现步骤即可。
+欢迎在 [Issues](https://github.com/weather401/another-day-of-the-grind/issues) 提交建议或问题，附上应用版本、操作系统版本、芯片型号和复现步骤即可。

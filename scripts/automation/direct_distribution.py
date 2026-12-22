@@ -177,11 +177,19 @@ def notarize(bundle_path, profile, run, note):
         return _notarize_candidate(bundle, info, profile, run, note)
 
 
-def _notarize_candidate(bundle, info, profile, run, note):
-    label = "Apple notarization"
+def macos_archive_name(info):
     version = info.get("CFBundleShortVersionString")
     if not isinstance(version, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,2}", version):
-        note("distribution ZIP", "FAIL", "invalid bundle version")
+        raise ValueError("invalid bundle version")
+    return f"BreakBuddy-{version}-macOS.zip"
+
+
+def _notarize_candidate(bundle, info, profile, run, note):
+    label = "Apple notarization"
+    try:
+        name = macos_archive_name(info)
+    except ValueError as error:
+        note("distribution ZIP", "FAIL", str(error))
         return 1
     stage = bundle.parent
     submitted = stage / "notary-input.zip"
@@ -235,7 +243,6 @@ def _notarize_candidate(bundle, info, profile, run, note):
     code = run("staple ticket to app", ["xcrun", "stapler", "staple", str(bundle)])
     if code:
         return code
-    name = f"{bundle.stem.replace(' ', '_')}_{version}_macOS.zip"
     with tempfile.TemporaryDirectory(prefix="distribution-", dir=stage) as temporary:
         working = Path(temporary)
         archive = working / name

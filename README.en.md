@@ -1,105 +1,71 @@
-# Another Day of the Grind
+# BreakBuddy · 摸鱼搭子
 
-**A little corner of your desktop with a life of its own.**
+**You keep an eye on the deadline. Your buddy keeps an eye on the sunset.**
 
-While you work at your computer, your companion settles in at theirs. Back at the desktop, they might get a drink, rest, or watch the view. A cat and dog wander nearby, and the city outside changes from dawn to night, rain to snow.
+A pixel-art companion that lives in the corner of your Mac. Open your editor and your buddy pulls up a chair. Switch back to the desktop and they might wander over to the window. Looks like the other coworker has the late shift.
 
-[Download for macOS](https://github.com/weather401/another-day-of-the-grind/releases/latest) · [简体中文](README.md) · [Report an issue](https://github.com/weather401/another-day-of-the-grind/issues)
+[Download for macOS](https://github.com/weather401/another-day-of-the-grind/releases/latest) · [简体中文](README.md) · [Build from source](docs/development.md) · [Report an issue](https://github.com/weather401/another-day-of-the-grind/issues)
 
-macOS 13+ · Universal build for Apple silicon and Intel · English and Chinese · Developer ID signed and Apple notarized
+![Sunset spills across the office floor as one coworker looks out the window and the other keeps coding](docs/screenshots/breakbuddy/break.webp)
 
-![Two coworkers in the Cloudview Office, with city lights outside at night](docs/screenshots/office-night.webp)
+> **New name, same desk buddy.** The scene screenshots on this page come from the BreakBuddy development build. The [v0.9.61 release](https://github.com/weather401/another-day-of-the-grind/releases/tag/v0.9.61) and the source in this repository still use **Another Day of the Grind**. Artwork and menus may differ.
 
-## A room to make your own
+## Meet your new coworker
 
-Choose the boy or girl in the Cozy Room. Each has different furniture, colors, and decorations. Keep a cat, a dog, or both. Your companion can work, watch TV, play games, listen to music in bed, or pause at the window.
+Runs on macOS 13 or later, on Apple silicon and Intel. Available in English and Chinese.
 
-![The girl's Cozy Room with pink curtains, flowers, a desk, and both pets](docs/screenshots/cozy-girl-day.webp)
+1. Download the macOS ZIP from [Releases](https://github.com/weather401/another-day-of-the-grind/releases/latest), unzip it, drag **Another Day of the Grind.app** to Applications, and open it in Finder.
+2. Click the paw in the menu bar and open **Settings → Appearance** to pick a character, room, and layout. Hover over the middle of the top or bottom edge of the scene for quick controls.
+3. Switch from your editor to a music or video app. Give your buddy a few seconds to catch up. Choose **Manual** to direct the action yourself.
 
-![The boy's Cozy Room with blue bedding and space decorations](docs/screenshots/cozy-boy-day.webp)
+Upgrading from an older test build? Install the release ZIP manually once. After that, use **Check for Updates**.
 
-Click a pet to see its response, refill the food and water bowls, or click the cup at the desk. Small everyday interactions make the room feel lived in.
+## Cloudview Office · A meeting that ends in 30 seconds
 
-## A different view throughout the day
+![Two desks face a sunny skyline, with a coffee machine and a green sofa on the left](docs/screenshots/breakbuddy/office.webp)
 
-Follow your Mac's local time or hold the scene at your favorite time of day. The same room moves through a pink dawn, a bright afternoon, warm evening lamps, and a city after dark.
+Two desks, one panoramic window. Your chosen character follows the app in front. The other coworker keeps their own schedule, working, getting water, or taking in the view. If your buddy mistakes your favorite app for something else, assign it a custom activity.
 
-| Dawn | Day |
+While following apps, pick the **30-second break** from the activity menu. Your buddy heads to the window, then picks up with whichever app is in front when the break ends. Just enough time for a stretch.
+
+## Cozy Room · Pets welcome, rent included
+
+![A girl draws at her desk while snow falls outside, with an orange cat by the bed and a dog by the armchair](docs/screenshots/breakbuddy/home.webp)
+
+Switch characters and the decor changes too. Flowers and pink curtains, or model rockets and space posters? The orange cat and the dog can move in separately or together.
+
+- **Click a pet** and see how it reacts. Fill the food and water bowls and wait for company.
+- **Click the cup** while your buddy is at their desk. They'll take a sip. You're in charge of the cup on your side of the screen.
+- **Pick a game in Manual mode.** The big decision is whether to play on the TV or take the handheld to bed.
+
+| Rainy night, one more level | Snowy night, still one more level |
 | --- | --- |
-| ![The girl's room at dawn](docs/screenshots/cozy-girl-dawn.webp) | ![The girl's room during the day](docs/screenshots/cozy-girl-day.webp) |
+| ![A boy plays a TV game from a blue armchair as rain streaks the window](docs/screenshots/breakbuddy/rain.webp) | ![A girl plays a handheld game under the covers with a cat beside the bed](docs/screenshots/breakbuddy/console.webp) |
 
-| Dusk | Night |
+Let the light follow your local time or make golden hour last all day. Try rain, snow, fog, or a thunderstorm offline. On some nights, your buddy might drop everything to watch the fireworks.
+
+## A smaller desk for busy screens
+
+| Mini Cozy Room | Mini Cloudview Office |
 | --- | --- |
-| ![Warm lamps and evening sky](docs/screenshots/cozy-girl-dusk.webp) | ![City lights outside at night](docs/screenshots/cozy-girl-night.webp) |
+| ![A compact view of the bed, drawing desk, and orange cat](docs/screenshots/breakbuddy/mini-home.webp) | ![Two desks under string lights on a snowy night](docs/screenshots/breakbuddy/mini-office.webp) |
 
-Try clear skies, clouds, fog, three rain intensities, sleet, snow, and thunderstorms with offline weather previews. Enable the local forecast whenever you want it.
+**Full** shows the whole room. **Mini** keeps the action in view. Drag to move, pull a corner to resize, or enable **click-through** to reach the window behind your buddy. Ready to pet the cat again? Turn click-through off from the menu bar paw.
 
-| Rain at home | Snow at home |
-| --- | --- |
-| ![Rain outside the Cozy Room](docs/screenshots/cozy-girl-rain.webp) | ![Snow outside the Cozy Room](docs/screenshots/cozy-girl-snow.webp) |
+## A performance review for your buddy
 
-On suitable evenings, a brief fireworks display may appear outside. Your companion can take a minute to watch, then return to their previous activity.
+The mood, energy, and focus meters in **Settings → Overview** belong to your character. Work builds focus and costs energy. Music, breaks, and sleep help them recharge. The cat has no say in your annual review.
 
-## Share the Cloudview Office
-
-Two desks, two coworkers, and a wide city view. Control one coworker while the other follows their own routine. Take a rest at the desk or walk to the sofa for a nap.
-
-![Two coworkers at their desks in the daytime office](docs/screenshots/office-day.webp)
-
-| A rainy workday | Snow beyond the glass |
-| --- | --- |
-| ![Rain falling outside the office windows](docs/screenshots/office-rain.webp) | ![Snow outside the office](docs/screenshots/office-snow.webp) |
-
-## Full or Mini, wherever it fits
-
-Full mode shows the whole room. Mini focuses on the active area, keeping your companion close while leaving more space for your windows.
-
-| Cozy Room · Mini | Cloudview Office · Mini |
-| --- | --- |
-| ![The current Mini Cozy Room with the girl and both pets](docs/screenshots/mini-cozy-girl.webp) | ![The current Mini Office with two desks and the full window view](docs/screenshots/mini-office.webp) |
-
-- Drag the companion around. Full and Mini remember their own size and placement.
-- Set the scene size from 70% to 150%, or drag its resize corner.
-- Turn on click-through and use the menu bar paw icon to reach Settings.
-- Hover near the top or bottom center of the scene for quick actions, characters, and weather.
-
-## A companion for your workday
-
-| Feature | What to try |
-| --- | --- |
-| Foreground app following | Computer-side work, media, music, and supported game activities. Back at the desktop, the character can choose a break. |
-| Manual activities | Choose work, leisure, or rest yourself, or take a temporary 30-second window break. |
-| Custom app rules | Assign activities to the apps you use. |
-| Daily totals | See aggregate key presses, mouse clicks, and daily work, leisure, and rest durations. Export duration totals to CSV. |
-| Sound and appearance | Adjust input, pet, and weather sound levels independently. Choose light, dark, or system settings appearance. |
-| Launch at login | Enable it in Settings when you want the companion to start with your Mac. |
-
-### A little companion with a state of their own
-
-![Detail of the Overview character card showing the current action, Mood, Energy, and Focus](docs/screenshots/settings-character-status-en.webp)
-
-**Settings → Overview** shows your character's portrait, current action, and whether actions are controlled manually or switched automatically. Three meters change gradually with the character's activities:
-
-| Character state | How it changes |
-| --- | --- |
-| Mood | Work slowly drains it; leisure, breaks, and scene interactions help it recover. |
-| Energy | Work and games use energy; rest, music, and sleep restore it. Work-related drain is paced around an eight-hour workday. |
-| Focus | Builds during work and eases during downtime. Low energy also slows its growth. |
-
-These are **virtual character stats**, not assessments of your emotions, health, or productivity. Overview also shows today's keyboard and mouse totals and recent character activities; activity durations are accumulated by day separately. These records stay on your Mac.
-
-| Scene and display settings | Behavior and sound preferences |
-| --- | --- |
-| ![Appearance settings for scene, character, layout, size, time, and language](docs/screenshots/settings-appearance.webp) | ![Preferences for behavior, placement, and sounds](docs/screenshots/settings-preferences.webp) |
+See daily keypress and click totals, or review time spent on work, entertainment, and rest. Manually chosen activities count too. Export activity durations to CSV or clear the records locally.
 
 <details>
-<summary>See custom application rules</summary>
+<summary>See character stats and app rules in the public release</summary>
 
-![Application rules grouped by work, video, games, and music](docs/screenshots/settings-rules.webp)
+![Mood, energy, and focus in the released version](docs/screenshots/settings-character-status-en.webp)
+
+![Custom app rules grouped by activity in the released version](docs/screenshots/settings-rules.webp)
 
 </details>
-
-The settings screenshots above show the Chinese interface. The app also supports English.
 
 ## Privacy and local data
 
@@ -117,15 +83,6 @@ The settings screenshots above show the Chinese interface. The app also supports
 Update checks and downloads connect to GitHub and its download services. Weather and update requests do not include your input counts, activity records, or app rules. Launch at login is enabled by you in Settings.
 
 See [privacy and credits](docs/privacy-and-credits.md#english) for details.
-
-## Your first few minutes
-
-1. Download the macOS ZIP from [Releases](https://github.com/weather401/another-day-of-the-grind/releases/latest), unzip it, move **Another Day of the Grind.app** to Applications, and open it from Finder.
-2. Use the menu bar paw icon to open **Settings → Appearance**, then choose your room, character, and layout.
-3. Switch to your editor or a media app, then back to the desktop. You can also choose an activity in Manual mode.
-4. Try a rainy window or snow, click a pet or the desk cup, and take a little break.
-
-If you have an older test build, install the latest ZIP manually once to adopt the production update key. Subsequent releases can use **Check for Updates**.
 
 ## Development and feedback
 

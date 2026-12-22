@@ -167,10 +167,12 @@ def package_macos(bundle_path):
         note('macOS ZIP', 'NOT_VERIFIED', 'pass the path to an exported app bundle')
         return 2
     bundle = Path(bundle_path).resolve()
-    if bundle.name not in direct_distribution.APP_BUNDLE_NAMES or not (bundle / 'Contents' / 'Info.plist').is_file():
-        note('macOS ZIP', 'FAIL', 'expected an exported app bundle')
+    try:
+        info = direct_distribution._bundle_info(bundle)
+        target = bundle.with_name(direct_distribution.macos_archive_name(info))
+    except (ValueError, OSError, plistlib.InvalidFileException) as error:
+        note('macOS ZIP', 'FAIL', str(error))
         return 1
-    target = bundle.with_name(f"{bundle.stem.replace(' ', '_')}_macOS.zip")
     with tempfile.TemporaryDirectory(prefix='idle-room-package-', dir=bundle.parent) as temporary:
         stage = Path(temporary)
         archive = stage / target.name

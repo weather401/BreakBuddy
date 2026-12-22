@@ -4,11 +4,11 @@
 
 A pixel-art companion that lives in the corner of your Mac or Windows desktop. Open your editor and your buddy pulls up a chair. Switch back to the desktop and they might wander over to the window. Looks like the other coworker has the late shift.
 
-[macOS preview](https://github.com/weather401/another-day-of-the-grind/releases/download/v0.9.61-breakbuddy.1/BreakBuddy-0.9.61-macOS.zip) · [Windows x64 test build](https://github.com/weather401/another-day-of-the-grind/releases/download/v0.9.61-breakbuddy.1/BreakBuddy-0.9.61-Windows-x64.zip) · [Release notes & checksums](https://github.com/weather401/another-day-of-the-grind/releases/tag/v0.9.61-breakbuddy.1) · [简体中文](README.md) · [Build from source](docs/development.md) · [Report an issue](https://github.com/weather401/another-day-of-the-grind/issues)
+[macOS preview](https://github.com/weather401/BreakBuddy/releases/download/v0.9.61-breakbuddy.1/BreakBuddy-0.9.61-macOS.zip) · [Windows x64 test build](https://github.com/weather401/BreakBuddy/releases/download/v0.9.61-breakbuddy.1/BreakBuddy-0.9.61-Windows-x64.zip) · [Release notes & checksums](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.61-breakbuddy.1) · [简体中文](README.md) · [Build from source](docs/development.md) · [Report an issue](https://github.com/weather401/BreakBuddy/issues)
 
 ![Sunset spills across the office floor as one coworker looks out the window and the other keeps coding](docs/screenshots/breakbuddy/break.webp)
 
-> **0.9.61 Preview 1** · The Mac build is signed but lacks Apple notarization, so macOS may block it. The Windows build is unsigned and has yet to be tested on Windows hardware. Prefer the [stable Mac release](https://github.com/weather401/another-day-of-the-grind/releases/tag/v0.9.61)? Look for Another Day of the Grind. The scenes here show the preview. The repository still contains the earlier source.
+> **0.9.61 Preview 1** · The Mac build is signed with Developer ID and notarized by Apple. The Windows build is unsigned and has yet to be tested on Windows hardware. Prefer the [stable Mac release](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.61)? Look for Another Day of the Grind. The scenes here show the preview. The repository still contains the earlier source.
 
 ## Meet your new coworker
 
@@ -87,4 +87,4 @@ See [privacy and credits](docs/privacy-and-credits.md#english) for details.
 
 Source code is available under the [MIT License](LICENSE). Follow the [build guide](docs/development.md) for Godot and the native macOS extension. [Credits](docs/privacy-and-credits.md) list the engine, audio, weather data, and documentation references.
 
-[Open an issue](https://github.com/weather401/another-day-of-the-grind/issues) with suggestions or a bug report. Include the app version, OS version, chip type, and steps to reproduce.
+[Open an issue](https://github.com/weather401/BreakBuddy/issues) with suggestions or a bug report. Include the app version, OS version, chip type, and steps to reproduce.

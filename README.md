@@ -4,11 +4,11 @@
 
 一款住在 Mac 和 Windows 桌角的像素桌宠。打开编辑器，搭子也坐回电脑前。切回桌面，它可能已经去看风景了。旁边那位同事还在敲键盘，看来今天轮到他值班。
 
-[macOS 预览版](https://github.com/weather401/another-day-of-the-grind/releases/download/v0.9.61-breakbuddy.1/BreakBuddy-0.9.61-macOS.zip) · [Windows x64 测试版](https://github.com/weather401/another-day-of-the-grind/releases/download/v0.9.61-breakbuddy.1/BreakBuddy-0.9.61-Windows-x64.zip) · [版本说明与校验](https://github.com/weather401/another-day-of-the-grind/releases/tag/v0.9.61-breakbuddy.1) · [English](README.en.md) · [本地构建](docs/development.md) · [反馈问题](https://github.com/weather401/another-day-of-the-grind/issues)
+[macOS 预览版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.61-breakbuddy.1/BreakBuddy-0.9.61-macOS.zip) · [Windows x64 测试版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.61-breakbuddy.1/BreakBuddy-0.9.61-Windows-x64.zip) · [版本说明与校验](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.61-breakbuddy.1) · [English](README.en.md) · [本地构建](docs/development.md) · [反馈问题](https://github.com/weather401/BreakBuddy/issues)
 
 ![云窗办公室的落日照在木地板上，女孩站在窗边，男孩还在写代码](docs/screenshots/breakbuddy/break.webp)
 
-> **0.9.61 预览版 1** · macOS 包已签名，未经 Apple 公证，系统可能阻止打开。Windows 包未签名，尚未实机验证。需要稳定版可下载 [Mac 正式版「牛马的一天」](https://github.com/weather401/another-day-of-the-grind/releases/tag/v0.9.61)。本页场景来自预览版，仓库源码仍对应旧版。
+> **0.9.61 预览版 1** · macOS 包已通过 Developer ID 签名和 Apple 公证。Windows 包未签名，尚未实机验证。需要稳定版可下载 [Mac 正式版「牛马的一天」](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.61)。本页场景来自预览版，仓库源码仍对应旧版。
 
 ## 先领一位同事
 
@@ -87,4 +87,4 @@
 
 源码采用 [MIT 许可证](LICENSE)。[本地构建说明](docs/development.md)列出 Godot 与 macOS 原生扩展的构建步骤。[素材和第三方署名](docs/privacy-and-credits.md)列出引擎、音效、天气数据及参考文档的来源。
 
-欢迎在 [Issues](https://github.com/weather401/another-day-of-the-grind/issues) 提交建议或问题，附上应用版本、操作系统版本、芯片型号和复现步骤即可。
+欢迎在 [Issues](https://github.com/weather401/BreakBuddy/issues) 提交建议或问题，附上应用版本、操作系统版本、芯片型号和复现步骤即可。

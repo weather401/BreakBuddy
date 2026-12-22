@@ -35,4 +35,4 @@ textures/default_filters/use_nearest_mipmap_filter=false
 textures/vram_compression/import_etc2_astc=true
 
 [weather]
-met_contact="https://github.com/weather401/another-day-of-the-grind"
+met_contact="https://github.com/weather401/BreakBuddy"

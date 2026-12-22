@@ -13,7 +13,7 @@ import shutil
 import subprocess
 import tempfile
 
-UPDATE_FEED = "https://github.com/weather401/another-day-of-the-grind/releases/latest/download/appcast.xml"
+UPDATE_FEED = "https://github.com/weather401/BreakBuddy/releases/latest/download/appcast.xml"
 APP_BUNDLE_NAME = "Another Day of the Grind.app"
 APP_BUNDLE_NAMES = {APP_BUNDLE_NAME, "Desk Days.app", "牛马的一天.app", "DeskDays.app", "IdleRoom.app"}
 SPARKLE = Path("Contents/Frameworks/Sparkle.framework")

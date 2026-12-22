@@ -35,7 +35,7 @@ const OFFICE_ACTION_ICONS := ["work", "video", "read", "rest", "window", "leave"
 const WEATHER_ICONS := ["sun", "partly", "weather", "fog", "heavy_rain", "sleet", "snow", "thunder",
 	"light_rain", "moderate_rain"]
 const RECOVERY_REQUEST := "user://show_desktop.request"
-const RELEASES_URL := "https://github.com/weather401/another-day-of-the-grind/releases"
+const RELEASES_URL := "https://github.com/weather401/BreakBuddy/releases"
 const SOUND_LEVEL_KEYS := ["desk_volume", "pet_volume", "weather_volume"]
 const SOUND_LEVEL_LABELS := ["键鼠音量", "宠物音量", "天气音量"]
 const DEFAULT_SOUND_LEVEL := 40

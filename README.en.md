@@ -1,90 +1,76 @@
 # BreakBuddy · 摸鱼搭子
 
-**You keep an eye on the deadline. Your buddy keeps an eye on the sunset.**
+**A coworker who takes breaks with you and never tells your boss.**
 
-A pixel-art companion that lives in the corner of your Mac or Windows desktop. Open your editor and your buddy pulls up a chair. Switch back to the desktop and they might wander over to the window. Looks like the other coworker has the late shift.
+Give a corner of your Mac or Windows desktop to a tiny pixel-art household. Open your editor and your buddy pulls up a chair. Switch back to the desktop and they might wander over to catch the sunset. The cat, meanwhile, has rolled over exactly once since nine o’clock.
 
-[macOS preview](https://github.com/weather401/BreakBuddy/releases/download/v0.9.61-breakbuddy.1/BreakBuddy-0.9.61-macOS.zip) · [Windows x64 test build](https://github.com/weather401/BreakBuddy/releases/download/v0.9.61-breakbuddy.1/BreakBuddy-0.9.61-Windows-x64.zip) · [Release notes & checksums](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.61-breakbuddy.1) · [简体中文](README.md) · [Build from source](docs/development.md) · [Report an issue](https://github.com/weather401/BreakBuddy/issues)
+[Download for Mac](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-macOS.zip) · [Download for Windows](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-Windows-x64.zip) · [Release notes](https://github.com/weather401/BreakBuddy/releases/latest) · [简体中文](README.md)
 
-![Sunset spills across the office floor as one coworker looks out the window and the other keeps coding](docs/screenshots/breakbuddy/break.webp)
+![One coworker watches the sunset while the other keeps coding in the Cloudview Office](docs/screenshots/breakbuddy/break.webp)
 
-> **0.9.61 Preview 1** · The Mac build is signed with Developer ID and notarized by Apple. The Windows build is unsigned and has yet to be tested on Windows hardware. Prefer the [stable Mac release](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.61)? Look for Another Day of the Grind. The scenes here show the preview. The repository still contains the earlier source.
+## Take the shortest vacation of your life
 
-## Meet your new coworker
+Hover over the middle of the top or bottom edge of the scene. While your buddy is following apps, open the activity menu and pick the **30-second break**.
 
-- **macOS 13+ (Apple silicon or Intel)** Quit the old app, unzip, and drag **BreakBuddy.app** to Applications.
-- **Windows 11 x64** Extract the whole archive to a permanent folder and open **BreakBuddy.exe**. Keep the PCK and DLL in the same folder.
+Your buddy heads to the window. Stretch, take a sip of water, or spend the whole half minute looking out of your own window. When time’s up, your buddy picks up with whatever app you have open.
 
-Choose a room and character on the welcome screen. Right-click the scene or click the paw in the Mac menu bar or Windows system tray for settings. Hover over the center of the top or bottom edge for quick controls.
+**No calendar invite. No need to circle back.**
 
-## Cloudview Office · A meeting that ends in 30 seconds
+## Where are we working today?
 
-![Two desks face a sunny skyline, with a coffee machine and a green sofa on the left](docs/screenshots/breakbuddy/office.webp)
+### Cloudview Office
 
-Two desks, one panoramic window. Your chosen character follows the app in front. The other coworker keeps their own schedule, working, getting water, or taking in the view. If your buddy mistakes your favorite app for something else, assign it a custom activity.
+![Two desks by a wall of windows, with a coffee machine and a green sofa to the left](docs/screenshots/breakbuddy/office.webp)
 
-While following apps, pick the **30-second break** from the activity menu. Your buddy heads to the window, then picks up with whichever app is in front when the break ends. Just enough time for a stretch.
+Both desks have a window seat. Pick a character to follow along as you write, listen to music, watch videos, or play games. Your neighbor keeps their own schedule. Sometimes that means getting water. Sometimes it means settling into the sofa just as your afternoon gets busy.
 
-## Cozy Room · Pets welcome, rent included
+Wait for your coworker to stop walking, then click to say hello.
 
-![A girl draws at her desk while snow falls outside, with an orange cat by the bed and a dog by the armchair](docs/screenshots/breakbuddy/home.webp)
+### Cozy Room
 
-Switch characters and the decor changes too. Flowers and pink curtains, or model rockets and space posters? The orange cat and the dog can move in separately or together.
+![A girl draws at her desk in the lamplight while an orange cat and a dog settle in for the evening](docs/screenshots/breakbuddy/home.webp)
 
-- **Click a pet** and see how it reacts. Fill the food and water bowls and wait for company.
-- **Click the cup** while your buddy is at their desk. They'll take a sip. You're in charge of the cup on your side of the screen.
-- **Pick a game in Manual mode.** The big decision is whether to play on the TV or take the handheld to bed.
+Click a pet and see how it reacts. Fill the bowls and watch the cat take its time getting there. Apparently there’s a very important patch of floor to investigate first.
 
-| Rainy night, one more level | Snowy night, still one more level |
+Move in with the orange cat, the dog, or both. Switch characters and the room changes too. Pink curtains and fresh flowers give way to model rockets and space posters.
+
+| Rain calls for a game on the big screen | Snow calls for a handheld under the covers |
 | --- | --- |
-| ![A boy plays a TV game from a blue armchair as rain streaks the window](docs/screenshots/breakbuddy/rain.webp) | ![A girl plays a handheld game under the covers with a cat beside the bed](docs/screenshots/breakbuddy/console.webp) |
+| ![A boy plays a TV game from a blue armchair on a rainy night](docs/screenshots/breakbuddy/rain.webp) | ![A girl plays a handheld game in bed as snow falls outside](docs/screenshots/breakbuddy/console.webp) |
 
-Let the light follow your local time or make golden hour last all day. Try rain, snow, fog, or a thunderstorm offline. On some nights, your buddy might drop everything to watch the fireworks.
+Let the light follow your local time or put on a rainstorm and make three in the afternoon feel like Friday night. Rain and snow work offline. Keep an eye out for the occasional fireworks show.
 
-## A smaller desk for busy screens
+## Only a corner to spare?
 
 | Mini Cozy Room | Mini Cloudview Office |
 | --- | --- |
-| ![A compact view of the bed, drawing desk, and orange cat](docs/screenshots/breakbuddy/mini-home.webp) | ![Two desks under string lights on a snowy night](docs/screenshots/breakbuddy/mini-office.webp) |
+| ![A drawing desk and a cat curled up beside the bed](docs/screenshots/breakbuddy/mini-home.webp) | ![Two desks under string lights at night](docs/screenshots/breakbuddy/mini-office.webp) |
 
-**Full** shows the whole room. **Mini** keeps the action in view. Drag to move, pull a corner to resize, or enable **click-through** to reach the window behind your buddy. Ready to pet the cat again? Turn click-through off from the paw in the menu bar or system tray.
+- **Full** shows the whole room. In **Mini**, the view follows your buddy between the bedroom and the living room.
+- **Click-through** lets you reach a button behind the scene. To pet the cat again, turn it off from the paw in the menu bar or system tray. You can also move or resize the room.
+- **Sound** starts muted on a fresh install. Adjust typing, pets, and weather separately.
 
-## A performance review for your buddy
+## Install BreakBuddy 0.9.62
 
-The mood, energy, and focus meters in **Settings → Overview** belong to your character. Work builds focus and costs energy. Music, breaks, and sleep help them recharge. The cat has no say in your annual review.
-
-See daily keypress and click totals, or review time spent on work, entertainment, and rest. Manually chosen activities count too. Export activity durations to CSV or clear the records locally.
-
-<details>
-<summary>See character stats and app rules in the public release</summary>
-
-![Mood, energy, and focus in the released version](docs/screenshots/settings-character-status-en.webp)
-
-![Custom app rules grouped by activity in the released version](docs/screenshots/settings-rules.webp)
-
-</details>
-
-## Privacy and local data
-
-Local stats are disabled by default on a fresh preview install. Windows matches apps by EXE filename and stores data in `%APPDATA%\BreakBuddy`. The details below cover macOS.
-
-**Foreground app recognition happens on your Mac. Input totals, activity durations, app rules, and preferences stay on your Mac. The app does not upload these records to the developer or other servers.**
-
-| Information used | Purpose and storage |
+| Platform | Getting started |
 | --- | --- |
-| Foreground app name and identifier | Choose the companion's activity locally. Your custom app rules are saved locally. |
-| Aggregate key press and mouse click counts, and idle time | Drive animations and daily totals using macOS counters. Typed text, individual key contents, and click targets are excluded from those totals. |
-| Activity durations and recent character actions | Keep local work, leisure, and rest records. Export or clear duration totals yourself. |
-| Window bounds, display, and session state | Detect fullscreen, lock, and sleep, and restore placement and size. App following requires no Screen Recording, Accessibility, or Input Monitoring permission. |
+| [macOS 13+ · Apple silicon and Intel](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-macOS.zip) | Unzip and drag **BreakBuddy.app** to Applications. Signed with Developer ID and notarized by Apple. |
+| [Windows 11 x64 · Portable](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-Windows-x64.zip) | Extract the entire ZIP to a permanent folder. Open **BreakBuddy.exe** with the PCK and DLL alongside it. |
 
-**Use online features when you choose.** The local forecast is off by default. When enabled, it sends the selected coordinates to MET Norway, which also receives the request IP. Choosing system location makes a one-time request and rounds coordinates to one decimal place locally. You can also select a city manually or keep using offline previews.
+Choose a room and character on the welcome screen. Right-click the scene or click the paw in the Mac menu bar or Windows system tray to open settings.
 
-Update checks and downloads connect to GitHub and its download services. Weather and update requests do not include your input counts, activity records, or app rules. Launch at login is enabled by you in Settings.
+Coming from **Another Day of the Grind** on Mac? Right-click your companion and choose **Check for Updates**. If you installed the **BreakBuddy 0.9.61 preview**, quit it and install the new ZIP manually once. [Upgrade notes and SHA-256 checksums](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.62)
 
-See [privacy and credits](docs/privacy-and-credits.md#english) for details.
+## Can my buddy tell when I’m slacking off?
 
-## Development and feedback
+Your buddy follows the foreground app. A spreadsheet in a browser and a cat video in the same browser look identical. Set a custom rule for a favorite app or switch to manual control.
 
-Source code is available under the [MIT License](LICENSE). Follow the [build guide](docs/development.md) for Godot and the native macOS extension. [Credits](docs/privacy-and-credits.md) list the engine, audio, weather data, and documentation references.
+Local stats are off on a fresh install. Turn them on to see keypress and click totals and the time your character spends working, playing, or resting. Export durations or clear the records whenever you like. Typed text stays out of the stats. Mood, energy, and focus belong to your character.
 
-[Open an issue](https://github.com/weather401/BreakBuddy/issues) with suggestions or a bug report. Include the app version, OS version, chip type, and steps to reproduce.
+Local weather is optional and off by default. When enabled, MET Norway receives the selected coordinates and request IP. Mac update checks connect to GitHub. [Privacy and credits](docs/privacy-and-credits.md#english)
+
+## What should your buddy learn next?
+
+Pen spinning? Watering the plants? Opening a suspicious number of parcels while you’re in a meeting? [Tell us in Issues](https://github.com/weather401/BreakBuddy/issues). For bugs, include the OS, app version, and steps to reproduce.
+
+[Build guide](docs/development.md) · [MIT license](LICENSE) · This repository contains an earlier Mac source snapshot. Use the platform ZIPs above for 0.9.62.

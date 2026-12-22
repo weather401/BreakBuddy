@@ -35,11 +35,11 @@ The native extension provides foreground app detection, system state and input c
 
 ## 打包文件名 / Archive names
 
-运行 `./devflow package-macos "路径/Another Day of the Grind.app"`。本地验证包和正式分发包都从应用的 `CFBundleShortVersionString` 读取版本，生成形如 `BreakBuddy-0.9.61-macOS.zip` 的文件。正式分发仍需[签名和公证](macos-direct-distribution.md)。
+运行 `./devflow package-macos "路径/Another Day of the Grind.app"`。本地验证包和正式分发包都从应用的 `CFBundleShortVersionString` 读取版本，生成形如 `BreakBuddy-0.9.62-macOS.zip` 的文件。正式分发仍需[签名和公证](macos-direct-distribution.md)。
 
 Both local and distribution archives use the version from the app bundle. The ZIP name changes independently of the app inside it. Existing release downloads retain their original filenames.
 
 | 平台 / Platform | 文件名示例 / Example |
 | --- | --- |
-| macOS | `BreakBuddy-0.9.61-macOS.zip` |
-| Windows x64（测试版命名示例 / test build naming only） | `BreakBuddy-0.9.61-Windows-x64.zip` |
+| macOS | `BreakBuddy-0.9.62-macOS.zip` |
+| Windows x64 | `BreakBuddy-0.9.62-Windows-x64.zip` |

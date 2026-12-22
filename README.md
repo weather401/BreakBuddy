@@ -1,90 +1,76 @@
 # 摸鱼搭子 · BreakBuddy
 
-**你负责上班，搭子负责提醒你，窗外的晚霞快结束了。**
+**你上班，它陪班。你摸鱼，它绝不打小报告。**
 
-一款住在 Mac 和 Windows 桌角的像素桌宠。打开编辑器，搭子也坐回电脑前。切回桌面，它可能已经去看风景了。旁边那位同事还在敲键盘，看来今天轮到他值班。
+给 Mac 和 Windows 桌面添一间会过日子的像素小屋。你打开编辑器，搭子也坐回电脑前。你切回桌面，它起身去看晚霞。至于猫，从早上九点到现在，它只换过一次睡姿。
 
-[macOS 预览版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.61-breakbuddy.1/BreakBuddy-0.9.61-macOS.zip) · [Windows x64 测试版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.61-breakbuddy.1/BreakBuddy-0.9.61-Windows-x64.zip) · [版本说明与校验](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.61-breakbuddy.1) · [English](README.en.md) · [本地构建](docs/development.md) · [反馈问题](https://github.com/weather401/BreakBuddy/issues)
+[下载 macOS 版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-macOS.zip)　·　[下载 Windows 版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-Windows-x64.zip)　·　[更新说明](https://github.com/weather401/BreakBuddy/releases/latest)　·　[English](README.en.md)
 
-![云窗办公室的落日照在木地板上，女孩站在窗边，男孩还在写代码](docs/screenshots/breakbuddy/break.webp)
+![云窗办公室里，夕阳照到两张工位之间，一位同事起身看晚霞，另一位还在写代码](docs/screenshots/breakbuddy/break.webp)
 
-> **0.9.61 预览版 1** · macOS 包已通过 Developer ID 签名和 Apple 公证。Windows 包未签名，尚未实机验证。需要稳定版可下载 [Mac 正式版「牛马的一天」](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.61)。本页场景来自预览版，仓库源码仍对应旧版。
+## 先试试，给自己放 30 秒假
 
-## 先领一位同事
+鼠标移到场景上沿或下沿的正中间，在「跟随应用」模式下打开动作菜单，选 **「临时休息（30 秒）」**。
 
-- **macOS 13 及以上（Apple 芯片 / Intel）** 退出旧版，解压后把 **BreakBuddy.app** 拖到「应用程序」。
-- **Windows 11 x64** 完整解压到固定目录，双击 **BreakBuddy.exe**。请保留同目录的 PCK 和 DLL。
+搭子会离开工位，走到窗边。你可以趁机伸个懒腰、喝口水，或者什么都不做。时间一到，它会看看你正在用哪个应用，自己接着忙。
 
-首次打开，在欢迎页选好角色和房间，点「开始陪伴」。右键场景，或点 Mac 菜单栏、Windows 系统托盘里的爪印打开设置。鼠标移到场景顶部或底部中央，就能叫出快捷操作条。
+**不用请假。连「好的，收到」都不用回。**
 
-## 云窗办公室 · 最短的会，开 30 秒
+## 今天去哪儿上班？
 
-![白天的云窗办公室，两张工位面朝城市，左边是咖啡机和沙发](docs/screenshots/breakbuddy/office.webp)
+### 云窗办公室
 
-两张桌子，一整面落地窗。你选的角色跟随前台应用，另一位自己安排时间，工作、倒水、去窗边。常用应用认错了？可以给它单独指定动作。
+![云窗办公室有两张并排的桌子、一台咖啡机和一整面朝向城市的落地窗](docs/screenshots/breakbuddy/office.webp)
 
-试试在跟随模式的动作菜单里选 **「临时休息（30 秒）」**。搭子会去窗边放空，时间一到，自动跟上你当前的应用。你也够时间站起来伸个懒腰。
+靠窗的工位有两个，随便挑。你选的角色会跟着你写东西、听音乐、看视频或玩游戏。隔壁那位有自己的安排，可能去倒水，也可能在你忙得不可开交时，安详地坐上沙发。
 
-## 温馨小屋 · 猫狗双全，房租全免
+想跟同事打个招呼，等对方停下来，点一下就行。
 
-![雪花飘过挂着彩灯的窗户，女孩在书桌前画画，橘猫和小狗各守一边](docs/screenshots/breakbuddy/home.webp)
+### 温馨小屋
 
-换个角色，连房间也跟着换。喜欢鲜花和粉色窗帘，还是火箭模型和星空海报？橘猫和小狗可以二选一，也可以全都要。
+![暖黄的落地灯亮着，女孩在画画，橘猫趴在床边，小狗守着沙发](docs/screenshots/breakbuddy/home.webp)
 
-- **点点猫狗**，看它们怎么回应。再给食碗添粮、水碗加水，等它们自己过来。
-- **点一下工位上的杯子**，搭子就会喝一口。至于屏幕外那杯，得你自己来。
-- **手动选个游戏**，沙发前的电视和被窝里的掌机都能派上用场。
+这里的室友有点挑。你点它，它会理你。你给它添了粮，它要先忙完手头的事，再决定什么时候过去吃。
 
-| 雨夜，客厅开一局 | 雪夜，被窝再开一局 |
+橘猫、小狗可以只养一只，也可以一起养。换个角色，房间也跟着换，粉色窗帘和鲜花会变成火箭模型和星空海报。
+
+| 雨下大了，窝在沙发里打游戏 | 雪下大了，把掌机带进被窝 |
 | --- | --- |
-| ![男孩坐在蓝色扶手椅上玩电视游戏，窗外下着大雨](docs/screenshots/breakbuddy/rain.webp) | ![女孩窝在床上玩掌机，床边趴着橘猫](docs/screenshots/breakbuddy/console.webp) |
+| ![雨夜，男孩坐在蓝色扶手椅上玩电视游戏](docs/screenshots/breakbuddy/rain.webp) | ![雪夜，女孩躺在床上玩掌机，窗边亮着节日灯串](docs/screenshots/breakbuddy/console.webp) |
 
-窗景可以跟着本地时间从清晨走到深夜，也能一直停在喜欢的时刻。雨、雪、雾和雷雨都可以离线预览。天气合适的夜晚，偶尔还有烟花，搭子会停下手里的事去看。
+窗外会跟着当地时间天亮、日落。也可以手动点一场大雨，配上雨声，把下午三点过成周五晚上。雨雪都能离线看，偶尔还有烟花。
 
-## 桌面太挤？给搭子换个小工位
+## 桌面只剩一个角，也住得下
 
 | 迷你小屋 | 迷你办公室 |
 | --- | --- |
-| ![迷你小屋里的床、画桌和橘猫](docs/screenshots/breakbuddy/mini-home.webp) | ![迷你办公室的两个工位和雪夜灯串](docs/screenshots/breakbuddy/mini-office.webp) |
+| ![迷你小屋里，橘猫趴在床边，女孩坐在画桌前](docs/screenshots/breakbuddy/mini-home.webp) | ![迷你办公室保留了两张桌子和窗外的夜景](docs/screenshots/breakbuddy/mini-office.webp) |
 
-完整布局能看见整间屋子，迷你布局只留眼前这块地方。拖动场景挪位置，拉动边角调大小。开启 **点击穿透** 就能点到后面的窗口。想重新摸猫，去菜单栏或系统托盘的爪印里关掉穿透。
+- **想看全景**，用完整布局。切到迷你小屋，镜头会跟着搭子在卧室和客厅间切换。
+- **挡住按钮了**，拖走、缩小，或打开「点击穿透」。想再摸猫，去菜单栏或系统托盘的爪印里关掉穿透。
+- **想听点动静**，打开「声音」。全新安装默认静音，键鼠声、宠物声和天气声可以分开调。
 
-## 今天专注了吗？问的是搭子
+## 下载与安装
 
-「设置 → 概览」里的心情、精力和专注属于角色。工作会提高专注，也会消耗精力。听歌、休息或睡觉能让它缓过来。你今天表现如何，猫没有评分权限。
-
-想回顾一天，可以看键鼠总次数，或按工作、娱乐、休息查看角色活动时长。手动选的动作也会计入时长，记录可导出为 CSV 或清空。
-
-<details>
-<summary>查看公开版的角色状态和应用规则</summary>
-
-![公开版概览中的角色心情、精力和专注](docs/screenshots/settings-character-status.webp)
-
-![公开版按活动分类的应用联动规则](docs/screenshots/settings-rules.webp)
-
-</details>
-
-## 隐私与本地数据
-
-预览版首次安装默认关闭本机统计。Windows 按 EXE 文件名匹配应用，数据保存在 `%APPDATA%\BreakBuddy`。以下说明针对 macOS。
-
-**前台应用识别在本机完成。键鼠总次数、活动时长、应用联动规则和偏好设置保存在你的 Mac 上，应用不会把这些记录上传给开发者或其他服务器。**
-
-| 使用的信息 | 用途与保存方式 |
+| 0.9.62 正式版 | 安装方法 |
 | --- | --- |
-| 前台应用名称和标识 | 在本机判断角色该做什么。你添加的应用规则保存在本机。 |
-| 键盘、鼠标累计次数与空闲时间 | 驱动角色动作，统计当天总次数。计数使用 macOS 的累计计数接口，键入的文字、具体按键内容和鼠标点击对象不进入统计。 |
-| 活动时长和近期动作 | 在本机记录工作、娱乐、休息的时长和角色近期活动。时长可由你导出或清空。 |
-| 窗口尺寸、屏幕和会话状态 | 判断全屏、锁屏和息屏，以及恢复桌宠的位置与大小。应用联动无需录屏、辅助功能或输入监控权限。 |
+| [macOS 13 及以上 · Apple 芯片与 Intel](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-macOS.zip) | 解压，把 **BreakBuddy.app** 拖到「应用程序」。已通过 Apple 公证。 |
+| [Windows 11 x64 · 便携版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-Windows-x64.zip) | 完整解压到固定目录，双击 **BreakBuddy.exe**。保留同目录的 PCK 和 DLL。 |
 
-**联网功能由你按需使用。** 当地天气默认关闭。开启后，应用把选定地点的坐标发给 MET Norway 获取预报，服务方同时能看到请求 IP。主动选择系统定位时，仅使用一次位置请求，并在本机把坐标取整到小数点后一位。也可以手动选城市，或一直使用离线模拟天气。
+首次打开，选好场景和角色，点「开始陪伴」。右键桌宠，或点菜单栏、系统托盘里的爪印，就能打开设置。
 
-检查更新和下载版本会连接 GitHub 及其下载服务。天气和更新请求不附带本机的键鼠计数、活动时长或联动规则。登录时启动由你在设置中开启。
+原「牛马的一天」Mac 正式版可右键选择「检查更新…」。若用的是「摸鱼搭子」0.9.61 预览版，请先退出旧版，手动安装一次。[查看升级说明和 SHA-256 校验文件](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.62)
 
-更多信息见[隐私与素材署名](docs/privacy-and-credits.md)。
+## 它知道我在摸鱼吗？
 
-## 开发与反馈
+搭子根据前台应用选择动作。浏览器里开的是工作文档还是猫猫视频，它分不出来。认错了，可以给常用应用单独指定动作，也可以直接切到手动。
 
-源码采用 [MIT 许可证](LICENSE)。[本地构建说明](docs/development.md)列出 Godot 与 macOS 原生扩展的构建步骤。[素材和第三方署名](docs/privacy-and-credits.md)列出引擎、音效、天气数据及参考文档的来源。
+全新安装默认关闭本机统计。开启后，可以看键鼠总次数和角色在工作、娱乐、休息上花的时间，也可以导出时长或清空记录。统计不保存你敲的文字。概览里的心情、精力和专注，算的都是搭子的。
 
-欢迎在 [Issues](https://github.com/weather401/BreakBuddy/issues) 提交建议或问题，附上应用版本、操作系统版本、芯片型号和复现步骤即可。
+当地天气默认关闭。开启后，MET Norway 会收到所选地点的坐标和请求 IP。Mac 检查更新时会连接 GitHub。[隐私与素材署名](docs/privacy-and-credits.md)
+
+## 一起给搭子添点生活
+
+想让它学会转笔、给绿植浇水，还是趁你开会偷偷拆包裹？[来 Issues 说说](https://github.com/weather401/BreakBuddy/issues)。如果遇到故障，请带上系统版本、应用版本和复现步骤。
+
+[本地构建](docs/development.md) · [MIT 许可证](LICENSE) · 仓库中的源码仍对应较早的 macOS 版本。安装 0.9.62 请使用上面的平台压缩包。

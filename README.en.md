@@ -42,9 +42,9 @@ Let the light follow your local time or put on a rainstorm and make three in the
 
 ## Only a corner to spare?
 
-| Mini Cozy Room | Mini Cloudview Office |
-| --- | --- |
-| ![A drawing desk and a cat curled up beside the bed](docs/screenshots/breakbuddy/mini-home.webp) | ![Two desks under string lights at night](docs/screenshots/breakbuddy/mini-office.webp) |
+| Cozy Room · Desk | Cozy Room · Lounge | Office · Two desks |
+| --- | --- | --- |
+| ![A girl at her desk with an orange cat by the bed](docs/screenshots/breakbuddy/mini-home.webp) | ![The view follows her to the armchair with the dog at her feet](docs/screenshots/breakbuddy/mini-lounge.webp) | ![Two desks under string lights at night](docs/screenshots/breakbuddy/mini-office.webp) |
 
 - **Full** shows the whole room. In **Mini**, the view follows your buddy between the bedroom and the living room.
 - **Click-through** lets you reach a button behind the scene. To pet the cat again, turn it off from the paw in the menu bar or system tray. You can also move or resize the room.
@@ -59,7 +59,7 @@ Let the light follow your local time or put on a rainstorm and make three in the
 
 Choose a room and character on the welcome screen. Right-click the scene or click the paw in the Mac menu bar or Windows system tray to open settings.
 
-Coming from **Another Day of the Grind** on Mac? Right-click your companion and choose **Check for Updates**. If you installed the **BreakBuddy 0.9.61 preview**, quit it and install the new ZIP manually once. [Upgrade notes and SHA-256 checksums](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.62)
+On Mac, right-click your buddy and choose **Check for Updates**. [Release notes and SHA-256 checksums](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.62)
 
 ## Can my buddy tell when I’m slacking off?
 
@@ -73,4 +73,4 @@ Local weather is optional and off by default. When enabled, MET Norway receives 
 
 Pen spinning? Watering the plants? Opening a suspicious number of parcels while you’re in a meeting? [Tell us in Issues](https://github.com/weather401/BreakBuddy/issues). For bugs, include the OS, app version, and steps to reproduce.
 
-[Build guide](docs/development.md) · [MIT license](LICENSE) · This repository contains an earlier Mac source snapshot. Use the platform ZIPs above for 0.9.62.
+**0.9.62 source** · [macOS project](project.godot) · [Mac build guide](docs/development.md) · [Windows project and build guide](Windows/) · [MIT license](LICENSE)

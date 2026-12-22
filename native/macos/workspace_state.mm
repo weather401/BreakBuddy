@@ -25,6 +25,23 @@ void watch(NSNotificationName name, void (^handler)(NSNotification *)) {
     [observers addObject:token];
 }
 
+// A process launched after the sleep notification needs an initial snapshot.
+// Sleeping displays can be online without being in the active display list.
+bool all_displays_asleep() {
+    std::array<CGDirectDisplayID, 32> displays{};
+    uint32_t count = 0;
+    if (CGGetOnlineDisplayList(displays.size(), displays.data(), &count) != kCGErrorSuccess ||
+        count == 0 || count >= displays.size()) {
+        return false; // Don't hide on an unavailable or possibly truncated list.
+    }
+    for (uint32_t i = 0; i < count; ++i) {
+        if (!CGDisplayIsAsleep(displays[i])) {
+            return false;
+        }
+    }
+    return true;
+}
+
 void start_observing() {
     if (observers != nil) {
         return;
@@ -47,6 +64,10 @@ void start_observing() {
     });
     watch(NSWorkspaceActiveSpaceDidChangeNotification, ^(NSNotification *) { refresh_needed = true; });
     watch(NSWorkspaceDidActivateApplicationNotification, ^(NSNotification *) { refresh_needed = true; });
+    screen_sleeping = all_displays_asleep();
+    system_sleeping = false;
+    session_inactive = false;
+    refresh_needed = true;
 }
 
 bool covers_display(CGRect window, CGRect display) {

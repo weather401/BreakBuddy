@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://ctqfqhoqjc5sb"
+path="res://.godot/imported/studio_desks.png-6fc459278cfe6cb1294b226d0f81e4c4.image"
+
+[deps]
+
+source_file="res://art/office/studio_desks.png"
+dest_files=["res://.godot/imported/studio_desks.png-6fc459278cfe6cb1294b226d0f81e4c4.image"]
+
+[params]
+

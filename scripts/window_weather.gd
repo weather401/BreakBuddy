@@ -155,7 +155,7 @@ func _update() -> void:
 		return
 	if condition >= 0 and now < int(_cache.get("refresh", 0)):
 		return
-	var headers := PackedStringArray(["User-Agent: IdleRoom/0.9 (" + _contact() + ")"])
+	var headers := PackedStringArray(["User-Agent: BreakBuddy/0.9 (" + _contact() + ")"])
 	var modified := str(_cache.get("modified", ""))
 	if condition >= 0 and not modified.is_empty() and not modified.contains("\n") and not modified.contains("\r"):
 		headers.append("If-Modified-Since: " + modified)

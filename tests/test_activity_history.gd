@@ -87,12 +87,18 @@ func _check_daily_input(path: String) -> void:
 	restored.observe(DAY, 127, 500)
 	restored.observe(DAY, 129, 501)
 	_check(restored.total == Vector2i(6, 4), "restart preserves totals and does not count while closed")
+	restored.pause()
+	restored.observe(DAY, 139, 504)
+	_check(restored.total == Vector2i(6, 4), "paused input is never backfilled")
+	restored.pause()
 	restored.observe(NEXT, 140, 505)
 	restored.observe(NEXT, 142, 510)
 	_check(restored.total == Vector2i(2, 5), "local midnight resets counts and keeps the new day")
 	restored.observe(NEXT, 0, 0)
 	_check(restored.total == Vector2i(2, 5), "system counter reset does not underflow")
-	DirAccess.remove_absolute(path)
+	_check(restored.clear() == OK and restored.total == Vector2i.ZERO, "clear input totals")
+	restored.flush()
+	_check(not FileAccess.file_exists(path), "exit does not recreate cleared counts")
 
 
 func _check_timeline() -> void:
@@ -181,4 +187,17 @@ func _check_legacy_file() -> void:
 	rejected.load_totals()
 	_check(rejected.days().is_empty() and rejected.totals_for(DAY).size() == History.CATEGORY_COUNT,
 		"a fractional schema version cannot install an array with missing categories")
+	for raw in ["{", JSON.stringify({"version": History.VERSION + 1, "days": {}}), JSON.stringify({"version": History.VERSION, "days": {DAY: [1]}})]:
+		var broken := FileAccess.open(path, FileAccess.WRITE)
+		broken.store_string(raw)
+		broken.close()
+		var guarded := History.new()
+		guarded.storage = path
+		guarded.enabled = true
+		guarded.load_totals()
+		guarded.observe(NEXT, 0, 29.0)
+		guarded.observe(NEXT, 0, 30.0)
+		_check(guarded.read_only and guarded.flush() != OK and FileAccess.get_file_as_string(path) == raw,
+			"failed reads protect original data on autosave and exit")
+		_check(guarded.clear() == OK and not guarded.read_only, "explicit reset allows saves again")
 	DirAccess.remove_absolute(path)

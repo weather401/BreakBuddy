@@ -21,11 +21,14 @@ var _category := -1
 var _observed_at := -1.0
 var _last_flush := 0.0
 var _dirty := false
+var read_only := false
 
 
 func load_totals() -> void:
 	if storage.is_empty() or not FileAccess.file_exists(storage):
 		return
+	# Never replace an unreadable or newer history with a partial set of totals.
+	read_only = true
 	var file := FileAccess.open(storage, FileAccess.READ)
 	if file == null or file.get_length() > MAX_INPUT_BYTES:
 		return
@@ -41,15 +44,20 @@ func load_totals() -> void:
 			version != VERSION and version != PREVIOUS_VERSION and version != LEGACY_VERSION):
 		return
 	var width: int = widths[int(version)]
+	read_only = false
 	for day in data.days:
 		if not day is String or not Categories.is_calendar_day(day):
+			read_only = true
 			continue
 		var values: Variant = data.days[day]
 		if not values is Array or values.size() != width:
+			read_only = true
 			continue
 		var totals: Array = []
 		for value in values:
 			var valid := (value is float or value is int) and is_finite(float(value))
+			if not valid:
+				read_only = true
 			totals.append(clampf(float(value), 0.0, 86400.0) if valid else 0.0)
 		if version == PREVIOUS_VERSION:
 			totals.append(0.0)
@@ -71,7 +79,7 @@ func observe(day: String, category: int, monotonic: float) -> void:
 	_day = day
 	_category = category
 	_observed_at = monotonic
-	if _dirty and monotonic - _last_flush >= FLUSH_INTERVAL:
+	if not read_only and _dirty and monotonic - _last_flush >= FLUSH_INTERVAL:
 		if flush() == OK:
 			_last_flush = monotonic
 
@@ -104,6 +112,7 @@ func clear() -> Error:
 	if result == OK:
 		pause()
 		_days.clear()
+		read_only = false
 		_dirty = false
 	return result
 
@@ -111,6 +120,8 @@ func clear() -> Error:
 func flush() -> Error:
 	if not _dirty:
 		return OK
+	if read_only:
+		return ERR_FILE_UNRECOGNIZED
 	var result := _write_totals(_days)
 	if result == OK:
 		_dirty = false

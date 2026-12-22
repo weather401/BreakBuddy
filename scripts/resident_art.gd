@@ -4,50 +4,65 @@ extends RefCounted
 enum Character { BOY, GIRL }
 const CHARACTER_TITLES := ["男孩", "女孩"]
 const Activity := preload("res://scripts/activity_tracker.gd").Activity
-const IDLE := preload("res://art/resident/idle.png")
+const IDLE := "res://art/resident/idle.png"
 const BOY_POSES := [
-	preload("res://art/resident/work_seated.png"),
-	preload("res://art/resident/video.png"),
-	preload("res://art/resident/game.png"),
-	preload("res://art/resident/rest.png"),
+	"res://art/resident/work_seated.png",
+	"res://art/resident/video.png",
+	"res://art/resident/game.png",
+	"res://art/resident/rest.png",
 	IDLE,
-	preload("res://art/resident/sleep.png"),
-	preload("res://art/resident/music.png"),
+	"res://art/resident/sleep.png",
+	"res://art/resident/music.png",
 ]
 const GIRL_POSES := [
-	preload("res://art/resident/girl/work.png"),
-	preload("res://art/resident/girl/video.png"),
-	preload("res://art/resident/girl/game.png"),
-	preload("res://art/resident/girl/rest.png"),
-	preload("res://art/resident/girl/idle.png"),
-	preload("res://art/resident/girl/sleep.png"),
-	preload("res://art/resident/girl/music.png"),
+	"res://art/resident/girl/work.png",
+	"res://art/resident/girl/video.png",
+	"res://art/resident/girl/game.png",
+	"res://art/resident/girl/rest.png",
+	"res://art/resident/girl/idle.png",
+	"res://art/resident/girl/sleep.png",
+	"res://art/resident/girl/music.png",
 ]
+const Cast := preload("res://scripts/cast_atlas.gd")
 # Contact, passing, opposite contact, opposite passing.
-const SIDE_WALK := [
-	[preload("res://art/resident/boy/side_0.png"), preload("res://art/resident/boy/side_1.png"),
-		preload("res://art/resident/boy/side_2.png"), preload("res://art/resident/boy/side_3.png")],
-	[preload("res://art/resident/girl/side_0.png"), preload("res://art/resident/girl/side_1.png"),
-		preload("res://art/resident/girl/side_2.png"), preload("res://art/resident/girl/side_3.png")],
-]
-const DEPTH_WALK := [
-	[preload("res://art/resident/boy/front_0.png"), preload("res://art/resident/boy/front_1.png"),
-		preload("res://art/resident/boy/back_0.png"), preload("res://art/resident/boy/back_1.png")],
-	[preload("res://art/resident/girl/front_0.png"), preload("res://art/resident/girl/front_1.png"),
-		preload("res://art/resident/girl/back_0.png"), preload("res://art/resident/girl/back_1.png")],
-]
+static var SIDE_WALK: Array:
+	get:
+		if SIDE_WALK.is_empty():
+			SIDE_WALK = [
+				Cast.row(Cast.WALK, [Rect2(83,318,176,278), Rect2(393,318,174,278), Rect2(696,318,174,278), Rect2(1011,318,172,278)]),
+				Cast.row(Cast.WALK, [Rect2(84,944,169,288), Rect2(395,944,166,288), Rect2(702,944,164,288), Rect2(1016,944,165,288)]),
+			]
+		return SIDE_WALK
+static var DEPTH_WALK: Array:
+	get:
+		if DEPTH_WALK.is_empty():
+			DEPTH_WALK = [
+				Cast.row(Cast.WALK, [Rect2(89,5,191,292), Rect2(398,5,188,292), Rect2(697,5,185,291), Rect2(1008,6,182,290)]),
+				Cast.row(Cast.WALK, [Rect2(83,629,193,296), Rect2(392,630,189,295), Rect2(695,629,188,296), Rect2(1007,630,186,295)]),
+			]
+		return DEPTH_WALK
+enum Pose { HEAD, HEADPHONES, CROUCH, WINDOW }
+static var _heads: Array[Texture2D] = []
+static var POSES: Array:
+	get:
+		if POSES.is_empty():
+			POSES = [
+				Cast.row(Cast.POSES, [Rect2(104,96,272,250), Rect2(536,95,264,251), Rect2(948,49,288,362), Rect2(1423,21,237,392)]),
+				Cast.row(Cast.POSES, [Rect2(104,525,265,293), Rect2(536,525,266,293), Rect2(947,489,277,367), Rect2(1424,462,235,400)]),
+			]
+		return POSES
 const STANDING_HEIGHT := 39.0
 const HEIGHTS := [31.0, 28.0, 35.0, 22.0, STANDING_HEIGHT, 22.0, 31.0]
 const STRIDE_DISTANCE := 32.0
 const DEPTH_STRIDE_DISTANCE := 17.0
 # Grip locations in the source frames, in the same order as the walk sprites.
 const SIDE_GRIPS := [
-	[Vector2(91, 113), Vector2(76, 110), Vector2(87, 116), Vector2(77, 107)],
-	[Vector2(100, 111), Vector2(91, 109), Vector2(96, 113), Vector2(90, 104)],
+	[Vector2(139,181), Vector2(89,196), Vector2(126,176), Vector2(82,196)],
+	[Vector2(136,190), Vector2(83,202), Vector2(126,190), Vector2(78,202)],
 ]
 const DEPTH_GRIPS := [
-	[Vector2(21, 118), Vector2(20, 114), Vector2(13, 128), Vector2(14, 115)],
-	[Vector2(22, 119), Vector2(22, 116), Vector2(13, 128), Vector2(15, 115)],
+	[Vector2(48,201), Vector2(49,201), Vector2(39,209), Vector2(43,209)],
+	[Vector2(56,206), Vector2(62,206), Vector2(42,216), Vector2(44,216)],
 ]
 
 var character := Character.BOY
@@ -59,6 +74,21 @@ static func character_from_setting(value: Variant) -> Character:
 
 static func walk_phase(distance: float, stride: float) -> int:
 	return floori(fposmod(distance, stride) * 4.0 / stride)
+
+
+static func paint_desk_head(canvas: CanvasItem, index: int, neck: Vector2, width: float,
+		headphones: bool, tint := Color.WHITE) -> void:
+	# Desk animations only need four crops, not the full standing-pose sheet.
+	if _heads.is_empty():
+		var sheet: Image = POSES[0][0].atlas.get_image()
+		for row in POSES:
+			for pose in [Pose.HEAD, Pose.HEADPHONES]:
+				_heads.append(ImageTexture.create_from_image(sheet.get_region(Rect2i(row[pose].region))))
+		POSES = []
+	var frame := _heads[2 * index + int(headphones)]
+	var size := frame.get_size() * (width / frame.get_width())
+	var anchor := Vector2(0.5, 0.75 if index == Character.GIRL else 0.92)
+	canvas.draw_texture_rect(frame, Rect2(neck - size * anchor, size), false, tint)
 
 
 func walking_frame(distance: float, direction: Vector2) -> Texture2D:
@@ -79,7 +109,7 @@ func paint(canvas: CanvasItem, foot: Vector2, activity: int, facing: int, beat: 
 		moving: bool, distance: float, scale_factor: float, direction := Vector2.ZERO,
 		rotation := 0.0, work_music := false, held_item: Texture2D = null) -> void:
 	var poses := GIRL_POSES if character == Character.GIRL else BOY_POSES
-	var frame: Texture2D = poses[activity]
+	var frame: Texture2D = null if moving else load(poses[activity])
 	var height: float = HEIGHTS[activity]
 	var grip := Vector2.ZERO
 	if moving:
@@ -146,3 +176,14 @@ static func paint_headphones(canvas: CanvasItem, head: Rect2, side: bool, girl: 
 		canvas.draw_rect(Rect2(center - pad * 0.5, pad), trim if not side else shell)
 		var shine := pad * Vector2(0.64, 0.29)
 		canvas.draw_rect(Rect2(center - Vector2(shine.x * 0.50, pad.y * 0.38), shine), shell)
+
+
+static func release_frames() -> void:
+	_heads.clear()
+	POSES = []
+	release_walk()
+
+
+static func release_walk() -> void:
+	SIDE_WALK = []
+	DEPTH_WALK = []

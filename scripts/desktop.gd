@@ -14,6 +14,8 @@ const Categories := preload("res://scripts/activity_categories.gd")
 const Timeline := preload("res://scripts/activity_timeline.gd")
 const OverviewPanel := preload("res://scripts/overview_panel.gd")
 const SettingsTheme := preload("res://scripts/settings_theme.gd")
+const Sidebar := preload("res://scripts/settings_sidebar.gd")
+const Choices := preload("res://scripts/settings_choices.gd")
 const SceneToolbar := preload("res://scripts/scene_toolbar.gd")
 const TrackingPanel := preload("res://scripts/tracking_panel.gd")
 const HistoryPanel := preload("res://scripts/history_panel.gd")
@@ -36,7 +38,7 @@ const WEATHER_ICONS := ["sun", "partly", "weather", "fog", "heavy_rain", "sleet"
 	"light_rain", "moderate_rain"]
 const RECOVERY_REQUEST := "user://show_desktop.request"
 const RELEASES_URL := "https://github.com/weather401/BreakBuddy/releases"
-const SOUND_LEVEL_KEYS := ["desk_volume", "pet_volume", "weather_volume"]
+const SOUND_LEVEL_KEYS := ["desk_volume", "pet_volume", "weather_volume", "music_volume"]
 const SOUND_LEVEL_LABELS := ["键鼠音量", "宠物音量", "天气音量"]
 const DEFAULT_SOUND_LEVEL := 40
 const DISPLAY_LANGUAGES := ["system", "zh_CN", "en"]
@@ -51,12 +53,14 @@ const ANCHOR_TITLES := [
 
 enum Action {
 	VISIBILITY, PET_COMPANION, AUTOMATIC, FLOATING, LOCK_POSITION, PASSTHROUGH, SETTINGS, QUIT,
-	FULL, MINI, FOLLOW_PAUSE, MUTE, MENU_HEADER, MENU_HEADER_SEPARATOR, MENU_SETTINGS_SEPARATOR,
+	FULL, MINI, FOLLOW_PAUSE, MUTE, MENU_QUIT_SEPARATOR, MENU_HEADER_SEPARATOR, MENU_SETTINGS_SEPARATOR,
 	CHECK_UPDATES,
 }
 
 
-@onready var room = $Room
+@onready var _camera_corner := Polygon2D.new()
+@onready var room_frame: Control = $RoomFrame
+@onready var room = $RoomFrame/Room
 @onready var overlay := get_window()
 var preferences := ConfigFile.new()
 var history := History.new()
@@ -98,8 +102,11 @@ var weather := WindowWeather.new()
 var wall_pack_enabled := false
 var shown := true
 var effective_visible := true
+var _occluded := false
+var _welcome_pending := false
 var hide_in_fullscreen := true
 var action_sounds := true
+var _muted_hint: Label
 var _sound_toggle: CheckButton
 var _settings_icon_targets: Array[Control] = []
 var _sound_slider_dragging := false
@@ -120,10 +127,15 @@ var activity_timer := Timer.new()
 var history_timer := Timer.new()
 var mode_button: CheckButton
 var activity_choices: OptionButton
-var layout_choices: OptionButton
-var companion_choices: OptionButton
-var character_choices: OptionButton
-var theme_choices: OptionButton
+var layout_choices: Choices
+var companion_choices: Choices
+var character_choices: Choices
+var theme_choices: Choices
+var _sidebar: Sidebar
+var _page_title: Label
+var _preview_key := []
+var _lighting_choices: Choices
+var _lock_toggle: CheckButton
 var settings_tabs: TabContainer
 var _advanced_sections: TabContainer
 var _weather_section := -1
@@ -136,11 +148,13 @@ var passthrough_toggle: CheckButton
 var floating_toggle: CheckButton
 var passthrough_notice: AcceptDialog
 var instance_claimed := false
+var _observing_reopen := false
 var login_status_label: Label
 var login_settings_button: Button
 var desktop_menu: PopupMenu
 var _desk_menu_dark := false
 var _desk_menu_density := 0.0
+var _status_menu_density := 1.0
 var status_menu: PopupMenu
 var anchor_choices: OptionButton
 var settings: Window
@@ -148,10 +162,15 @@ var settings_surface: PanelContainer
 var status: StatusIndicator
 var settled_position := Vector2i.ZERO
 var dragging := false
+var _drag_origin := Vector2i.ZERO
 var scale_factor := Geometry.STANDARD_SCALE
-var _layout_sizes: Array[int] = [Geometry.STANDARD_SIZE_PERCENT, Geometry.STANDARD_SIZE_PERCENT]
+enum SizeSlot { FULL, MINI_APARTMENT, MINI_OFFICE }
+const SIZE_DEFAULTS: Array[int] = [Geometry.STANDARD_SIZE_PERCENT, 150, 130]
+const SIZE_KEYS := ["size_full_percent", "size_mini_apartment_percent", "size_mini_office_percent"]
+var _layout_sizes: Array[int] = SIZE_DEFAULTS.duplicate()
 var _size_slider: HSlider
 var _size_readout: Label
+var _size_range: Label
 var _size_reset: Button
 var _slider_dragging := false
 var _resize_grip := Control.new()
@@ -172,11 +191,40 @@ const SCENE_TOOLBAR_HIDE_DELAY_MS := 220
 const SCENE_TOOLBAR_NEAR_POLL_SECONDS := 0.04
 const SCENE_TOOLBAR_IDLE_POLL_SECONDS := 0.12
 const SCENE_TOOLBAR_APPROACH_MARGIN := 96.0
-var _scene_actions := PopupMenu.new()
-var _scene_weather := PopupMenu.new()
-var _scene_pets := PopupMenu.new()
+# PopupMenu changes text color on focus but leaves item textures untouched.
+class ShortcutMenu extends PopupMenu:
+	var _highlighted := -1
+
+	func _ready() -> void:
+		visibility_changed.connect(_refresh_icons)
+		_refresh_icons()
+
+	func _refresh_icons() -> void:
+		set_process(visible)
+		_highlighted = -1
+		for index in item_count:
+			if get_item_icon(index) != null:
+				set_item_icon_modulate(index, get_theme_color(&"font_color"))
+
+	func _process(_delta: float) -> void:
+		var index := get_focused_item()
+		if index == _highlighted:
+			return
+		if _highlighted >= 0 and _highlighted < item_count:
+			set_item_icon_modulate(_highlighted, get_theme_color(&"font_color"))
+		_highlighted = index
+		if index >= 0:
+			set_item_icon_modulate(index, get_theme_color(&"font_hover_color"))
+
+
+var _scene_actions := ShortcutMenu.new()
+var _scene_weather := ShortcutMenu.new()
+var _scene_pets := ShortcutMenu.new()
 var _pressed_scene_touch := RoomArt.SceneTouch.NONE
 var _scene_press_position := Vector2.ZERO
+const MINI_DRAG_MARGIN := 8.0
+const TOUCH_SLOP := 5.0
+var _touch_drag := false
 var _resizing := false
 var _resize_start := Vector2i.ZERO
 var _resize_start_scale := 1.0
@@ -184,7 +232,8 @@ var _resize_pivot := Vector2.ONE
 var _resize_origin := Vector2.ZERO
 var _resize_changed := false
 var atmosphere_mode := Atmosphere.AUTO
-var theme := Themes.Style.APARTMENT
+const DEFAULT_ROOM := Themes.Style.OFFICE
+var theme := DEFAULT_ROOM
 var active_screen := -1
 var active_usable := Rect2i()
 var active_density := 1.0
@@ -192,11 +241,26 @@ var _active_display_id := ""
 var _preferred_display_id := ""
 var _display_positions: Dictionary = {}
 var window_anchor := Geometry.ANCHOR_FREE
+const OPACITY_LEVELS := [100, 90, 80, 70, 60, 50]
+var scene_opacity := 100
+var _opacity_choices: OptionButton
 var position_locked := false
 var native_desktop := false
 
 
 func _ready() -> void:
+	# Clear only the cut corner. A full clip_children mask makes transparent
+	# pixels along the original wooden frame and sill opaque black on Metal.
+	var clear_shader := Shader.new()
+	clear_shader.code = "shader_type canvas_item; render_mode blend_disabled, unshaded; void fragment() { COLOR = vec4(0.0); }"
+	var clear_material := ShaderMaterial.new()
+	clear_material.shader = clear_shader
+	_camera_corner.material = clear_material
+	# Extend past the rounded viewport edge at fractional zoom without moving the diagonal.
+	var bevel := RoomArt.CAMERA_BEVEL
+	_camera_corner.polygon = PackedVector2Array([Vector2.LEFT, Vector2(bevel, 0), Vector2(-1, bevel + 1)])
+	room_frame.add_child(_camera_corner)
+	overlay.disable_3d = true
 	set_process(false)
 	_resize_grip.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_resize_grip)
@@ -212,30 +276,37 @@ func _ready() -> void:
 			if request != null:
 				request.close()
 			else:
-				push_warning("IdleRoom could not request desktop recovery.")
+				push_warning("BreakBuddy could not request desktop recovery.")
 			# A second Godot/Play instance used to vanish with no explanation.
 			OS.alert(tr("桌宠已经在运行了。\n如果看不见窗口，请检查菜单栏图标，或先退出旧进程再启动。"),
-				tr("牛马的一天"))
+				tr("摸鱼搭子"))
 			get_tree().quit()
 			return
 		instance_claimed = result == 1
+		if ClassDB.class_has_method(ActivityTracker.NATIVE_CLASS, &"observe_reopen"):
+			_observing_reopen = ClassDB.class_call_static(ActivityTracker.NATIVE_CLASS, &"observe_reopen") == 1
 		if result < 0:
-			push_warning("IdleRoom could not acquire its desktop instance lock.")
+			push_warning("BreakBuddy could not acquire its desktop instance lock.")
 	var restore := not _is_preview()
-	_count_input = restore and native_desktop and DailyInputCounts.available()
-	if _count_input:
-		input_counts.load_today(Time.get_date_string_from_system())
-		_sample_input_counts()
 	var first_launch := restore and not FileAccess.file_exists(CONFIG_PATH)
+	_welcome_pending = first_launch and native_desktop
+	if _welcome_pending:
+		# Keep the transparent root alive for its transient welcome window.
+		effective_visible = false
+		room.hide()
 	if restore:
-		preferences.load(CONFIG_PATH)
+		var loaded := preferences.load(CONFIG_PATH) == OK
 		display_language = _validated_language(preferences.get_value("settings", "language", "system"))
 		_apply_system_language(OS.get_locale())
 		vitals.load_from(preferences)
 		var saved_appearance: Variant = preferences.get_value("settings", "appearance", SettingsTheme.Appearance.SYSTEM)
 		if saved_appearance is int and saved_appearance >= 0 and saved_appearance < SettingsTheme.APPEARANCE_TITLES.size():
 			settings_appearance = saved_appearance as SettingsTheme.Appearance
-		history.enabled = true
+		history.enabled = _restore_statistics(preferences, loaded)
+		_count_input = native_desktop and DailyInputCounts.available()
+		if _count_input:
+			input_counts.load_today(Time.get_date_string_from_system())
+			_sample_input_counts()
 		history.load_totals()
 		wall_pack = IdleRoomWallPack.load_saved()
 		wall_pack_enabled = wall_pack != null and preferences.get_value("desktop", "wall_pack", false) == true
@@ -247,7 +318,7 @@ func _ready() -> void:
 		character = Resident.character_from_setting(preferences.get_value("desktop", "character", Resident.Character.BOY))
 		floating = preferences.get_value("desktop", "floating", true) == true
 		hide_in_fullscreen = preferences.get_value("desktop", "hide_in_fullscreen", true) == true
-		action_sounds = preferences.get_value("desktop", "action_sounds", true) == true
+		action_sounds = preferences.get_value("desktop", "action_sounds", not first_launch) == true
 		_layout_sizes = _restore_sizes(preferences)
 		var display_id: Variant = preferences.get_value("desktop", "preferred_display", "")
 		_preferred_display_id = display_id if display_id is String else ""
@@ -256,14 +327,12 @@ func _ready() -> void:
 		var saved_anchor: Variant = preferences.get_value("desktop", "anchor", Geometry.ANCHOR_FREE)
 		if saved_anchor is int and saved_anchor >= Geometry.ANCHOR_FREE and saved_anchor < Geometry.ANCHOR_COUNT:
 			window_anchor = saved_anchor
+		scene_opacity = _restore_opacity(preferences)
 		position_locked = preferences.get_value("desktop", "position_locked", false) == true
 		var saved_atmosphere: Variant = preferences.get_value("desktop", "atmosphere", Atmosphere.AUTO)
 		if saved_atmosphere is int:
 			atmosphere_mode = clampi(saved_atmosphere, Atmosphere.AUTO, Atmosphere.TITLES.size() - 1)
-		var saved_theme: Variant = preferences.get_value("desktop", "room", Themes.Style.APARTMENT)
-		# The retired programmer studio and warm loft scenes fall back to the default apartment.
-		if saved_theme is int and saved_theme >= 0 and saved_theme < Themes.TITLES.size():
-			theme = saved_theme as Themes.Style
+		theme = _restore_theme(preferences)
 		automatic = preferences.get_value("activity", "automatic", true) == true
 		var saved_action: Variant = preferences.get_value("activity", "manual", Activity.WORK)
 		if saved_action is int and saved_action >= 0 and saved_action < ACTIVITY_TITLES.size():
@@ -289,12 +358,18 @@ func _ready() -> void:
 		var saved_minutes: Variant = preferences.get_value("activity", "idle_minutes", ActivityTracker.DEFAULT_MINUTES)
 		if saved_minutes is Vector3i and ActivityTracker.valid_idle_minutes(saved_minutes):
 			tracker.idle_minutes = saved_minutes
-	overlay.title = tr("牛马的一天")
+	overlay.title = tr("摸鱼搭子")
 	if not restore:
+		if "--preview-mini" in OS.get_cmdline_user_args():
+			layout = Layout.STRIP
 		history.storage = ""
+		input_counts.storage = ""
 	weather.changed.connect(_show_weather)
 	room.window_visibility_changed.connect(_update_weather_visibility)
-	room.fireworks_viewing_changed.connect(func(watching: bool) -> void: _temporary_break.paused = watching)
+	room.window_visibility_changed.connect(_sync_input_region)
+	room.fireworks_viewing_changed.connect(func(watching: bool) -> void:
+		_temporary_break.paused = watching
+		_sync_input_region())
 	if not restore:
 		weather.cache_path = ""
 	add_child(weather)
@@ -311,6 +386,7 @@ func _ready() -> void:
 		saved_point if valid_point else Vector2.ZERO, valid_point)
 	_create_menu()
 	room.set_wall_pack(wall_pack if wall_pack_enabled else null)
+	room.christmas.restore(preferences)
 	room.set_atmosphere_mode(atmosphere_mode)
 	room.set_theme(theme)
 	room.set_character(character)
@@ -324,6 +400,8 @@ func _ready() -> void:
 	_apply_layout()
 	_apply_overlay_options()
 	if native_desktop:
+		if scene_opacity != 100 and not _apply_scene_opacity(scene_opacity):
+			scene_opacity = 100
 		var saved_position: Variant = preferences.get_value("desktop", "position", 0) if restore else 0
 		_restore_position(saved_position)
 		overlay.window_input.connect(_on_overlay_input)
@@ -348,7 +426,7 @@ func _ready() -> void:
 	_temporary_break.wait_time = TEMPORARY_BREAK_SECONDS
 	_temporary_break.timeout.connect(_finish_temporary_break)
 	add_child(_temporary_break)
-	if first_launch and native_desktop:
+	if _welcome_pending:
 		_show_first_launch.call_deferred()
 	history_timer.wait_time = 1.0
 	history_timer.timeout.connect(_record_displayed_action)
@@ -440,6 +518,7 @@ func _restore_display_slot() -> bool:
 
 
 func _apply_layout(keep_position := false, screen := -1, keep_origin := false) -> void:
+	_pressed_scene_touch = RoomArt.SceneTouch.NONE
 	var old_bounds := Rect2i(overlay.position, overlay.size)
 	var pivot := Vector2.ZERO if keep_origin else Geometry.resize_pivot(window_anchor, old_bounds, active_usable)
 	var base := RoomArt.layout_size(layout, theme)
@@ -450,12 +529,13 @@ func _apply_layout(keep_position := false, screen := -1, keep_origin := false) -
 	_resize_overlay(base, pivot, Vector2(old_bounds.position) + Vector2(old_bounds.size) * pivot, keep_position)
 	room.set_work_music(_work_music())
 	room.show_layout(layout, companion, activity, _apartment_pose())
+	_sync_input_region()
 	_update_weather_visibility()
 
 
 func _resize_overlay(base: Vector2i, pivot: Vector2, origin: Vector2, keep_position := true) -> void:
 	scale_factor = Geometry.scene_scale(base, active_usable.size, active_density, _size_percent())
-	overlay.size = Vector2i((Vector2(base) * scale_factor).ceil())
+	overlay.size = Geometry.window_size(base, scale_factor, active_density)
 	room.scale = Vector2.ONE * scale_factor
 	if native_desktop and _position_is_locked_anchor():
 		_apply_anchor()
@@ -472,6 +552,7 @@ func _apply_overlay_options() -> void:
 	_scene_toolbar_window.always_on_top = floating or passthrough
 	overlay.mouse_passthrough = (status != null and passthrough) or not effective_visible
 	_resize_grip.visible = not overlay.mouse_passthrough
+	_sync_input_region()
 	if overlay.mouse_passthrough:
 		_pressed_scene_touch = RoomArt.SceneTouch.NONE
 		room.show_scene_hover(RoomArt.SceneTouch.NONE)
@@ -501,7 +582,7 @@ func _apply_anchor() -> void:
 
 func _set_position(position: Vector2i) -> void:
 	overlay.position = position
-	settled_position = position
+	settled_position = overlay.position
 	_update_resize_hit_area()
 	_place_scene_toolbar()
 
@@ -522,12 +603,13 @@ func _refresh_display(moved_by_user := false) -> void:
 	var base := RoomArt.layout_size(layout, theme)
 	var density := _display_density(selected)
 	var expected_scale := Geometry.scene_scale(base, screens[selected].size, density, _size_percent())
-	var expected_size := Vector2i((Vector2(base) * expected_scale).ceil())
+	var expected_size := Geometry.window_size(base, expected_scale, density)
 	var changed_size: bool = overlay.size != expected_size or not room.scale.is_equal_approx(Vector2.ONE * expected_scale)
 	if changed_display or selected != active_screen or screens[selected] != active_usable or (
 			not is_equal_approx(density, active_density)) or changed_size:
 		_active_display_id = identifiers[selected]
 		_apply_layout(moved_by_user, selected)
+		_sync_size_control()
 		if not moved_by_user and not _position_is_locked_anchor() and not _restore_display_slot():
 			if window_anchor != Geometry.ANCHOR_FREE:
 				_apply_anchor()
@@ -536,7 +618,27 @@ func _refresh_display(moved_by_user := false) -> void:
 		_save()
 
 
+# macOS native window dragging starts on mouse-down. Interactive targets need
+# to wait for motion, so keep the original grab point in screen coordinates.
+func _move_from_touch(pointer: Vector2i) -> void:
+	if position_locked or overlay.mouse_passthrough:
+		return
+	if not _touch_drag:
+		if _pressed_scene_touch == RoomArt.SceneTouch.NONE or layout != Layout.STRIP or theme != Themes.Style.APARTMENT:
+			return
+		if Vector2(pointer - overlay.position).distance_to(_scene_press_position) <= TOUCH_SLOP * active_density:
+			return
+		_drag_origin = overlay.position
+		_pressed_scene_touch = RoomArt.SceneTouch.NONE
+		_touch_drag = true
+		dragging = true
+		_hide_scene_toolbar()
+	overlay.position = pointer - Vector2i(_scene_press_position.round())
+
+
 func _on_overlay_input(event: InputEvent) -> void:
+	if _welcome_pending:
+		return
 	if _resizing:
 		if event is InputEventMouseMotion:
 			_drag_resize(DisplayServer.mouse_get_position())
@@ -545,19 +647,34 @@ func _on_overlay_input(event: InputEvent) -> void:
 			_finish_resize()
 		return
 	if event is InputEventMouseMotion:
-		if not _scene_actions.visible and not _scene_weather.visible:
+		if event.button_mask & MOUSE_BUTTON_MASK_LEFT and (
+				_touch_drag or _pressed_scene_touch != RoomArt.SceneTouch.NONE):
+			var pointer := overlay.position + Vector2i(event.position.round())
+			_move_from_touch(DisplayServer.mouse_get_position() if _touch_drag else pointer)
+			if _touch_drag:
+				return
+		if not _shortcut_menu_open():
 			_update_scene_toolbar_hover(event.position)
 		if _pressed_scene_touch != RoomArt.SceneTouch.NONE and (
-			event.position.distance_to(_scene_press_position) > 5.0 * active_density):
+			event.position.distance_to(_scene_press_position) > TOUCH_SLOP * active_density):
 			_pressed_scene_touch = RoomArt.SceneTouch.NONE
 		var touch := _scene_touch_at_pointer(event.position)
 		room.show_scene_hover(touch if event.button_mask == 0 else RoomArt.SceneTouch.NONE)
 		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND
 			if touch != RoomArt.SceneTouch.NONE and event.button_mask == 0 else Input.CURSOR_ARROW)
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		if _touch_drag:
+			if native_desktop:
+				_move_from_touch(DisplayServer.mouse_get_position())
+			_touch_drag = false
+		if dragging:
+			_settle_position.call_deferred()
 		if _pressed_scene_touch != RoomArt.SceneTouch.NONE:
 			var touch := _scene_touch_at_pointer(event.position)
-			if touch == _pressed_scene_touch and event.position.distance_to(_scene_press_position) <= 5.0 * active_density:
+			# Track the pet under the initial press even when it walks out from under the pointer.
+			if _pressed_scene_touch in [RoomArt.SceneTouch.CAT, RoomArt.SceneTouch.DOG]:
+				touch = _pressed_scene_touch
+			if touch == _pressed_scene_touch and event.position.distance_to(_scene_press_position) <= TOUCH_SLOP * active_density:
 				if room.activate_scene_touch(touch):
 					_apply_scene_vitals(touch)
 			_pressed_scene_touch = RoomArt.SceneTouch.NONE
@@ -572,6 +689,8 @@ func _on_overlay_input(event: InputEvent) -> void:
 				_pressed_scene_touch = _scene_touch_at_pointer(event.position)
 				_scene_press_position = event.position
 				if _pressed_scene_touch == RoomArt.SceneTouch.NONE and not position_locked:
+					if not dragging:
+						_drag_origin = overlay.position
 					dragging = true
 					overlay.start_drag()
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
@@ -581,10 +700,10 @@ func _on_overlay_input(event: InputEvent) -> void:
 
 
 func _scene_touch_at_pointer(point: Vector2) -> RoomArt.SceneTouch:
-	if dragging or overlay.mouse_passthrough or _scene_actions.visible or _scene_weather.visible or (
+	if dragging or overlay.mouse_passthrough or _shortcut_menu_open() or (
 		_resize_grip.visible and _grip_rect().has_point(point)):
 		return RoomArt.SceneTouch.NONE
-	return room.scene_touch_at(room.to_local(point))
+	return room.scene_touch_at(room.to_local(point), 18.0 * active_density / room.global_scale.x)
 
 
 func _create_scene_toolbar() -> void:
@@ -621,12 +740,17 @@ func _create_scene_toolbar() -> void:
 	add_child(_scene_toolbar_timer)
 	_scene_toolbar_timer.timeout.connect(_poll_scene_toolbar)
 	for menu in [_scene_actions, _scene_weather, _scene_pets]:
+		menu.unfocusable = true
 		add_child(menu)
 	_scene_actions.id_pressed.connect(_select_scene_activity)
 	_scene_weather.id_pressed.connect(_select_scene_weather)
 	_scene_pets.id_pressed.connect(_set_companion)
 	overlay.mouse_exited.connect(func():
-		_pressed_scene_touch = RoomArt.SceneTouch.NONE
+		# A quick pull from a pet at the floor can cross the edge before the first motion.
+		if not (layout == Layout.STRIP and theme == Themes.Style.APARTMENT and native_desktop
+				and _pressed_scene_touch != RoomArt.SceneTouch.NONE
+				and DisplayServer.mouse_get_button_state() & MOUSE_BUTTON_MASK_LEFT):
+			_pressed_scene_touch = RoomArt.SceneTouch.NONE
 		room.show_scene_hover(RoomArt.SceneTouch.NONE)
 		Input.set_default_cursor_shape(Input.CURSOR_ARROW))
 
@@ -695,11 +819,16 @@ func _scene_toolbar_poll_interval(pointer: Vector2) -> float:
 	return SCENE_TOOLBAR_IDLE_POLL_SECONDS
 
 
-func _poll_scene_toolbar() -> void:
+func _poll_scene_toolbar(screen_pointer := DisplayServer.mouse_get_position(),
+		buttons: int = DisplayServer.mouse_get_button_state()) -> void:
 	var interval := SCENE_TOOLBAR_IDLE_POLL_SECONDS
-	if _scene_toolbar_window.visible or (DisplayServer.mouse_get_button_state() == 0 and
-			(settings == null or not settings.visible)):
-		var pointer := Vector2(DisplayServer.mouse_get_position() - overlay.position)
+	var blocked := settings != null and settings.visible
+	if blocked and passthrough:
+		# Click-through relies on polling even when Settings is open beside the room.
+		blocked = Rect2i(settings.get_position_with_decorations(),
+			settings.get_size_with_decorations()).has_point(screen_pointer)
+	if _scene_toolbar_window.visible or (buttons == 0 and not blocked):
+		var pointer := Vector2(screen_pointer - overlay.position)
 		_update_scene_toolbar_hover(pointer)
 		interval = _scene_toolbar_poll_interval(pointer)
 	if not _scene_toolbar_timer.is_stopped() and _scene_toolbar_timer.wait_time != interval:
@@ -713,11 +842,16 @@ func _hide_scene_toolbar() -> void:
 	_update_scene_toolbar_monitor()
 
 
+func _shortcut_menu_open() -> bool:
+	return _scene_actions.visible or _scene_weather.visible or _scene_pets.visible or (
+		desktop_menu != null and desktop_menu.visible) or (status_menu != null and status_menu.visible)
+
+
 func _update_scene_toolbar_hover(pointer: Vector2, now := -1) -> void:
 	if dragging or _resizing or not effective_visible:
 		_hide_scene_toolbar()
 		return
-	if _scene_actions.visible or _scene_weather.visible or _scene_pets.visible or (desktop_menu != null and desktop_menu.visible):
+	if _shortcut_menu_open():
 		_update_toolbar_hint("")
 		_scene_toolbar_hide_at = -1
 		return
@@ -726,6 +860,9 @@ func _update_scene_toolbar_hover(pointer: Vector2, now := -1) -> void:
 		return
 	var bar := Rect2(_scene_toolbar_window.position - overlay.position, _scene_toolbar_window.size)
 	if not _scene_toolbar_window.visible:
+		var region := overlay.mouse_passthrough_polygon
+		if not region.is_empty() and not Geometry2D.is_point_in_polygon(pointer, region):
+			return
 		var near_top := _scene_toolbar_activation_area(true).has_point(pointer)
 		if not near_top and not _scene_toolbar_activation_area(false).has_point(pointer):
 			return
@@ -794,20 +931,17 @@ func _open_scene_actions() -> void:
 	if not _scene_toolbar_window.visible:
 		return
 	_scene_actions.clear()
-	var titles := _activity_options()
-	if theme == Themes.Style.OFFICE:
-		titles[Activity.WORK] = OFFICE_ACTIVITY_TITLES[Activity.WORK]
-	var dark := _settings_are_dark()
+	var titles := _activity_options(true)
 	if automatic and not _follow_paused:
 		var label := "临时休息（30 秒）" if _temporary_break.is_stopped() else "立即恢复跟随"
-		_scene_actions.add_icon_item(_scene_toolbar.menu_icon("window", dark, active_density), tr(label), TEMPORARY_BREAK_ID)
+		_scene_actions.add_icon_item(_scene_toolbar.popup_icon("break" if _temporary_break.is_stopped() else "mode", active_density), tr(label), TEMPORARY_BREAK_ID)
 	var icons := OFFICE_ACTION_ICONS if theme == Themes.Style.OFFICE else ROOM_ACTION_ICONS
 	var groups := _activity_groups()
 	for group in groups:
 		_scene_actions.add_item(tr(group[0]), 1000 + _scene_actions.item_count)
 		_scene_actions.set_item_disabled(_scene_actions.item_count - 1, true)
 		for index: int in group[1]:
-			var icon := _scene_toolbar.menu_icon(icons[index], dark, active_density)
+			var icon := _scene_toolbar.popup_icon(icons[index], active_density)
 			_scene_actions.add_icon_radio_check_item(icon, tr(titles[index]), index)
 			if not automatic and index == _manual_activity_index(titles.size()):
 				_scene_actions.set_item_checked(_scene_actions.item_count - 1, true)
@@ -828,7 +962,8 @@ func _open_scene_pets() -> void:
 		return
 	_scene_pets.clear()
 	for index in RoomArt.COMPANION_TITLES.size():
-		_scene_pets.add_radio_check_item(tr(RoomArt.COMPANION_TITLES[index]), index)
+		var icon := _scene_toolbar.popup_icon("no_pet" if index == Companion.NONE else "pet", active_density)
+		_scene_pets.add_icon_radio_check_item(icon, tr(RoomArt.COMPANION_TITLES[index]), index)
 		_scene_pets.set_item_checked(index, index == companion)
 	_popup_scene_menu(_scene_pets, _scene_toolbar.shortcut_button(&"pet"))
 
@@ -839,8 +974,7 @@ func _open_scene_weather() -> void:
 	_scene_weather.clear()
 	var off_id := WindowWeather.LABELS.size()
 	var local_id := off_id + 1
-	var dark := _settings_are_dark()
-	_scene_weather.add_icon_radio_check_item(_scene_toolbar.menu_icon("off", dark, active_density),
+	_scene_weather.add_icon_radio_check_item(_scene_toolbar.popup_icon("off", active_density),
 		tr("关闭天气效果"), off_id)
 	_scene_weather.set_item_checked(0, weather.mode == WindowWeather.Mode.OFF)
 	var live_available := weather.has_live_service()
@@ -849,14 +983,14 @@ func _open_scene_weather() -> void:
 		local_title = "当地天气（此版本暂不可用）"
 	elif not weather.has_city:
 		local_title = "设置当地天气…"
-	_scene_weather.add_icon_radio_check_item(_scene_toolbar.menu_icon("location", dark, active_density),
+	_scene_weather.add_icon_radio_check_item(_scene_toolbar.popup_icon("location", active_density),
 		tr(local_title), local_id)
 	_scene_weather.set_item_disabled(1, not live_available)
 	_scene_weather.set_item_checked(1, live_available and weather.has_city and weather.mode == WindowWeather.Mode.LOCAL)
 	_scene_weather.add_item(tr("模拟天气"), local_id + 1)
 	_scene_weather.set_item_disabled(_scene_weather.item_count - 1, true)
 	for condition: int in WindowWeather.MENU_ORDER:
-		var icon := _scene_toolbar.menu_icon(WEATHER_ICONS[condition], dark, active_density)
+		var icon := _scene_toolbar.popup_icon(WEATHER_ICONS[condition], active_density)
 		_scene_weather.add_icon_radio_check_item(icon, tr(WindowWeather.LABELS[condition]), condition)
 		_scene_weather.set_item_checked(_scene_weather.item_count - 1,
 			weather.mode == WindowWeather.Mode.DEMO and weather.demo == condition)
@@ -880,14 +1014,13 @@ func _select_scene_weather(id: int) -> void:
 		weather_panel.select_weather(mode, condition)
 	if mode == WindowWeather.Mode.LOCAL and not weather.has_city:
 		_show_settings()
-		settings_tabs.current_tab = settings_tabs.get_tab_idx_from_control(_advanced_sections.get_parent())
+		_navigate_settings(Sidebar.Page.ADVANCED)
 		_advanced_sections.current_tab = _weather_section
 
 
 func _popup_scene_menu(menu: PopupMenu, button: Button) -> void:
 	_update_toolbar_hint("")
-	menu.always_on_top = floating or passthrough
-	menu.theme = SettingsTheme.room_menu(_settings_are_dark(), active_density, true)
+	menu.theme = SettingsTheme.room_menu(_settings_are_dark(), active_density)
 	var bounds := Rect2i(_scene_toolbar_window.position, _scene_toolbar_window.size)
 	var usable := _scene_usable_rect()
 	var scene := Rect2i(overlay.position, overlay.size)
@@ -896,6 +1029,8 @@ func _popup_scene_menu(menu: PopupMenu, button: Button) -> void:
 	button.theme_type_variation = &"OpenShortcut"
 	menu.popup_hide.connect(func() -> void: button.theme_type_variation = &"", CONNECT_ONE_SHOT)
 	menu.popup(_scene_popup_rect(bounds, scene, _scene_toolbar_above, size, usable))
+	if floating or passthrough:
+		_float_open_menu(menu)
 	_remove_scene_window_shadow(menu)
 
 
@@ -946,6 +1081,9 @@ func _grip_pivot() -> Vector2:
 func _grip_rect() -> Rect2:
 	var side := minf(32.0 * active_density, mini(overlay.size.x, overlay.size.y) * 0.5)
 	var size := Vector2.ONE * side
+	# At 70% the upper corner otherwise consumes the right-hand office lamp.
+	if layout == Layout.STRIP and theme == Themes.Style.OFFICE:
+		size.y = minf(side, 12.0 * scale_factor)
 	return Rect2((Vector2(overlay.size) - size) * Geometry.grip_corner(_grip_pivot()), size)
 
 
@@ -954,8 +1092,34 @@ func _update_resize_hit_area() -> void:
 	var corner := Geometry.grip_corner(_grip_pivot())
 	_resize_grip.position = area.position
 	_resize_grip.size = area.size
+	_sync_input_region()
 	_resize_grip.mouse_default_cursor_shape = Control.CURSOR_BDIAGSIZE if corner.x == corner.y else (
 		Control.CURSOR_FDIAGSIZE)
+
+
+# Crop the live room once, including all art, animation and hit targets.
+func _sync_input_region() -> void:
+	var crop := layout == Layout.STRIP and theme == Themes.Style.APARTMENT
+	var view: Rect2 = room.apartment_view()
+	var zoom := RoomArt.COMPACT_SIZE.y / view.size.y if crop else 1.0
+	room_frame.clip_contents = crop
+	room_frame.scale = Vector2.ONE * zoom
+	room_frame.size = view.size * scale_factor
+	room_frame.position = ((Vector2(overlay.size) - room_frame.size * zoom) * 0.5).round() if crop else Vector2.ZERO
+	room.position = -view.position * scale_factor
+	_camera_corner.visible = crop
+	if crop:
+		var cut_left := view == RoomArt.LOUNGE_VIEW
+		_camera_corner.position = Vector2.ZERO if cut_left else Vector2(room_frame.size.x, 0)
+		_camera_corner.scale = Vector2(1 if cut_left else -1, 1) * scale_factor
+	var polygon := PackedVector2Array()
+	if crop and not overlay.mouse_passthrough:
+		var margin := 0.0 if position_locked else MINI_DRAG_MARGIN * active_density
+		var left := maxf(0, floorf(room_frame.position.x - margin))
+		var right := minf(overlay.size.x, ceilf(room_frame.position.x + room_frame.size.x * zoom + margin))
+		polygon = Geometry.compact_input_polygon(overlay.size, left, right, _grip_rect())
+	if overlay.mouse_passthrough_polygon != polygon:
+		overlay.mouse_passthrough_polygon = polygon
 
 
 func _begin_resize(pointer: Vector2i) -> void:
@@ -995,31 +1159,56 @@ func _process(_delta: float) -> void:
 
 
 func _open_desk_menu(position: Vector2i) -> void:
+	_update_toolbar_hint("")
 	var screen := DisplayServer.get_screen_from_rect(Rect2i(position, Vector2i.ONE))
 	var usable := DisplayServer.screen_get_usable_rect(screen) if screen >= 0 else Rect2i()
 	var density := _display_density(screen) if screen >= 0 else active_density
 	if not usable.has_area():
 		usable = _scene_usable_rect()
 	_rebuild_menu()
-	_update_desk_menu_theme(DisplayServer.is_dark_mode(), density)
+	_update_desk_menu_theme(_settings_are_dark(), density)
 	var size := _fit_popup(desktop_menu, usable)
 	desktop_menu.popup(Geometry.context_menu_rect(position, size, usable, roundi(4 * density)))
 	_remove_scene_window_shadow(desktop_menu)
 
 
+func _recover_desktop() -> void:
+	if _welcome_pending:
+		var welcome := get_node_or_null("Welcome") as Window
+		if welcome != null and welcome.visible:
+			welcome.grab_focus()
+		return
+	shown = true
+	_set_passthrough(false)
+	_apply_visibility()
+	_hide_scene_toolbar()
+	for menu in [desktop_menu, status_menu]:
+		if menu != null and menu.visible:
+			menu.hide()
+	_show_settings()
+	if native_desktop and settings.get_window_id() > 0:
+		DisplayServer.window_move_to_foreground(settings.get_window_id())
+
+
 func _settle_position() -> void:
 	_refresh_system_visibility()
+	_refresh_occlusion()
 	_sample_input_counts()
 	if settings != null and settings.visible:
 		_sync_settings_theme()
+		_sync_previews()
+	var reopen: bool = _observing_reopen and ClassDB.class_call_static(ActivityTracker.NATIVE_CLASS, &"take_reopen") == 1
 	if instance_claimed and FileAccess.file_exists(RECOVERY_REQUEST):
-		if DirAccess.remove_absolute(RECOVERY_REQUEST) == OK:
-			shown = true
-			_set_passthrough(false)
-			_apply_visibility()
-	if _resizing or (dragging and (DisplayServer.mouse_get_button_state() & MOUSE_BUTTON_MASK_LEFT) != 0):
+		reopen = DirAccess.remove_absolute(RECOVERY_REQUEST) == OK or reopen
+	if reopen:
+		_recover_desktop()
+	if _welcome_pending:
 		return
-	var moved_by_user := dragging
+	if _resizing or (dragging and native_desktop and (DisplayServer.mouse_get_button_state() & MOUSE_BUTTON_MASK_LEFT) != 0):
+		return
+	# Native drag starts on mouse-down, even for a stationary click.
+	var moved_by_user := dragging and overlay.position != _drag_origin
+	_touch_drag = false
 	dragging = false
 	_refresh_display(moved_by_user)
 	if moved_by_user and not position_locked and window_anchor != Geometry.ANCHOR_FREE:
@@ -1030,7 +1219,8 @@ func _settle_position() -> void:
 		_apply_anchor()
 	elif overlay.position != settled_position:
 		_set_position(Geometry.clamp_position(overlay.position, overlay.size, active_usable))
-	if not _is_preview() and (preferences.get_value("desktop", "position", 0) != overlay.position
+	var saved_position: Variant = preferences.get_value("desktop", "position", 0)
+	if not _is_preview() and (saved_position is not Vector2i or saved_position != overlay.position
 			or preferences.get_value("desktop", "preferred_display", "") != _preferred_display_id
 			or preferences.get_value("desktop", "anchor", Geometry.ANCHOR_FREE) != window_anchor
 			or preferences.get_value("desktop", "position_locked", false) != position_locked):
@@ -1039,12 +1229,11 @@ func _settle_position() -> void:
 
 func _create_menu() -> void:
 	desktop_menu = _make_menu(&"DeskMenu")
-	_update_desk_menu_theme(DisplayServer.is_dark_mode(), 1.0)
+	_update_desk_menu_theme(_settings_are_dark(), 1.0)
 	if native_desktop and DisplayServer.has_feature(DisplayServer.FEATURE_STATUS_INDICATOR):
 		# Open via pressed instead of StatusIndicator.menu. A bound native menu can stop
 		# appearing once the overlay ignores mouse events for click-through recovery.
 		status_menu = _make_menu(&"StatusMenu")
-		status_menu.always_on_top = true
 		status = StatusIndicator.new()
 		status.icon = preload("res://art/paw.svg")
 		_update_status_tooltip()
@@ -1056,33 +1245,49 @@ func _create_menu() -> void:
 
 
 func _make_menu(menu_name: StringName) -> PopupMenu:
-	var menu := PopupMenu.new()
+	var menu := ShortcutMenu.new()
 	menu.name = menu_name
+	menu.unfocusable = true
 	add_child(menu)
 	menu.id_pressed.connect(_select_menu)
 	return menu
 
 
 func _open_status_menu(_mouse_button: int, mouse_position: Vector2i) -> void:
+	if _welcome_pending:
+		_recover_desktop()
+		return
 	if status_menu == null:
 		return
+	_update_toolbar_hint("")
 	_rebuild_menu()
-	status_menu.always_on_top = true
 	var screen := DisplayServer.get_screen_from_rect(Rect2i(mouse_position, Vector2i.ONE))
 	var usable := DisplayServer.screen_get_usable_rect(screen) if screen >= 0 else active_usable
 	if not usable.has_area():
 		usable = _scene_usable_rect()
 	var density := _display_density(screen) if screen >= 0 else active_density
-	status_menu.theme = SettingsTheme.room_menu(DisplayServer.is_dark_mode(), density)
-	_update_status_menu_icons(DisplayServer.is_dark_mode(), density)
+	_status_menu_density = density
+	status_menu.theme = SettingsTheme.room_menu(_settings_are_dark(), density)
+	_update_menu_icons(status_menu, density)
 	var size := _fit_popup(status_menu, usable)
 	var anchor := mouse_position
 	if status != null:
 		var indicator := status.get_rect()
-		if indicator.has_area():
+		if indicator.has_area() and indicator.end.x > usable.position.x and (
+				indicator.position.x < usable.end.x and abs(indicator.end.y - usable.position.y) < 80 * density):
 			anchor = Vector2i(indicator.position.x, indicator.end.y)
 	status_menu.popup(Geometry.context_menu_rect(anchor, size, usable, roundi(4 * density)))
+	_float_open_menu(status_menu)
 	_remove_scene_window_shadow(status_menu)
+
+
+func _float_open_menu(menu: PopupMenu) -> void:
+	# PopupMenu.popup() establishes a transient parent. macOS requires detaching
+	# the open window before raising it, then clearing the flag before reuse.
+	if menu.visible and not menu.always_on_top:
+		menu.transient = false
+		menu.always_on_top = true
+		menu.popup_hide.connect(func(): menu.always_on_top = false, CONNECT_ONE_SHOT)
 
 
 func _update_desk_menu_theme(dark: bool, density: float) -> void:
@@ -1092,63 +1297,52 @@ func _update_desk_menu_theme(dark: bool, density: float) -> void:
 	_desk_menu_dark = dark
 	_desk_menu_density = density
 	desktop_menu.theme = SettingsTheme.room_menu(dark, density)
-	_update_desk_menu_icons()
+	_update_menu_icons(desktop_menu, _desk_menu_density)
 
 
-func _update_desk_menu_icons() -> void:
+func _update_menu_icons(menu: PopupMenu, density: float) -> void:
 	var icons := {Action.VISIBILITY: "visibility", Action.PET_COMPANION: "pet", Action.AUTOMATIC: "mode",
-		Action.FLOATING: "pin", Action.LOCK_POSITION: "location", Action.PASSTHROUGH: "cursor",
-		Action.SETTINGS: "settings", Action.QUIT: "off", Action.CHECK_UPDATES: "release"}
-	for id in icons:
-		var index := desktop_menu.get_item_index(id)
-		if index >= 0:
-			desktop_menu.set_item_icon(index, _scene_toolbar.menu_icon(icons[id], _desk_menu_dark, _desk_menu_density))
-
-
-func _update_status_menu_icons(dark: bool, density: float) -> void:
-	if status_menu == null:
-		return
-	var icons := {
-		Action.VISIBILITY: "visibility",
-		Action.PET_COMPANION: "pet",
-		Action.FOLLOW_PAUSE: "mode",
-		Action.MUTE: "muted" if action_sounds else "sound",
-		Action.PASSTHROUGH: "cursor",
-		Action.SETTINGS: "settings",
-		Action.QUIT: "off",
-	}
-	for id in icons:
-		var index := status_menu.get_item_index(id)
-		if index >= 0:
-			status_menu.set_item_icon(index, _scene_toolbar.menu_icon(icons[id], dark, density))
+		Action.FOLLOW_PAUSE: "mode", Action.FULL: "expand", Action.MINI: "shrink",
+		Action.MUTE: "muted" if action_sounds else "sound", Action.FLOATING: "pin",
+		Action.LOCK_POSITION: "lock", Action.PASSTHROUGH: "cursor", Action.SETTINGS: "settings",
+		Action.QUIT: "off", Action.CHECK_UPDATES: "release"}
+	for index in menu.item_count:
+		var id := menu.get_item_id(index)
+		if icons.has(id):
+			menu.set_item_icon(index, _scene_toolbar.popup_icon(icons[id], density))
 
 
 func _petting_menu_available() -> bool:
-	return theme == Themes.Style.APARTMENT and layout == Layout.ROOM
+	return theme == Themes.Style.APARTMENT and layout == Layout.ROOM and companion != Companion.NONE
 
 
 func _rebuild_menu() -> void:
 	_populate_menu(desktop_menu)
-	_update_desk_menu_icons()
+	_update_menu_icons(desktop_menu, _desk_menu_density)
 	if status_menu != null:
 		_populate_menu(status_menu)
+		if status_menu.visible:
+			_update_menu_icons(status_menu, _status_menu_density)
 	_sync_scene_toolbar()
 
 
 func _populate_menu(menu: PopupMenu) -> void:
 	menu.clear()
 	var status_items := menu == status_menu
-	menu.add_item(tr("隐藏") if shown else tr("显示小屋"), Action.VISIBILITY)
+	menu.add_item(tr("隐藏") if shown else tr("显示场景"), Action.VISIBILITY)
+	if layout == Layout.ROOM:
+		menu.add_item(tr("切换到迷你布局"), Action.MINI)
+	else:
+		menu.add_item(tr("切换到完整布局"), Action.FULL)
+	menu.add_item(tr("静音" if action_sounds else "取消静音"), Action.MUTE)
 	var supported := ActivityTracker.native_available()
 	if _petting_menu_available():
 		menu.add_item(tr("摸摸宠物"), Action.PET_COMPANION)
 		menu.set_item_disabled(menu.get_item_index(Action.PET_COMPANION), not effective_visible)
+	menu.add_separator("", Action.MENU_HEADER_SEPARATOR)
 	if status_items:
-		# Keep only recovery and frequent toggles; layout/pin/version live in Settings.
 		menu.add_item(tr("暂停联动" if automatic and not _follow_paused else "恢复自动联动"), Action.FOLLOW_PAUSE)
 		menu.set_item_disabled(menu.get_item_index(Action.FOLLOW_PAUSE), not supported)
-		menu.add_check_item(tr("静音"), Action.MUTE)
-		menu.set_item_checked(menu.get_item_index(Action.MUTE), not action_sounds)
 	else:
 		menu.add_check_item(tr("按当前应用切换动作"), Action.AUTOMATIC)
 		menu.set_item_checked(menu.get_item_index(Action.AUTOMATIC), supported and automatic and not _follow_paused)
@@ -1162,9 +1356,10 @@ func _populate_menu(menu: PopupMenu) -> void:
 	menu.set_item_disabled(menu.get_item_index(Action.PASSTHROUGH), status == null)
 	menu.add_separator("", Action.MENU_SETTINGS_SEPARATOR)
 	menu.add_item(tr("设置…"), Action.SETTINGS)
-	menu.add_item(tr("退出"), Action.QUIT)
 	if not status_items:
 		menu.add_item(tr("检查更新…" if _in_app_updates_available() else "查看软件版本"), Action.CHECK_UPDATES)
+	menu.add_separator("", Action.MENU_QUIT_SEPARATOR)
+	menu.add_item(tr("退出"), Action.QUIT)
 
 
 func _select_menu(id: int) -> void:
@@ -1225,55 +1420,139 @@ func _in_app_updates_available() -> bool:
 
 
 func _show_first_launch() -> void:
-	var welcome := AcceptDialog.new()
-	welcome.title = tr("欢迎来到牛马的一天")
-	welcome.ok_button_text = "完成"
-	welcome.theme = SettingsTheme.make(_settings_are_dark())
-	welcome.dialog_hide_on_ok = true
+	var welcome := Window.new()
+	welcome.name = "Welcome"
+	welcome.visible = false
+	welcome.unresizable = true
+	welcome.transient = true
+	welcome.exclusive = true
+	welcome.title = tr("摸鱼搭子")
+	welcome.theme = SettingsTheme.make(_settings_are_dark(), false)
 	add_child(welcome)
+	var panel := PanelContainer.new()
+	welcome.add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 18)
+	panel.add_child(margin)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 12)
+	margin.add_child(body)
 	var content := VBoxContainer.new()
-	content.custom_minimum_size.x = 320
-	content.add_theme_constant_override("separation", 10)
-	welcome.add_child(content)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(scroll)
+	var done := Button.new()
+	done.text = "开始陪伴"
+	done.theme_type_variation = &"PrimaryButton"
+	done.custom_minimum_size.y = 34
+	body.add_child(done)
+	done.pressed.connect(func():
+		welcome.hide()
+		welcome.queue_free()
+		_finish_welcome(), CONNECT_ONE_SHOT)
+	welcome.close_requested.connect(_quit)
+	welcome.window_input.connect(func(event: InputEvent):
+		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+			_quit())
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 8)
+	scroll.add_child(content)
+	content.add_child(SettingsTheme.label("欢迎来到摸鱼搭子", &"HeadingLabel", 19))
+	var picture := Choices.preview(126)
+	content.add_child(picture)
 	var scenes := _settings_choice(content, "场景", Themes.TITLES, _set_room_theme)
 	scenes.select(theme)
 	var characters := _settings_choice(content, "控制角色", Resident.CHARACTER_TITLES, _set_character)
 	characters.select(character)
+	var pet_row := VBoxContainer.new()
+	pet_row.add_theme_constant_override("separation", 10)
+	content.add_child(pet_row)
+	var pets := _settings_choice(pet_row, "宠物", RoomArt.COMPANION_TITLES, _set_companion)
+	pets.select(companion)
+	var greeting := SettingsTheme.label("", &"SecondaryLabel", 12)
+	greeting.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(greeting)
+	var update_hint := func(_index: int):
+		picture.texture = Choices.scene(theme, layout, character, companion, room.period, room.christmas.visible)
+		pet_row.visible = theme == Themes.Style.APARTMENT
+		greeting.visible = theme == Themes.Style.OFFICE or companion != Companion.NONE
+		greeting.text = "点一下同事，打个招呼。" if theme == Themes.Style.OFFICE else "点一下猫猫或小狗，打个招呼。"
+	for choice in [scenes, characters, pets]:
+		choice.item_selected.connect(update_hint)
+	update_hint.call(theme)
 	var size := HSlider.new()
-	size.min_value = Geometry.MIN_SIZE_PERCENT
 	size.max_value = Geometry.MAX_SIZE_PERCENT
 	size.step = 1
-	size.value = _size_percent()
 	size.custom_minimum_size.y = 30
 	var readout := SettingsTheme.label("")
 	var heading := HBoxContainer.new()
 	var title := SettingsTheme.label("场景大小")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
-	readout.text = "%d%%" % _size_percent()
+	var limits := SettingsTheme.label("", &"SecondaryLabel", 12)
+	heading.add_child(limits)
 	heading.add_child(readout)
+	_sync_size_slider(size, limits, readout)
+	scenes.item_selected.connect(func(_index: int): _sync_size_slider(size, limits, readout))
 	content.add_child(heading)
 	content.add_child(size)
 	size.value_changed.connect(func(value: float) -> void:
 		_set_size_percent(roundi(value), false)
 		readout.text = "%d%%" % _size_percent())
+	_settings_toggle(content, "场景声音", action_sounds, _set_action_sounds)
+	_settings_toggle(content, "保存本机统计", history.enabled, _set_statistics)
+	var privacy := SettingsTheme.label(HistoryPanel.PRIVACY_HINT, &"SecondaryLabel", 12)
+	privacy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(privacy)
 	var hint := SettingsTheme.label("鼠标移到场景顶部或底部中央可打开快捷操作。设置在菜单栏爪印里。", &"SecondaryLabel", 12)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(hint)
-	welcome.visibility_changed.connect(func() -> void:
-		if not welcome.visible:
-			_save()
-			welcome.queue_free())
-	welcome.popup_centered()
+	_size_panel_window(welcome, Vector2i(530, 690), Vector2i(440, 430))
+	welcome.show()
+	welcome.grab_focus()
+
+
+func _finish_welcome() -> void:
+	# Place the final size once, without locking subsequent drags to an anchor.
+	_set_position(Geometry.anchored_position(overlay.size, active_usable, active_density,
+		Geometry.ANCHOR_BOTTOM_RIGHT))
+	_welcome_pending = false
+	_apply_visibility()
+	_save()
+	room.welcome_greeting()
+
+
+# Keep type at its intended point size on shorter screens. Scroll the detail
+# column first, scaling the whole panel only below its minimum usable size.
+func _size_panel_window(window: Window, ideal: Vector2i, minimum: Vector2i) -> void:
+	var density := maxi(1, roundi(active_density))
+	var usable := active_usable if active_usable.has_area() else Rect2i(Vector2i.ZERO, ideal * density)
+	var available := (usable.size / density - Vector2i(0, 36)).max(Vector2i.ONE)
+	var logical := ideal.min(available).max(minimum)
+	var scale := minf(1.0, minf(float(available.x) / logical.x, float(available.y) / logical.y))
+	window.content_scale_size = logical
+	window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	window.size = Vector2i(Vector2(logical * density) * scale)
+	if native_desktop:
+		window.position = usable.position + (usable.size - window.size) / 2 + Vector2i(0, 18 * density)
+
+
+func _draw_sidebar_indicator(button: Button) -> void:
+	if button.button_pressed and _settings_are_dark():
+		var color := button.get_theme_color(&"indicator")
+		var start := Vector2(3, button.size.y * 0.5 - 8)
+		button.draw_line(start, start + Vector2(0, 16), color, 3.0, true)
 
 
 func _show_settings() -> void:
 	if settings == null:
 		settings = Window.new()
-		settings.title = tr("牛马的一天")
-		settings.content_scale_size = Vector2i(488, 620)
-		settings.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-		settings.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+		settings.title = tr("摸鱼搭子")
 		settings.unresizable = true
 		settings.transparent_bg = false
 		settings.transient = false
@@ -1285,12 +1564,27 @@ func _show_settings() -> void:
 		settings_surface = PanelContainer.new()
 		settings.add_child(settings_surface)
 		settings_surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var shell := HBoxContainer.new()
+		shell.add_theme_constant_override("separation", 0)
+		settings_surface.add_child(shell)
+		_sidebar = Sidebar.new(_scene_toolbar.sidebar_icon)
+		shell.add_child(_sidebar)
+		for button in _sidebar.buttons:
+			button.draw.connect(_draw_sidebar_indicator.bind(button))
 		var margin := MarginContainer.new()
-		settings_surface.add_child(margin)
+		margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		shell.add_child(margin)
 		for side in ["left", "top", "right", "bottom"]:
-			margin.add_theme_constant_override("margin_" + side, 18)
+			margin.add_theme_constant_override("margin_" + side, 22)
+		var detail := VBoxContainer.new()
+		detail.add_theme_constant_override("separation", 14)
+		margin.add_child(detail)
+		_page_title = SettingsTheme.label("", &"HeadingLabel", 21)
+		detail.add_child(_page_title)
 		settings_tabs = TabContainer.new()
-		margin.add_child(settings_tabs)
+		settings_tabs.tabs_visible = false
+		settings_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		detail.add_child(settings_tabs)
 		overview_panel = OverviewPanel.new()
 		overview_panel.set_character(character)
 		overview_panel.rule_requested.connect(_show_quick_rule)
@@ -1303,7 +1597,18 @@ func _show_settings() -> void:
 		var appearance := VBoxContainer.new()
 		_add_settings_tab(settings_tabs, "外观", appearance, false)
 		_add_appearance_settings(appearance)
-		_add_preference_settings()
+		var sound := VBoxContainer.new()
+		_add_settings_tab(settings_tabs, "声音", sound, false)
+		_add_sound_settings(sound)
+		var behavior := VBoxContainer.new()
+		behavior.add_theme_constant_override("separation", 12)
+		_add_settings_tab(settings_tabs, "桌面与联动", behavior, false)
+		_add_behavior_settings(behavior)
+		_add_advanced_settings()
+		_add_about_settings()
+		_sidebar.requested.connect(_navigate_settings)
+		settings_tabs.tab_changed.connect(_sync_sidebar)
+		_sync_sidebar(settings_tabs.current_tab)
 
 	_record_timeline()
 	_sync_settings()
@@ -1311,16 +1616,12 @@ func _show_settings() -> void:
 	_refresh_input_counts()
 	history_panel.refresh()
 	if not settings.visible:
-		var desired_size := settings.content_scale_size * maxi(1, roundi(active_density))
-		settings.size = desired_size.min(active_usable.size) if native_desktop else desired_size
-		if native_desktop:
-			# A normal top-level window keeps its screen position when the room is dragged.
-			settings.position = active_usable.position + (active_usable.size - settings.size) / 2
-			settings.show()
-		elif DisplayServer.get_name() == "headless":
+		_size_panel_window(settings, Vector2i(774, 630), Vector2i(704, 524))
+		if native_desktop or DisplayServer.get_name() == "headless":
 			settings.show()
 		else:
 			settings.popup_centered()
+	_sync_previews()
 	settings.grab_focus()
 	if not settings.focus_entered.is_connected(_refresh_login_item):
 		settings.focus_entered.connect(_refresh_login_item)
@@ -1328,12 +1629,72 @@ func _show_settings() -> void:
 	_update_frame_limit()
 
 
-func _add_preference_settings() -> void:
-	var preference := VBoxContainer.new()
-	preference.add_theme_constant_override("separation", 12)
-	_add_settings_tab(settings_tabs, "偏好", preference, false)
-	_add_behavior_settings(preference)
-	_add_advanced_settings()
+func _navigate_settings(page: int) -> void:
+	_dismiss_quick_rule()
+	if page == Sidebar.Page.ADVANCED:
+		_advanced_sections.current_tab = 0
+	if settings_tabs.current_tab == page:
+		_sync_sidebar(page)
+	else:
+		settings_tabs.current_tab = page
+
+
+func _sync_sidebar(page: int) -> void:
+	_sidebar.select(page)
+	_page_title.text = Sidebar.TITLES[page]
+	if page == Sidebar.Page.STATS:
+		history_panel.refresh()
+
+
+func _open_usage_stats() -> void:
+	_navigate_settings(Sidebar.Page.STATS)
+	history_panel.recording.grab_focus()
+
+
+func _about_text(parent: Container, content: String) -> void:
+	var paragraph := SettingsTheme.label(content)
+	paragraph.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(paragraph)
+
+
+func _add_about_settings() -> void:
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 12)
+	_add_settings_tab(settings_tabs, Sidebar.TITLES[Sidebar.Page.ABOUT], page, false)
+	var intro := _settings_group(page, "")
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 14)
+	intro.add_child(header)
+	var logo := Choices.preview(62)
+	logo.custom_minimum_size.x = 62
+	logo.texture = preload("res://art/settings/pause.png")
+	header.add_child(logo)
+	var details := VBoxContainer.new()
+	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(details)
+	var heading := HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 10)
+	details.add_child(heading)
+	heading.add_child(SettingsTheme.label("摸鱼搭子", &"HeadingLabel", 17))
+	heading.add_child(SettingsTheme.label("v" + ProjectSettings.get_setting("application/config/version", ""), &"SecondaryLabel", 13))
+	var updates := Button.new()
+	updates.text = "检查更新"
+	updates.custom_minimum_size = Vector2(86, 28)
+	updates.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	updates.pressed.connect(_select_menu.bind(Action.CHECK_UPDATES))
+	heading.add_child(updates)
+	_about_text(details, "工作时，角色陪你敲键盘。休息时，回小屋听雨、逗猫，或在沙发上打个盹。")
+	details.add_child(SettingsTheme.label("由 weather401 开发 · 使用 Godot 引擎", &"SecondaryLabel", 12))
+	var privacy := _settings_group(page, "用户隐私保护")
+	for section in [
+		["应用联动与键鼠", "角色根据前台应用名称、标识和空闲时间切换动作。键鼠联动只读取系统计数，不记录输入的文字、密码或点击对象。"],
+		["本机统计与删除", "活动时长、今日键鼠次数和联动规则保存在这台电脑上，不会上传。关闭统计后，角色仍可联动。已有记录会保留，你可以分别清空时长和次数。"],
+		["天气与联网", "模拟天气离线运行。开启当地天气后，MET Norway 会收到所选坐标、请求标识和 IP 地址。选择自动定位时，应用会请求一次位置。"],
+	]:
+		privacy.add_child(HSeparator.new())
+		privacy.add_child(SettingsTheme.label(section[0], &"HeadingLabel", 14))
+		_about_text(privacy, section[1])
+	_about_text(privacy, "检查更新或下载时，GitHub 及其下载服务会收到 IP 地址等连接信息。")
 
 
 func _add_advanced_settings() -> void:
@@ -1363,7 +1724,9 @@ func _add_advanced_settings() -> void:
 	_add_settings_tab(sections, "联动规则", tracking_panel)
 	history_panel = HistoryPanel.new()
 	history_panel.history = history
-	_add_settings_tab(sections, "使用统计", history_panel)
+	history_panel.statistics_changed.connect(_set_statistics)
+	history_panel.clear_counts = _clear_counts
+	_add_settings_tab(settings_tabs, "使用统计", history_panel)
 	weather_panel = WeatherPanel.new()
 	weather_panel.current_mode = weather.mode
 	weather_panel.current_demo = weather.demo
@@ -1375,16 +1738,18 @@ func _add_advanced_settings() -> void:
 	_weather_section = sections.get_tab_count()
 	_add_settings_tab(sections, "窗外天气", weather_panel)
 	weather_panel.display_status(weather.last_status)
+	overview_panel.stats_requested.connect(_open_usage_stats)
+	var display := _settings_group(index, "显示")
+	var language := _settings_choice(display, "显示语言", LANGUAGE_TITLES, _set_display_language, "language")
+	language.select(DISPLAY_LANGUAGES.find(display_language))
+	var colors := _settings_choice(display, "设置页主题", SettingsTheme.APPEARANCE_TITLES, _set_settings_appearance, "settings")
+	colors.select(settings_appearance)
 	var advanced := _settings_group(index, "")
 	var shortcuts := {
-		"窗外天气  ›": {"section": _weather_section, "icon": "weather"},
+		"窗外天气  ›": {"section": _weather_section, "icon": "weather", "hint": "预览雨雪，或跟随当地天气。"},
 		"联动规则  ›": {
 			"section": sections.get_tab_idx_from_control(sections.get_node("联动规则")),
-			"icon": "mode",
-		},
-		"使用统计  ›": {
-			"section": sections.get_tab_idx_from_control(sections.get_node("使用统计")),
-			"icon": "activity",
+			"icon": "mode", "hint": "指定应用对应的动作，调整切换和休息时间。"
 		},
 	}
 	var section_buttons := {}
@@ -1409,12 +1774,18 @@ func _add_advanced_settings() -> void:
 			sections.current_tab = section
 			back.grab_focus())
 		advanced.add_child(entry)
+		var note := SettingsTheme.label(shortcut.hint, &"SecondaryLabel", 12)
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		advanced.add_child(note)
 		section_buttons[section] = entry
 	back.pressed.connect(func() -> void:
 		var previous := sections.current_tab
 		sections.current_tab = 0
 		section_buttons[previous].grab_focus())
-	sections.tab_changed.connect(func(section: int) -> void: back.visible = section > 0)
+	sections.tab_changed.connect(func(section: int) -> void:
+		back.visible = section > 0
+		if settings_tabs.current_tab == Sidebar.Page.ADVANCED:
+			_page_title.text = sections.get_tab_title(section) if section > 0 else Sidebar.TITLES[Sidebar.Page.ADVANCED])
 
 
 func _add_settings_tab(tabs: TabContainer, title: String, page: Control, boxed := true) -> void:
@@ -1435,21 +1806,95 @@ func _add_settings_tab(tabs: TabContainer, title: String, page: Control, boxed :
 
 func _add_appearance_settings(appearance: VBoxContainer) -> void:
 	appearance.add_theme_constant_override("separation", 12)
-	var visual := _settings_group(appearance, "房间")
-	theme_choices = _settings_choice(visual, "场景", Themes.TITLES, _set_room_theme, "scene")
-	theme_choices.select(theme)
-	character_choices = _settings_choice(visual, "控制角色", Resident.CHARACTER_TITLES, _set_character, "character")
-	companion_choices = _settings_choice(visual, "宠物", RoomArt.COMPANION_TITLES, _set_companion, "pet")
-	layout_choices = _settings_choice(visual, "布局", ["完整", "迷你"], _set_layout, "layout")
+	var top := HBoxContainer.new()
+	appearance.add_child(top)
+	var heading := SettingsTheme.label("场景", &"HeadingLabel", 15)
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(heading)
+	layout_choices = Choices.new(["完整", "迷你"], _set_layout)
+	layout_choices.custom_minimum_size.x = 180
+	top.add_child(layout_choices)
+	theme_choices = Choices.new(Themes.TITLES, _set_room_theme, 118)
+	appearance.add_child(theme_choices)
+	for button in theme_choices.buttons:
+		button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var cast := HBoxContainer.new()
+	cast.add_theme_constant_override("separation", 16)
+	appearance.add_child(cast)
+	var people := VBoxContainer.new()
+	people.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	people.size_flags_stretch_ratio = 2
+	cast.add_child(people)
+	people.add_child(SettingsTheme.label("控制角色", &"HeadingLabel", 15))
+	character_choices = Choices.new(Resident.CHARACTER_TITLES, _set_character, 78)
+	people.add_child(character_choices)
+	for i in character_choices.buttons.size():
+		character_choices.buttons[i].icon = Choices.portrait(i)
+	var pets := VBoxContainer.new()
+	pets.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pets.size_flags_stretch_ratio = 4
+	cast.add_child(pets)
+	pets.add_child(SettingsTheme.label("宠物", &"HeadingLabel", 15))
+	companion_choices = Choices.new(RoomArt.COMPANION_TITLES, _set_companion, 78)
+	pets.add_child(companion_choices)
+	for i in range(Companion.BOTH + 1):
+		companion_choices.buttons[i].icon = Choices.pet(i)
+	_attach_settings_icon(companion_choices.buttons[Companion.NONE], "no_pet")
+	var visual := _settings_group(appearance, "")
 	_add_size_settings(visual)
-	var atmosphere_choices := _settings_choice(visual, "窗外时段", Atmosphere.TITLES, _set_atmosphere_mode, "sun")
-	atmosphere_choices.select(atmosphere_mode)
+	visual.add_child(HSeparator.new())
+	var periods := Atmosphere.TITLES.duplicate()
+	periods[0] = "自动"
+	_lighting_choices = Choices.new(periods, _set_atmosphere_mode)
+	_lighting_choices.buttons[0].tooltip_text = "跟随时间"
+	_lighting_choices.accessibility_name = "窗外时段"
+	_lighting_choices.select(atmosphere_mode)
+	visual.add_child(_lighting_choices)
+	var decor: RoomArt.Christmas = room.christmas
+	var enabled := decor.mode != RoomArt.Christmas.Mode.OFF
+	var christmas_toggle := _settings_toggle(visual, "圣诞主题", enabled, func(on: bool):
+		room.set_christmas_mode(decor.schedule if on else RoomArt.Christmas.Mode.OFF)
+		_sync_previews()
+		_save(), "tree")
+	var schedule := _settings_choice(visual, "显示时段", RoomArt.Christmas.SCHEDULES, func(mode: int):
+		room.set_christmas_mode(mode)
+		_sync_previews()
+		_save(), "sun")
+	schedule.select(decor.schedule)
+	schedule.disabled = not enabled
+	christmas_toggle.toggled.connect(func(on: bool): schedule.disabled = not on)
 
-	var display := _settings_group(appearance, "显示")
-	var language := _settings_choice(display, "显示语言", LANGUAGE_TITLES, _set_display_language, "language")
-	language.select(DISPLAY_LANGUAGES.find(display_language))
-	var settings_colors := _settings_choice(display, "设置页主题", SettingsTheme.APPEARANCE_TITLES, _set_settings_appearance, "settings")
-	settings_colors.select(settings_appearance)
+
+func _sync_previews() -> void:
+	if theme_choices == null or not settings.visible:
+		return
+	var key := [layout, character, companion, room.period, room.christmas.visible, theme]
+	if key == _preview_key:
+		return
+	_preview_key = key
+	for style in theme_choices.buttons.size():
+		theme_choices.buttons[style].icon = Choices.scene(style, layout, character, companion,
+			room.period, room.christmas.visible)
+	overview_panel.show_scene(theme_choices.buttons[theme].icon, Themes.TITLES[theme], room.period)
+
+
+func _add_sound_settings(page: VBoxContainer) -> void:
+	page.add_theme_constant_override("separation", 14)
+	var sound := _settings_group(page, "")
+	_sound_toggle = _settings_toggle(sound, "场景声音", action_sounds, _set_action_sounds, "sound")
+	var profile := _settings_choice(sound, "鼠标音色", RoomArt.DESK_AUDIO_LABELS, _set_desk_audio_profile, "cursor")
+	profile.select(room.desk_audio_profile)
+	_muted_hint = SettingsTheme.label("已静音。开启场景声音后，音量设置才会生效。", &"SecondaryLabel", 12)
+	_muted_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_muted_hint.visible = not action_sounds
+	sound.add_child(_muted_hint)
+	var levels := _settings_group(page, "各项音量")
+	for channel in [RoomArt.SoundChannel.DESK, RoomArt.SoundChannel.PET, RoomArt.SoundChannel.WEATHER]:
+		levels.add_child(HSeparator.new())
+		_add_sound_level_setting(levels, channel)
+	var music := _settings_group(page, "背景音乐")
+	music.add_child(HSeparator.new())
+	_add_sound_level_setting(music, RoomArt.SoundChannel.MUSIC)
 
 
 func _add_behavior_settings(behavior: VBoxContainer) -> void:
@@ -1465,6 +1910,11 @@ func _add_behavior_settings(behavior: VBoxContainer) -> void:
 	var desktop := _settings_group(behavior, "桌面")
 	anchor_choices = _settings_choice(desktop, "位置", ANCHOR_TITLES, _set_window_anchor, "location")
 	anchor_choices.select(window_anchor)
+	var percentages := OPACITY_LEVELS.map(func(level: int): return "%d%%" % level)
+	_opacity_choices = _settings_choice(desktop, "场景不透明度", percentages, _select_opacity, "visibility")
+	_opacity_choices.select(OPACITY_LEVELS.find(scene_opacity))
+	_opacity_choices.disabled = not _supports_opacity()
+	_lock_toggle = _settings_toggle(desktop, "固定位置", position_locked, _set_position_locked, "lock")
 	floating_toggle = _settings_toggle(desktop, "桌面置顶", floating, _set_floating, "pin")
 	passthrough_toggle = _settings_toggle(desktop, "点击穿透", passthrough, _set_passthrough, "cursor")
 	passthrough_toggle.disabled = status == null
@@ -1473,26 +1923,6 @@ func _add_behavior_settings(behavior: VBoxContainer) -> void:
 	desktop.add_child(passthrough_hint)
 	_settings_toggle(desktop, "全屏时隐藏", hide_in_fullscreen, _set_hide_in_fullscreen, "visibility")
 	_add_login_settings(desktop)
-
-	var sound := _settings_group(behavior, "声音")
-	_sound_toggle = _settings_toggle(sound, "场景声音", action_sounds, _set_action_sounds, "sound")
-	var desk_audio_choices := _settings_choice(sound, "鼠标音色", RoomArt.DESK_AUDIO_LABELS, _set_desk_audio_profile, "keyboard")
-	desk_audio_choices.select(room.desk_audio_profile)
-	var levels_button := Button.new()
-	levels_button.text = "各项音量"
-	levels_button.toggle_mode = true
-	levels_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	levels_button.expand_icon = true
-	levels_button.add_theme_constant_override(&"icon_max_width", 18)
-	levels_button.add_theme_constant_override(&"h_separation", 8)
-	_attach_settings_icon(levels_button, "levels")
-	sound.add_child(levels_button)
-	var levels := VBoxContainer.new()
-	levels.hide()
-	sound.add_child(levels)
-	levels_button.toggled.connect(func(open: bool) -> void: levels.visible = open)
-	for channel in SOUND_LEVEL_LABELS.size():
-		_add_sound_level_setting(levels, channel)
 
 
 func _add_sound_level_setting(parent: VBoxContainer, channel: int) -> void:
@@ -1503,13 +1933,37 @@ func _add_sound_level_setting(parent: VBoxContainer, channel: int) -> void:
 	heading.add_theme_constant_override("separation", 8)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(heading)
-	heading.add_child(_settings_icon_view(["keyboard", "pet", "weather"][channel]))
-	var title := SettingsTheme.label(SOUND_LEVEL_LABELS[channel])
+	if channel == RoomArt.SoundChannel.MUSIC:
+		var cover := Choices.preview(62)
+		cover.custom_minimum_size.x = 94
+		var picture := Choices.scene(Themes.Style.APARTMENT, Layout.ROOM, Resident.Character.GIRL,
+			Companion.BOTH, Atmosphere.Period.NIGHT, true)
+		# Frame the desk and the decorated window within the full cabin.
+		var tile := picture.region
+		picture.region = Rect2(tile.position + tile.size * Vector2(0.15, 0.08), tile.size * Vector2(0.43, 0.90))
+		cover.texture = ImageTexture.create_from_image(picture.get_image())
+		heading.add_child(cover)
+	else:
+		heading.add_child(_settings_icon_view(["keyboard", "pet", "weather"][channel]))
+	var is_music := channel == RoomArt.SoundChannel.MUSIC
+	var title := SettingsTheme.label(room.music_title() if is_music else SOUND_LEVEL_LABELS[channel])
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	heading.add_child(title)
+	if is_music:
+		room.music_title_changed.connect(title.set_text)
+		var track := VBoxContainer.new()
+		track.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		track.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		heading.add_child(track)
+		track.add_child(title)
+		track.add_child(SettingsTheme.label("循环播放", &"SecondaryLabel", 12))
+	else:
+		heading.add_child(title)
 	var slider := HSlider.new()
-	slider.custom_minimum_size = Vector2(104, 30)
+	slider.theme_type_variation = &"VolumeSlider"
+	slider.custom_minimum_size = Vector2(188, 30)
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.max_value = 100
 	slider.step = 1
 	slider.value = room.sound_level(channel)
@@ -1562,7 +2016,8 @@ func _settings_group(parent: Container, title: String) -> VBoxContainer:
 
 func _settings_toggle(parent: VBoxContainer, title: String, value: bool, change: Callable,
 		icon_name := "") -> CheckButton:
-	parent.add_child(HSeparator.new())
+	if parent.get_child_count() > 0:
+		parent.add_child(HSeparator.new())
 	# Keep the row icon off CheckButton.icon — icon_max_width also shrinks the switch.
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -1623,7 +2078,14 @@ func _exit_tree() -> void:
 
 func _quit() -> void:
 	_sample_input_counts()
-	get_tree().quit()
+	_finish_desktop(0)
+
+
+func _finish_desktop(exit_code: int) -> void:
+	# Let the mixer drain looping WAV players before destroying the scene tree.
+	room.set_active(false)
+	await get_tree().create_timer(0.12).timeout
+	get_tree().quit(exit_code)
 
 
 func _flush_history() -> void:
@@ -1649,6 +2111,8 @@ func _settings_are_dark() -> bool:
 
 
 func _sync_settings_theme() -> void:
+	if settings == null:
+		return
 	var dark := _settings_are_dark()
 	if _applied_settings_dark == int(dark):
 		return
@@ -1660,7 +2124,9 @@ func _sync_settings_theme() -> void:
 
 
 func _settings_menu_icon(icon_name: String) -> Texture2D:
-	return _scene_toolbar.menu_icon(icon_name, _settings_are_dark(), 1.0)
+	if icon_name == "no_pet":
+		return Choices.no_pet(_settings_are_dark())
+	return _scene_toolbar.menu_icon(icon_name, _settings_are_dark(), 36.0 / 16.0)
 
 
 func _attach_settings_icon(control: Control, icon_name: String) -> void:
@@ -1715,9 +2181,10 @@ func _apply_system_language(system_locale: String) -> void:
 	if TranslationServer.get_locale() == locale:
 		return
 	TranslationServer.set_locale(locale)
-	overlay.title = tr("牛马的一天")
+	overlay.title = tr("摸鱼搭子")
 	if settings != null:
-		settings.title = tr("牛马的一天")
+		settings.title = tr("摸鱼搭子")
+		_preview_key.clear()
 		_applied_settings_dark = -1
 		_sync_settings_theme()
 		_sync_settings()
@@ -1726,7 +2193,7 @@ func _apply_system_language(system_locale: String) -> void:
 		history_panel.refresh()
 	if desktop_menu != null:
 		_desk_menu_density = 0.0
-		_update_desk_menu_theme(DisplayServer.is_dark_mode(), active_density)
+		_update_desk_menu_theme(_settings_are_dark(), active_density)
 		weather.refresh_language()
 		_update_status_tooltip()
 		_rebuild_menu()
@@ -1734,7 +2201,7 @@ func _apply_system_language(system_locale: String) -> void:
 
 func _update_status_tooltip() -> void:
 	if status != null:
-		status.tooltip = tr("牛马的一天 · 点击穿透已开启") if passthrough else tr("牛马的一天")
+		status.tooltip = tr("摸鱼搭子 · 点击穿透已开启") if passthrough else tr("摸鱼搭子")
 
 
 func _close_settings() -> void:
@@ -1748,6 +2215,10 @@ func _close_settings() -> void:
 		_follow_test_timer.stop()
 		_follow_test_deadline = 0
 	settings.hide()
+	_preview_key.clear()
+	for button in theme_choices.buttons:
+		button.icon = null
+	overview_panel.clear_scene()
 	_update_frame_limit()
 
 
@@ -1775,7 +2246,7 @@ func _settings_choice(content: VBoxContainer, title: String, labels: Array, chan
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	heading.add_child(label)
 	var choices := OptionButton.new()
-	choices.custom_minimum_size = Vector2(156, 30)
+	choices.custom_minimum_size = Vector2(212, 30)
 	choices.fit_to_longest_item = false
 	choices.clip_text = true
 	for text in labels:
@@ -1796,7 +2267,6 @@ func _settings_icon_view(icon_name: String) -> TextureRect:
 
 
 func _add_size_settings(content: VBoxContainer) -> void:
-	content.add_child(HSeparator.new())
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	content.add_child(row)
@@ -1808,12 +2278,16 @@ func _add_size_settings(content: VBoxContainer) -> void:
 	var title := SettingsTheme.label("场景大小")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	heading.add_child(title)
+	var labels := VBoxContainer.new()
+	labels.add_theme_constant_override("separation", 0)
+	heading.add_child(labels)
+	labels.add_child(title)
+	_size_range = SettingsTheme.label("", &"SecondaryLabel", 12)
+	labels.add_child(_size_range)
 	_size_slider = HSlider.new()
-	_size_slider.min_value = Geometry.MIN_SIZE_PERCENT
 	_size_slider.max_value = Geometry.MAX_SIZE_PERCENT
 	_size_slider.step = 1.0
-	_size_slider.custom_minimum_size = Vector2(104, 30)
+	_size_slider.custom_minimum_size = Vector2(146, 30)
 	row.add_child(_size_slider)
 	_size_readout = SettingsTheme.label("")
 	_size_readout.custom_minimum_size.x = 38
@@ -1821,7 +2295,7 @@ func _add_size_settings(content: VBoxContainer) -> void:
 	row.add_child(_size_readout)
 	_size_reset = Button.new()
 	_size_reset.text = "重置"
-	_size_reset.pressed.connect(func(): _set_size_percent(Geometry.STANDARD_SIZE_PERCENT))
+	_size_reset.pressed.connect(func(): _set_size_percent(_default_size()))
 	row.add_child(_size_reset)
 	_sync_size_control()
 	_size_slider.drag_started.connect(func(): _slider_dragging = true)
@@ -1830,6 +2304,13 @@ func _add_size_settings(content: VBoxContainer) -> void:
 		if changed:
 			_save())
 	_size_slider.value_changed.connect(func(value: float): _set_size_percent(roundi(value), not _slider_dragging))
+
+
+static func _restore_theme(config: ConfigFile) -> Themes.Style:
+	var saved: Variant = config.get_value("desktop", "room", DEFAULT_ROOM)
+	if saved is int and saved >= 0 and saved < Themes.TITLES.size():
+		return saved as Themes.Style
+	return DEFAULT_ROOM
 
 
 static func _restore_layout(config: ConfigFile) -> Layout:
@@ -1843,14 +2324,20 @@ static func _restore_layout(config: ConfigFile) -> Layout:
 
 
 static func _restore_sizes(config: ConfigFile) -> Array[int]:
-	var saved_preset: Variant = config.get_value("desktop", "size", 2)
-	var fallback := Geometry.STANDARD_SIZE_PERCENT
-	if saved_preset is int:
-		fallback = clampi(saved_preset * 50, Geometry.MIN_SIZE_PERCENT, Geometry.MAX_SIZE_PERCENT)
-	var sizes: Array[int] = []
-	for key in ["size_full_percent", "size_mini_percent"]:
-		var value: Variant = config.get_value("desktop", key, fallback)
-		sizes.append(clampi(value, Geometry.MIN_SIZE_PERCENT, Geometry.MAX_SIZE_PERCENT) if value is int else fallback)
+	var sizes: Array[int] = SIZE_DEFAULTS.duplicate()
+	var preset: Variant = config.get_value("desktop", "size", false)
+	# The legacy mini value has no theme of its own. Keep it for the last selected room.
+	var office := _restore_theme(config) == Themes.Style.OFFICE
+	var legacy_slot := SizeSlot.MINI_OFFICE if office else SizeSlot.MINI_APARTMENT
+	for slot in SIZE_KEYS.size():
+		var fallback: Variant = sizes[slot]
+		if preset is int and slot in [SizeSlot.FULL, legacy_slot]:
+			fallback = preset * 50
+		if slot == legacy_slot:
+			fallback = config.get_value("desktop", "size_mini_percent", fallback)
+		var value: Variant = config.get_value("desktop", SIZE_KEYS[slot], fallback)
+		if value is int:
+			sizes[slot] = clampi(value, _size_minimum(slot), Geometry.MAX_SIZE_PERCENT)
 	return sizes
 
 
@@ -1891,8 +2378,11 @@ func _set_character(index: int) -> void:
 func _set_action_sounds(enabled: bool) -> void:
 	action_sounds = enabled
 	room.set_action_sounds(enabled)
+	if _occluded:
+		_sync_scene_activity()
 	if _sound_toggle != null:
 		_sound_toggle.set_pressed_no_signal(enabled)
+		_muted_hint.visible = not enabled
 	_save()
 	_rebuild_menu.call_deferred()
 
@@ -1903,8 +2393,9 @@ func _set_desk_audio_profile(index: int) -> void:
 
 
 static func _restore_sound_level(config: ConfigFile, channel: int) -> int:
-	var saved: Variant = config.get_value("audio", SOUND_LEVEL_KEYS[channel], DEFAULT_SOUND_LEVEL)
-	return clampi(saved, 0, 100) if saved is int else DEFAULT_SOUND_LEVEL
+	var fallback := 0 if channel == RoomArt.SoundChannel.MUSIC else DEFAULT_SOUND_LEVEL
+	var saved: Variant = config.get_value("audio", SOUND_LEVEL_KEYS[channel], fallback)
+	return clampi(saved, 0, 100) if saved is int else fallback
 
 
 static func _restore_desk_audio_profile(config: ConfigFile) -> int:
@@ -1915,6 +2406,33 @@ static func _restore_desk_audio_profile(config: ConfigFile) -> int:
 	if version is int and version < 2:
 		profile = 2 if profile >= 1 else 0
 	return clampi(profile, 0, RoomArt.DESK_AUDIO_LABELS.size() - 1)
+
+
+static func _restore_opacity(config: ConfigFile) -> int:
+	var value: Variant = config.get_value("desktop", "opacity_percent", 100)
+	return value if value is int and value in OPACITY_LEVELS else 100
+
+
+func _supports_opacity() -> bool:
+	return native_desktop and ActivityTracker.native_available() and ClassDB.class_has_method(
+		ActivityTracker.NATIVE_CLASS, &"set_window_opacity")
+
+
+func _apply_scene_opacity(percent: int) -> bool:
+	if not _supports_opacity():
+		return false
+	var handle := DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE, overlay.get_window_id())
+	return handle != 0 and ClassDB.class_call_static(
+		ActivityTracker.NATIVE_CLASS, &"set_window_opacity", handle, percent) == percent
+
+
+func _select_opacity(index: int) -> void:
+	var percent: int = OPACITY_LEVELS[index]
+	if _apply_scene_opacity(percent):
+		scene_opacity = percent
+		_save()
+	else:
+		_opacity_choices.select(OPACITY_LEVELS.find(scene_opacity))
 
 
 func _set_floating(enabled: bool) -> void:
@@ -1964,6 +2482,8 @@ func _set_position_locked(enabled: bool) -> void:
 	if position_locked == enabled:
 		return
 	position_locked = enabled
+	if _lock_toggle != null:
+		_lock_toggle.set_pressed_no_signal(enabled)
 	if position_locked and window_anchor != Geometry.ANCHOR_FREE:
 		_apply_anchor()
 	_update_resize_hit_area()
@@ -1971,23 +2491,49 @@ func _set_position_locked(enabled: bool) -> void:
 	_rebuild_menu.call_deferred()
 
 
+func _size_slot() -> int:
+	if layout != Layout.STRIP:
+		return SizeSlot.FULL
+	return SizeSlot.MINI_OFFICE if theme == Themes.Style.OFFICE else SizeSlot.MINI_APARTMENT
+
+
+static func _size_minimum(slot: int) -> int:
+	return Geometry.STANDARD_SIZE_PERCENT if slot == SizeSlot.MINI_APARTMENT else Geometry.MIN_SIZE_PERCENT
+
+
 func _size_percent() -> int:
-	return _layout_sizes[int(layout == Layout.STRIP)]
+	return _layout_sizes[_size_slot()]
+
+
+func _default_size() -> int:
+	return SIZE_DEFAULTS[_size_slot()]
+
+
+func _sync_size_slider(slider: HSlider, limits: Label, readout: Label) -> void:
+	var minimum := _size_minimum(_size_slot())
+	# Raising min_value can emit value_changed and overwrite the new scene’s preference.
+	slider.set_block_signals(true)
+	slider.min_value = minimum
+	slider.set_value_no_signal(_size_percent())
+	slider.set_block_signals(false)
+	limits.text = "%d%%–%d%%" % [minimum, Geometry.MAX_SIZE_PERCENT]
+	readout.text = "%d%%" % _size_percent()
 
 
 func _sync_size_control() -> void:
 	if _size_slider != null:
 		var value := _size_percent()
-		_size_slider.set_value_no_signal(value)
-		_size_readout.text = "%d%%" % value
-		_size_reset.disabled = value == Geometry.STANDARD_SIZE_PERCENT
+		_sync_size_slider(_size_slider, _size_range, _size_readout)
+		var default_size := _default_size()
+		_size_reset.disabled = value == default_size
+		_size_reset.tooltip_text = tr("恢复默认大小 %d%%") % default_size
 
 
 func _set_size_percent(value: int, save := true) -> bool:
-	var percent := clampi(value, Geometry.MIN_SIZE_PERCENT, Geometry.MAX_SIZE_PERCENT)
+	var percent := clampi(value, _size_minimum(_size_slot()), Geometry.MAX_SIZE_PERCENT)
 	if percent == _size_percent():
 		return false
-	_layout_sizes[int(layout == Layout.STRIP)] = percent
+	_layout_sizes[_size_slot()] = percent
 	var pivot := _grip_pivot()
 	var origin := _resize_origin if _resizing else (Vector2(overlay.position) + Vector2(overlay.size) * pivot)
 	_resize_overlay(RoomArt.layout_size(layout, theme), pivot, origin)
@@ -2015,6 +2561,9 @@ func _update_weather_visibility() -> void:
 func _set_atmosphere_mode(mode: int) -> void:
 	atmosphere_mode = mode
 	room.set_atmosphere_mode(mode)
+	if _lighting_choices != null:
+		_lighting_choices.select(mode)
+	_sync_previews()
 	_save()
 
 
@@ -2026,14 +2575,13 @@ func _set_room_theme(style: int) -> void:
 	theme = style as Themes.Style
 	room.set_theme(theme)
 	_apply_layout(true)
+	_sync_size_control()
 	if refresh_desktop_action:
 		_next_break_action_at = -1.0
 		if not room.watching_fireworks:
 			_follow_desktop(Activity.IDLE, Time.get_ticks_msec() / 1000.0)
 	_record_timeline()
 	_sync_settings()
-	if theme_choices != null:
-		theme_choices.select(theme)
 	_save()
 	_rebuild_menu.call_deferred()
 
@@ -2048,7 +2596,9 @@ func _sync_settings() -> void:
 	mode_button.set_pressed_no_signal(supported and automatic and not _follow_paused)
 	layout_choices.select(layout)
 	companion_choices.select(companion)
-	companion_choices.disabled = theme == Themes.Style.OFFICE
+	companion_choices.get_parent().visible = theme == Themes.Style.APARTMENT
+	theme_choices.select(theme)
+	_sync_previews()
 	character_choices.select(character)
 	_sync_activity_choices()
 	var mode := "自动联动" if automatic and supported else "手动控制"
@@ -2056,6 +2606,7 @@ func _sync_settings() -> void:
 		mode = "联动已暂停"
 	elif not _temporary_break.is_stopped():
 		mode = "临时休息中"
+	_sidebar.describe(mode, Themes.TITLES[theme], "完整" if layout == Layout.ROOM else "迷你")
 	overview_panel.refresh(vitals.displayed(), vitals.mood_label(),
 		_action_title(activity, _apartment_pose(), _work_music()), mode, timeline.entries())
 	_sync_foreground_status()
@@ -2176,6 +2727,7 @@ func _show_rule_for_app(identifier: String, app_name: String) -> void:
 	_quick_rule_identifier.text = identifier
 	_quick_rule_identifier.visible = _quick_rule_name.text != identifier
 	settings_tabs.hide()
+	_page_title.hide()
 	_quick_rule.show()
 	_quick_rule.scroll_vertical = 0
 	_quick_rule_choices.grab_focus()
@@ -2183,6 +2735,7 @@ func _show_rule_for_app(identifier: String, app_name: String) -> void:
 
 func _add_quick_rule_editor() -> void:
 	_quick_rule = ScrollContainer.new()
+	_quick_rule.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_quick_rule.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_quick_rule.follow_focus = true
 	_quick_rule.hide()
@@ -2231,6 +2784,7 @@ func _add_quick_rule_editor() -> void:
 func _dismiss_quick_rule() -> void:
 	if _quick_rule != null and _quick_rule.visible:
 		_quick_rule.hide()
+		_page_title.show()
 		settings_tabs.show()
 
 
@@ -2251,10 +2805,11 @@ func _apartment_pose() -> Apartment.Pose:
 	return manual_apartment_pose
 
 
-func _activity_options() -> Array:
+func _activity_options(shortcut := false) -> Array:
 	# These labels appear with group headings. Overview and timeline use _action_title().
 	var titles := (OFFICE_ACTIVITY_TITLES if theme == Themes.Style.OFFICE else ACTIVITY_TITLES).duplicate()
-	titles[Activity.WORK] = "专注"
+	if not shortcut:
+		titles[Activity.WORK] = "专注"
 	titles[Activity.MUSIC] = "听音乐"
 	if theme == Themes.Style.APARTMENT:
 		titles[Activity.VIDEO] = "看电视"
@@ -2399,13 +2954,36 @@ func _refresh_system_visibility() -> void:
 		_apply_visibility()
 
 
+func _refresh_occlusion() -> void:
+	if not native_desktop or not effective_visible or not ActivityTracker.native_available() or (
+			not ClassDB.class_has_method(ActivityTracker.NATIVE_CLASS, &"window_occluded")):
+		return
+	var handle := DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE, overlay.get_window_id())
+	var covered: bool = handle != 0 and ClassDB.class_call_static(ActivityTracker.NATIVE_CLASS, &"window_occluded", handle) == 1
+	if covered == _occluded:
+		return
+	_occluded = covered
+	_sync_scene_activity()
+	_update_frame_limit()
+
+
+func _sync_scene_activity() -> void:
+	# Leave the NSWindow mapped so AppKit can report when it is exposed again.
+	# Keep sound and activity tracking independent of visual occlusion.
+	room.visible = effective_visible and not _occluded
+	room.set_active(effective_visible and (not _occluded or action_sounds))
+	if room.visible:
+		room.queue_redraw()
+
+
 func _apply_visibility() -> void:
 	var previous := effective_visible
-	effective_visible = VisibilityPolicy.should_show(shown, hide_in_fullscreen, system_state)
+	effective_visible = not _welcome_pending and VisibilityPolicy.should_show(shown, hide_in_fullscreen, system_state)
 	if previous != effective_visible:
 		_rebuild_menu.call_deferred()
-	room.visible = effective_visible
-	room.set_active(effective_visible)
+	if not effective_visible:
+		_occluded = false
+	_sync_scene_activity()
 	_update_weather_visibility()
 	_apply_overlay_options()
 	_update_activity_timer(false)
@@ -2414,7 +2992,8 @@ func _apply_visibility() -> void:
 
 func _update_frame_limit() -> void:
 	var settings_visible := settings != null and settings.visible
-	Engine.max_fps = 30 if effective_visible or settings_visible else 10
+	var scene_visible := effective_visible and not _occluded
+	Engine.max_fps = 30 if _welcome_pending or scene_visible or settings_visible else 10
 
 
 func _sampling_allowed() -> bool:
@@ -2574,8 +3153,38 @@ func _follow_desktop(next: int, now: float) -> void:
 	_show_activity(action as ActivityTracker.Activity)
 
 
+static func _restore_statistics(config: ConfigFile, existing: bool) -> bool:
+	return config.get_value("settings", "statistics", existing) == true
+
+
+func _set_statistics(enabled: bool) -> void:
+	if history.enabled == enabled:
+		return
+	if not enabled:
+		_sample_input_counts()
+		input_counts.flush()
+		_flush_history()
+	input_counts.pause()
+	history.pause()
+	history.enabled = enabled
+	_sample_input_counts()
+	_refresh_input_counts()
+	_update_history_timer()
+	if history_panel != null:
+		history_panel.recording.set_pressed_no_signal(enabled)
+	_save()
+
+
+func _clear_counts() -> Error:
+	var result := input_counts.clear()
+	if result == OK:
+		_sample_input_counts()
+		_refresh_input_counts()
+	return result
+
+
 func _sample_input_counts() -> void:
-	if not _count_input:
+	if not _count_input or not history.enabled:
 		return
 	if input_counts.sample(Time.get_date_string_from_system()):
 		_refresh_input_counts()
@@ -2629,8 +3238,8 @@ func _apply_vitals_touch(kind: int) -> void:
 
 
 func _refresh_input_counts() -> void:
-	if overview_panel != null:
-		overview_panel.refresh_input_counts(input_counts.total, _count_input)
+	if history_panel != null:
+		history_panel.refresh_input_counts(input_counts.total, _count_input, history.enabled)
 
 
 func _show_activity(selected: ActivityTracker.Activity) -> void:
@@ -2640,6 +3249,7 @@ func _show_activity(selected: ActivityTracker.Activity) -> void:
 	var pose := _apartment_pose()
 	if changed or room.apartment_pose != pose:
 		room.show_layout(layout, companion, activity, pose)
+		_sync_input_region()
 		_update_weather_visibility()
 	_record_timeline()
 	_sync_settings()
@@ -2667,21 +3277,25 @@ func _is_activity_verification() -> bool:
 
 
 func _save() -> void:
-	if _is_preview():
+	if _welcome_pending or _is_preview():
 		return
 	_remember_display_slot()
 	preferences.set_value("desktop", "position", overlay.position)
 	preferences.set_value("desktop", "preferred_display", _preferred_display_id)
 	preferences.set_value("desktop", "display_positions", _display_positions)
 	preferences.set_value("desktop", "anchor", window_anchor)
+	if _supports_opacity():
+		preferences.set_value("desktop", "opacity_percent", scene_opacity)
 	preferences.set_value("desktop", "position_locked", position_locked)
 	preferences.set_value("desktop", "layout", layout)
 	preferences.set_value("desktop", "layout_version", 2)
+	preferences.set_value("settings", "statistics", history.enabled)
 	preferences.set_value("settings", "appearance", settings_appearance)
 	preferences.set_value("settings", "language", display_language)
-	preferences.set_value("desktop", "size_full_percent", _layout_sizes[0])
-	preferences.set_value("desktop", "size_mini_percent", _layout_sizes[1])
+	for slot in SIZE_KEYS.size():
+		preferences.set_value("desktop", SIZE_KEYS[slot], _layout_sizes[slot])
 	preferences.set_value("desktop", "atmosphere", atmosphere_mode)
+	room.christmas.save_to(preferences)
 	preferences.set_value("desktop", "room", theme)
 	preferences.set_value("desktop", "wall_pack", wall_pack_enabled)
 	preferences.set_value("weather", "mode", weather.mode)
@@ -2720,36 +3334,78 @@ func _save() -> void:
 		vitals.dirty = false
 
 
+func _has_native_window(window: Window) -> bool:
+	if window == null or not window.visible or window.is_embedded():
+		return false
+	var id := window.get_window_id()
+	return id > 0 and DisplayServer.get_window_list().has(id) and (
+		DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE, id) != 0)
+
+
 func _verify_desktop() -> void:
+	# The compact input polygon checks below exercise the apartment.
+	_set_room_theme(Themes.Style.APARTMENT)
 	_set_hide_in_fullscreen(false)
 	var failures: Array[String] = []
 	if not native_desktop or not overlay.transparent or not overlay.borderless or not overlay.unfocusable:
 		failures.append("native overlay flags")
+	if not _apply_scene_opacity(50) or overlay.mouse_passthrough:
+		failures.append("scene opacity at 50% must preserve input")
+	if not _apply_scene_opacity(100):
+		failures.append("restore full scene opacity")
 	if not overlay.always_on_top or status == null:
 		failures.append("floating / status indicator")
 	if status_menu == null or desktop_menu.is_native_menu():
 		failures.append("the room popup should be independent of the native status menu")
 	else:
+		# Wait for the native window to finish its initial activation before opening a popup.
+		await RenderingServer.frame_post_draw
+		await get_tree().create_timer(0.4).timeout
+		_update_scene_toolbar_hover(_scene_toolbar_activation_area(true).get_center())
+		if not _has_native_window(_scene_toolbar_window):
+			failures.append("shortcut toolbar lacks a native window")
+		_hide_scene_toolbar()
 		var previous_beat: int = room.beat
 		var right_click := InputEventMouseButton.new()
 		right_click.button_index = MOUSE_BUTTON_RIGHT
 		right_click.pressed = true
 		_on_overlay_input(right_click)
 		await get_tree().create_timer(0.35).timeout
-		if not desktop_menu.visible or desktop_menu.size.x <= 0 or room.beat == previous_beat:
+		if not _has_native_window(desktop_menu) or desktop_menu.size.x <= 0:
+			failures.append("context menu did not stay visible")
+		if room.beat == previous_beat:
 			failures.append("room animation did not advance while the context menu was open")
 		desktop_menu.hide()
 	await RenderingServer.frame_post_draw
 	var frame := overlay.get_texture().get_image()
 	if frame.is_empty() or frame.get_pixel(0, 0).a > 0.01:
 		failures.append("transparent viewport edge")
+	_set_window_anchor(Geometry.ANCHOR_TOP_LEFT)
+	_drag_origin = overlay.position
+	dragging = true
+	_settle_position()
+	if window_anchor != Geometry.ANCHOR_TOP_LEFT:
+		failures.append("a stationary click cleared the window anchor")
+	_set_window_anchor(Geometry.ANCHOR_FREE)
 	var full_size := overlay.size
 	var full_position := Geometry.absolute_position(Vector2(0.75, 0.75), full_size, active_usable)
 	_set_position(full_position)
+	# macOS aligns the requested backing pixels to whole display points.
+	if Vector2(overlay.position).distance_to(full_position) > active_density:
+		failures.append("initial position outside display rounding tolerance")
+	full_position = overlay.position
 	_display_positions[_active_display_id] = {Layout.STRIP: Vector2.ZERO}
 	_set_layout(Layout.STRIP)
 	if overlay.size.x >= full_size.x or room.layout != Layout.STRIP:
 		failures.append("mini layout")
+	if overlay.mouse_passthrough_polygon.is_empty():
+		failures.append("missing compact input region")
+	_select_menu(Action.PASSTHROUGH)
+	if not overlay.mouse_passthrough or not overlay.mouse_passthrough_polygon.is_empty():
+		failures.append("global click-through overrides compact input")
+	_select_menu(Action.PASSTHROUGH)
+	if overlay.mouse_passthrough or overlay.mouse_passthrough_polygon.is_empty():
+		failures.append("restoring compact input after click-through")
 	if overlay.position != full_position:
 		failures.append("mini layout moved away from the current position")
 	_set_companion(Companion.BOTH)
@@ -2760,11 +3416,30 @@ func _verify_desktop() -> void:
 		failures.append("restored full layout and companion selection")
 	if overlay.position != full_position:
 		failures.append("full layout moved away from the current position")
+	_set_room_theme(Themes.Style.OFFICE)
+	for mode in [Layout.STRIP, Layout.ROOM]:
+		_set_layout(mode)
+		await RenderingServer.frame_post_draw
+		if room.layout != mode or overlay.position != full_position or theme != Themes.Style.OFFICE:
+			failures.append("office layout or position after switching")
+	# Compare screen samples against source textures under repeatable daylight.
+	room.set_atmosphere_mode(Atmosphere.Period.DAY + 1)
+	_set_room_theme(Themes.Style.APARTMENT)
 	await _verify_room_frames(failures)
+	room.set_atmosphere_mode(atmosphere_mode)
 	_select_menu(Action.PASSTHROUGH)
 	if not overlay.mouse_passthrough:
 		failures.append("click-through flag")
-	_select_menu(Action.PASSTHROUGH)
+	if status_menu != null and status != null:
+		_open_status_menu(MOUSE_BUTTON_LEFT, Vector2i(status.get_rect().get_center()))
+		await get_tree().create_timer(0.3).timeout
+		if not _has_native_window(status_menu) or not status_menu.always_on_top or status_menu.transient or (
+				not status_menu.is_item_checked(status_menu.get_item_index(Action.PASSTHROUGH))):
+			failures.append("status recovery menu during click-through")
+		status_menu.hide()
+		status_menu.id_pressed.emit(Action.PASSTHROUGH)
+	else:
+		_select_menu(Action.PASSTHROUGH)
 	if overlay.mouse_passthrough:
 		failures.append("click-through restored")
 	_select_menu(Action.VISIBILITY)
@@ -2775,7 +3450,7 @@ func _verify_desktop() -> void:
 		failures.append("restore overlay")
 	_select_menu(Action.SETTINGS)
 	await get_tree().process_frame
-	if settings == null or not settings.visible:
+	if not _has_native_window(settings):
 		failures.append("settings window")
 	else:
 		var settings_position := settings.position
@@ -2798,6 +3473,12 @@ func _verify_desktop() -> void:
 		settings.close_requested.emit()
 		if settings.visible or not room.visible:
 			failures.append("closing settings")
+		_set_passthrough(true)
+		_recover_desktop()
+		await get_tree().process_frame
+		if overlay.mouse_passthrough or not _has_native_window(settings):
+			failures.append("reopen should recover input and recreate the settings window")
+		settings.close_requested.emit()
 	if status != null:
 		await get_tree().create_timer(0.5).timeout
 		print("Native status rect: ", status.get_rect(), " usable screen: ", active_usable)
@@ -2805,7 +3486,7 @@ func _verify_desktop() -> void:
 		push_error(failure)
 	print("Desktop smoke: ", "PASS" if failures.is_empty() else "FAIL")
 	if not OS.has_feature("desktop_smoke"):
-		get_tree().quit(0 if failures.is_empty() else 1)
+		_finish_desktop(0 if failures.is_empty() else 1)
 
 
 func _verify_room_frames(failures: Array[String]) -> void:
@@ -2816,24 +3497,37 @@ func _verify_room_frames(failures: Array[String]) -> void:
 		for action in [Activity.WORK, Activity.GAME, Activity.VIDEO, Activity.MUSIC, Activity.SLEEP]:
 			_set_activity(action)
 			var label := "%s / %s" % [layout_name, ACTIVITY_TITLES[action]]
-			var settle_deadline := Time.get_ticks_msec() + 4000
-			while mode == Layout.ROOM and room.route.is_moving() and Time.get_ticks_msec() < settle_deadline:
+			# Both cameras now show the walk and the sit/stand sequence at the bed.
+			var settle_deadline := Time.get_ticks_msec() + 6000
+			while room.resident_in_transit() and Time.get_ticks_msec() < settle_deadline:
 				await get_tree().process_frame
-			if mode == Layout.ROOM and room.route.is_moving():
+			if room.resident_in_transit():
 				failures.append(label + ": character did not reach the furniture")
+				continue
 			await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			var frame := overlay.get_texture().get_image()
 			if frame.is_empty() or not frame.get_used_rect().has_area() or frame.get_pixel(0, 0).a > 0.01:
 				failures.append(label + ": missing or opaque room frame")
 				continue
+			if mode == Layout.STRIP and theme == Themes.Style.APARTMENT:
+				var view: Rect2 = room.apartment_view()
+				var lounge := view == RoomArt.LOUNGE_VIEW
+				var inset := RoomArt.APARTMENT_FRAME_SIDE * 0.5
+				var outer := Vector2(view.size.x - inset if lounge else inset, view.size.y * 0.5)
+				var corner := Vector2(inset if lounge else view.size.x - inset, inset)
+				for point in [outer, corner]:
+					if frame.get_pixelv(Vector2i(room.to_global(view.position + point))).a > 0.01:
+						failures.append(label + ": opaque mini room margin or corner")
 			var density := Vector2(frame.get_size()) / logical_size
 			var swiveled := true
 			if action == Activity.WORK:
 				var screen := RoomArt.apartment_laptop_screen(mode, character == Resident.Character.GIRL)
-				var uv := Vector2(0.90, 0.78)
-				var sample := Vector2(screen.position) + Vector2(screen.size) * uv
-				if not _frame_color(frame, density, sample, _texture_color(room._desk_media(), uv)):
+				# At mini scale a pixel covers several source texels. Compare at its actual center.
+				var monitor := Rect2(room.to_global(screen.position), room.to_global(screen.end) - room.to_global(screen.position))
+				var sample := (monitor.position + monitor.size * Vector2(0.90, 0.78)).floor() + Vector2(0.5, 0.5)
+				var uv := (sample - monitor.position) / monitor.size
+				if not _frame_color(frame, density, sample / density, _texture_color(room._desk_media(), uv)):
 					failures.append(label + ": monitor content missing")
 				continue
 			if action not in [Activity.VIDEO, Activity.GAME]:
@@ -2844,6 +3538,8 @@ func _verify_room_frames(failures: Array[String]) -> void:
 			var media: Texture2D = room._tv_media()
 			var area := RoomArt.ScreenMap.fit(media.get_size(), RoomArt.TV_ASPECT)
 			var content: Vector2 = room._tv_point(tv, area.position + media_uv * area.size, swiveled)
+			content = room.to_global(content) / density
+			housing = room.to_global(housing) / density
 			var expected_color := _texture_color(media, media_uv)
 			if not _frame_color(frame, density, content, expected_color) or (
 					_frame_color(frame, density, housing, expected_color)):
@@ -2858,7 +3554,10 @@ func _texture_color(texture: Texture2D, uv: Vector2) -> Color:
 
 
 func _frame_color(frame: Image, density: Vector2, position: Vector2, target: Color) -> bool:
-	var sample := frame.get_pixelv(Vector2i((position * density).floor()))
+	var pixel := Vector2i((position * density).floor())
+	if not Rect2i(Vector2i.ZERO, frame.get_size()).has_point(pixel):
+		return false
+	var sample := frame.get_pixelv(pixel)
 	return sample.a > 0.95 and absf(sample.r - target.r) < 0.14 and (
 		absf(sample.g - target.g) < 0.14 and absf(sample.b - target.b) < 0.14)
 

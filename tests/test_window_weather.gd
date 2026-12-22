@@ -245,7 +245,7 @@ func _run() -> void:
 	room.set_weather(Weather.Condition.HEAVY_RAIN)
 	room.set_active(true)
 	room._process(4.25)
-	_check(room.is_processing() and room._weather_seconds > 4.0, "rain draws every frame without wrapping with the beat")
+	_check(room.is_processing() and room._weather_seconds > 4.0, "rain time advances without wrapping with the beat")
 	room.set_active(false)
 	_check(not room.is_processing(), "weather animation pauses with the overlay")
 	_check_curtain_mask(room)
@@ -365,7 +365,7 @@ func _check_fireworks_viewing() -> void:
 	room.show_layout(Room.Layout.STRIP, Room.Companion.CAT, Room.Activity.WORK, Room.Apartment.Pose.DEFAULT, true)
 	room._fireworks._start(42)
 	room._start_fireworks_viewing()
-	_check(room.has_window() and room._backdrop_key() == Room.Activity.IDLE,
+	_check(room.has_window() and room.apartment_view() == Room.LOUNGE_VIEW,
 		"mini mode shows its window crop while the resident watches")
 	room.set_active(true)
 	room._fireworks.advance(18.0)
@@ -393,10 +393,10 @@ func _check_office_lookouts(room: Room, canvas_size: Vector2) -> void:
 		and coworker.action == office.Coworker.Action.FIREWORKS, "the invited coworker stops at the clear viewing position")
 	var view := office._view(canvas_size, Room.Activity.IDLE)
 	var bounds: Array[Rect2] = []
-	for character in office.FIREWORKS_STAFF.size():
+	for character in office.STANDING.size():
 		var anchor := room.route.position if character == room.resident.character else coworker.route.position
-		var pose := office._detail_texture(office.FIREWORKS_STAFF[character])
-		var size := pose.get_size() * (office.FIREWORKS_STAND_HEIGHT / pose.get_height())
+		var pose: Rect2 = office.STANDING[character]
+		var size := pose.size * (office.STAND_HEIGHT / pose.size.y)
 		var silhouette := Rect2(anchor - size * Vector2(0.5, 1.0), size)
 		bounds.append(silhouette)
 		_check(view.encloses(silhouette) and silhouette.position.x >= office.WINDOW_FLOOR.position.x
@@ -491,8 +491,10 @@ func _check_rain_levels(mask: Image) -> void:
 		_check(counts[0] < counts[1] and counts[1] < counts[2],
 			"layer %d gets denser from light to heavy rain" % layer)
 	var default_streaks := Rain.points(size, mask, 3.25, 0, 1.0, false, false)
+	var cached := Rain._layers[0]
 	var heavy_streaks := Rain.points(size, mask, 3.25, 0, 1.0, false, false, Vector2.ZERO, heavy)
 	_check(default_streaks == heavy_streaks, "heavy rain keeps the original streaks")
+	_check(cached == Rain._layers[0], "same rain profile reuses the initial trajectories")
 	var light_streaks := Rain.points(size, mask, 3.25, 2, 1.0, false, false, Vector2.ZERO, light)
 	var storm_streaks := Rain.points(size, mask, 3.25, 2, 1.0, true, false, Vector2.ZERO, heavy)
 	_check(not light_streaks[1].is_empty() and light_streaks[1][0].x > light_streaks[1][1].x
@@ -555,3 +557,14 @@ func _check_slow_weather(room: Room) -> void:
 				return
 	_check(covered, "clouds appear inside the open glass")
 	_check(not layer.refresh(frame, mask, Weather.Condition.CLEAR, 12.0), "clear skies draw no clouds")
+	var peak := Clouds.FIRST_FLASH_SECONDS + 0.05
+	_check(Clouds.flash_strength(peak) > 0.7 and Clouds.flash_strength(peak + 0.17) < 0.4
+		and is_zero_approx(Clouds.flash_strength(peak + 0.5)), "lightning fades to darkness")
+	var opening := Image.create_empty(193, 34, false, Image.FORMAT_L8)
+	opening.fill(Color.WHITE)
+	opening.fill_rect(Rect2i(54, 0, 2, 34), Color.BLACK)
+	var bolt := Clouds._lightning(opening, 0)
+	var bounds := bolt.get_used_rect()
+	_check(bounds.size.x < 40 * Clouds.STRIKE_SCALE and bounds.size.y > 14 * Clouds.STRIKE_SCALE, "lightning is local and descends into the window")
+	_check(not bolt.get_region(Rect2i(Vector2i(54, 0) * Clouds.STRIKE_SCALE, Vector2i(2, 34) * Clouds.STRIKE_SCALE)).get_used_rect().has_area(), "lightning respects mullions")
+	_check(Clouds._lightning(opening, 1).get_used_rect().position.x > bounds.end.x, "next strike moves")

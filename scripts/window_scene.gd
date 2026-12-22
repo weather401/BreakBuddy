@@ -54,18 +54,18 @@ static func visibility(frame: Rect2i, clean: Image, composed: Image, density: in
 
 
 static func paint(canvas: CanvasItem, frame: Rect2i, mask: Image, condition: int, seconds: float,
-		clouds: Clouds = null) -> void:
-	if mask == null or condition == Weather.CLEAR:
+		clouds: Clouds = null, opacity := 1.0, cloud_opacity := 1.0) -> void:
+	if opacity <= 0.0 or mask == null or condition == Weather.CLEAR:
 		return
 	if Clouds.animates(condition):
 		if clouds == null:
 			clouds = Clouds.new()
-		clouds.paint(canvas, frame, mask, condition, seconds)
+		clouds.paint(canvas, frame, mask, condition, seconds, opacity, cloud_opacity)
 	if condition < Weather.HEAVY_RAIN:
 		return
 	if WindowWeather.has_rain(condition):
 		Rain.paint(canvas, frame, mask, seconds, condition == Weather.THUNDER, condition == Weather.SLEET,
-			Rain.level_of(condition))
+			Rain.level_of(condition), opacity)
 	if condition not in [Weather.SNOW, Weather.SLEET]:
 		return
 	var scale_factor := float(frame.size.x) / 73.0
@@ -79,10 +79,10 @@ static func paint(canvas: CanvasItem, frame: Rect2i, mask: Image, condition: int
 		var x := fposmod(home.x + drift + _flake_noise(i, 53) * frame.size.x * 0.08, frame.size.x)
 		var y := fposmod(home.y + fall, frame.size.y)
 		var point := Vector2i(x, y)
-		var color := Color(0.89, 0.94, 1.0, 0.94 if near else 0.55)
+		var color := Color(0.89, 0.94, 1.0, (0.94 if near else 0.55) * opacity)
 		_dot(canvas, frame, mask, point, color)
 		if near:
-			_dot(canvas, frame, mask, point + Vector2i.RIGHT, Color(color, 0.42))
+			_dot(canvas, frame, mask, point + Vector2i.RIGHT, Color(color, 0.42 * opacity))
 
 
 static func _dot(canvas: CanvasItem, frame: Rect2i, mask: Image, point: Vector2i, color: Color) -> void:

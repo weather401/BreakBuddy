@@ -10,6 +10,7 @@ var remaining := 0.0
 var elapsed := 0.0
 var chat_cooldown := 0.0
 var has_mug := false
+var gazing_out := false
 var coffee_drink := false
 
 
@@ -68,6 +69,7 @@ func tick(delta: float, seat: Vector2, window: Vector2, chat_spot: Vector2, coff
 	elif roll < 0.95 and not player_at_window and not window_reserved:
 		_begin(Action.WINDOW, random.randf_range(3.0, 6.0))
 		has_mug = random.randf() < 0.5
+		gazing_out = random.randf() < 0.5
 		route.move_to(window, aisle)
 	elif not station_busy:
 		_begin(Action.COFFEE, 3.2)

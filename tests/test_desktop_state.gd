@@ -36,11 +36,23 @@ func _settings_page_has_text(node: Node, needle: String) -> bool:
 func _run() -> void:
 	var desktop = DESKTOP.instantiate()
 	root.add_child(desktop)
+	_check(desktop.room.theme == desktop.Themes.Style.OFFICE and desktop._size_percent() == 100,
+		"fresh desktop opens in the full office")
+	var startup := ConfigFile.new()
+	_check(desktop._restore_theme(startup) == desktop.Themes.Style.OFFICE, "missing room opens office")
+	for invalid in [-1, 2, false, "0", []]:
+		startup.set_value("desktop", "room", invalid)
+		_check(desktop._restore_theme(startup) == desktop.Themes.Style.OFFICE, "invalid room falls back safely")
+	for style in [desktop.Themes.Style.OFFICE, desktop.Themes.Style.APARTMENT]:
+		startup.set_value("desktop", "room", style)
+		_check(desktop._restore_theme(startup) == style, "saved room overrides default")
+	desktop._set_room_theme(desktop.Themes.Style.APARTMENT)
+	await process_frame
 	_check(desktop.display_language == "system"
 		and TranslationServer.get_locale() == desktop._resolve_system_language(OS.get_locale()),
 		"startup uses the system locale")
 	desktop._apply_system_language("zh-Hans-CN")
-	var room = desktop.get_node("Room")
+	var room = desktop.room
 	var audio_config := ConfigFile.new()
 	_check(desktop._restore_sound_level(audio_config, room.SoundChannel.DESK) == desktop.DEFAULT_SOUND_LEVEL,
 		"missing sound preferences use the quiet default level")
@@ -74,16 +86,24 @@ func _run() -> void:
 		if not menu.is_item_separator(index):
 			items += 1
 	var petting_shown: bool = desktop._petting_menu_available()
-	_check(items == (9 if petting_shown else 8)
-		and (menu.get_item_id(1) == desktop.Action.PET_COMPANION if petting_shown
+	_check(items == (11 if petting_shown else 10)
+		and (menu.get_item_index(desktop.Action.PET_COMPANION) >= 0 if petting_shown
 			else menu.get_item_index(desktop.Action.PET_COMPANION) < 0)
 		and menu.get_item_index(desktop.Action.LOCK_POSITION) >= 0
 		and menu.get_item_text(menu.get_item_index(desktop.Action.CHECK_UPDATES)) == desktop.tr("查看软件版本"),
 		"the room menu shows petting only with companions and links to releases in local builds")
 	desktop._update_desk_menu_theme(false, 1.0)
+	_check(menu.get_item_index(desktop.Action.MUTE) >= 0 and menu.get_item_index(desktop.Action.MINI) >= 0,
+		"room menu exposes mute and mini mode")
+	desktop._select_menu(desktop.Action.MINI)
+	desktop._rebuild_menu()
+	_check(menu.get_item_index(desktop.Action.FULL) >= 0 and menu.get_item_index(desktop.Action.MINI) < 0,
+		"room menu switches to full mode command")
+	desktop._select_menu(desktop.Action.FULL)
+	desktop._rebuild_menu()
 	var release_index := menu.get_item_index(desktop.Action.CHECK_UPDATES)
-	_check(release_index == menu.item_count - 1 and menu.get_item_icon(release_index) != null,
-		"the room menu ends with an illustrated release link")
+	_check(menu.get_item_id(menu.item_count - 1) == desktop.Action.QUIT and release_index >= 0 and menu.get_item_icon(release_index) != null,
+		"the room menu groups version with settings and leaves Quit last")
 	var light: Theme = menu.theme
 	desktop._update_desk_menu_theme(true, 2.0)
 	var dark: Theme = menu.theme
@@ -91,7 +111,27 @@ func _run() -> void:
 	var dark_panel: StyleBoxFlat = dark.get_stylebox(&"panel", &"PopupMenu")
 	_check(light_panel.bg_color.get_luminance() > 0.85 and dark_panel.bg_color.get_luminance() < 0.24,
 		"room popup has distinct light and dark palettes")
+	var settings_dark := preload("res://scripts/settings_theme.gd").make(true)
+	for component in ["SettingsCard", "OverviewCard", "PopupMenu"]:
+		var panel: StyleBoxFlat = settings_dark.get_stylebox("panel", component)
+		_check(panel.bg_color == dark_panel.bg_color and panel.border_color == dark_panel.border_color,
+			"%s matches the dark shortcut menu" % component)
 	_check(menu.get_theme_font_size(&"font_size") == 28, "2x menu applies a 14-point font")
+	for popup_theme: Theme in [light, dark]:
+		var highlight: StyleBoxFlat = popup_theme.get_stylebox(&"hover", &"PopupMenu")
+		var text := popup_theme.get_color(&"font_hover_color", &"PopupMenu")
+		var fg := text.srgb_to_linear().get_luminance()
+		var bg := highlight.bg_color.srgb_to_linear().get_luminance()
+		_check((maxf(fg, bg) + 0.05) / (minf(fg, bg) + 0.05) >= 4.5,
+			"menu hover uses contrasting text")
+		var glyph := popup_theme.get_icon(&"checked", &"PopupMenu").get_image()
+		var neutral := true
+		for y in glyph.get_height():
+			for x in glyph.get_width():
+				var pixel := glyph.get_pixel(x, y)
+				if pixel.a > 0.9 and pixel.get_luminance() < 0.95:
+					neutral = false
+		_check(neutral, "checkmarks take their color from the highlighted row")
 	var mark := dark.get_icon(&"checked", &"PopupMenu").get_image()
 	var empty := dark.get_icon(&"unchecked", &"PopupMenu").get_image()
 	_check(mark.get_size() == empty.get_size() and mark.get_used_rect().size.x > 0 and empty.is_invisible(),
@@ -119,15 +159,47 @@ func _run() -> void:
 	desktop._set_layout(desktop.Layout.ROOM)
 	desktop._show_settings()
 	await process_frame
-	var layout_options: OptionButton = desktop.layout_choices
-	_check(layout_options.item_count == 2 and layout_options.get_item_text(0) == "完整" and layout_options.get_item_text(1) == "迷你",
+	var opacity_config := ConfigFile.new()
+	_check(desktop._restore_opacity(opacity_config) == 100, "old preferences keep full opacity")
+	for value in [0, 49, 85, 101, "70", false]:
+		opacity_config.set_value("desktop", "opacity_percent", value)
+		_check(desktop._restore_opacity(opacity_config) == 100, "invalid opacity remains visible")
+	for value in desktop.OPACITY_LEVELS:
+		opacity_config.set_value("desktop", "opacity_percent", value)
+		_check(desktop._restore_opacity(opacity_config) == value, "restore selectable scene opacity")
+	_check(desktop._opacity_choices.get_item_text(0) == "100%" and desktop._opacity_choices.disabled,
+		"headless settings keep opacity unavailable")
+	var layout_options = desktop.layout_choices
+	_check(layout_options.buttons.size() == 2 and layout_options.buttons[0].text == "完整" and layout_options.buttons[1].text == "迷你",
 		"appearance offers only the full and mini layouts")
+	var full_icon: AtlasTexture = desktop.theme_choices.buttons[0].icon
+	layout_options.buttons[1].pressed.emit()
+	_check(desktop.layout == desktop.Layout.STRIP and layout_options.selected == 1
+		and desktop.theme_choices.buttons[0].icon.atlas != full_icon.atlas
+		and desktop.overview_panel._scene.texture == desktop.theme_choices.buttons[0].icon,
+		"mini selection updates both scene cards and overview")
+	layout_options.buttons[0].pressed.emit()
+	desktop._set_atmosphere_mode(5)
+	_check(desktop.theme_choices.buttons[0].icon.region.position.x == full_icon.region.size.x * 4,
+		"late night selects the fifth preview")
+	desktop._set_atmosphere_mode(0)
 	var previous := ConfigFile.new()
+	_check(desktop._restore_sizes(previous) == [100, 150, 130], "fresh install defaults")
+	previous.set_value("desktop", "room", desktop.Themes.Style.OFFICE)
 	previous.set_value("desktop", "size", 1)
-	_check(desktop._restore_sizes(previous) == [70, 70], "the former small preset migrates to the new minimum")
+	_check(desktop._restore_sizes(previous) == [70, 150, 70], "the former small preset migrates to the new minimum")
 	previous.set_value("desktop", "size_full_percent", 115)
 	previous.set_value("desktop", "size_mini_percent", 87)
-	_check(desktop._restore_sizes(previous) == [115, 87], "both layouts restore their own persisted percentages")
+	_check(desktop._restore_sizes(previous) == [115, 150, 87], "both layouts restore their own persisted percentages")
+	previous.set_value("desktop", "size_full_percent", 136)
+	previous.set_value("desktop", "size_mini_percent", 150)
+	_check(desktop._restore_sizes(previous) == [136, 150, 150], "legacy manual sizes")
+	previous.set_value("desktop", "room", desktop.Themes.Style.APARTMENT)
+	previous.set_value("desktop", "size_mini_percent", 95)
+	_check(desktop._restore_sizes(previous) == [136, 100, 130], "legacy apartment minimum")
+	previous.set_value("desktop", "size_mini_office_percent", 122)
+	previous.set_value("desktop", "size_mini_apartment_percent", 139)
+	_check(desktop._restore_sizes(previous) == [136, 139, 122], "independent mini sizes override legacy data")
 	previous.set_value("desktop", "compact", true)
 	_check(desktop._restore_layout(previous) == desktop.Layout.STRIP, "old compact preferences remain mini")
 	previous.set_value("desktop", "layout", 3)
@@ -139,16 +211,16 @@ func _run() -> void:
 	desktop._set_layout(desktop.Layout.DUO)
 	_check(room.layout == desktop.Layout.ROOM, "hidden layouts cannot be selected through settings")
 	var tab_bar: TabContainer = desktop.settings.find_children("*", "TabContainer", true, false)[0]
-	_check(tab_bar.get_tab_count() == 4 and tab_bar.get_tab_title(tab_bar.current_tab) == "概览",
-		"settings open to the overview with four top-level tabs")
+	_check(tab_bar.get_tab_count() == 7 and not tab_bar.tabs_visible and desktop._sidebar.buttons.size() == 7 and tab_bar.get_tab_title(tab_bar.current_tab) == "概览",
+		"settings open to the overview with seven sidebar destinations")
 	var advanced_page: VBoxContainer = tab_bar.get_node("高级")
 	var advanced: TabContainer = advanced_page.get_child(1)
-	_check(advanced.get_tab_count() == 4 and not advanced.has_node("素材")
+	_check(advanced.get_tab_count() == 3 and not advanced.has_node("素材")
 		and desktop.history_panel._clear.ok_button_text == "清空记录"
 		and desktop.history_panel._clear.cancel_button_text == "取消", "advanced pages and localized confirmation")
 	var appearance_page: Control = tab_bar.get_node("外观")
 	_check(appearance_page.find_children("*", "SubViewport", true, false).is_empty()
-		and appearance_page.get_child(0).get_child_count() == 2,
+		and desktop.theme_choices.buttons[0].icon is AtlasTexture and desktop.theme_choices.buttons[1].icon is AtlasTexture,
 		"the Appearance page does not render a second room")
 	var tracking: Control = advanced.get_node("联动规则")
 	var numbers := tracking.find_children("*", "SpinBox", true, false)
@@ -166,6 +238,23 @@ func _run() -> void:
 			"selecting an app fills the chosen category and waits for Apply Changes")
 		work_field.text = previous_text
 	var panel = desktop.history_panel
+	var stats_config := ConfigFile.new()
+	_check(not desktop._restore_statistics(stats_config, false) and desktop._restore_statistics(stats_config, true),
+		"new users opt in and existing users keep tracking")
+	stats_config.set_value("settings", "statistics", false)
+	_check(not desktop._restore_statistics(stats_config, true), "disabled tracking survives reload")
+	desktop.overview_panel.stats_requested.emit()
+	_check(tab_bar.get_current_tab_control().name == "使用统计" and desktop._sidebar.buttons[5].button_pressed, "overview opens statistics")
+	desktop._advanced_sections.current_tab = 0
+	panel.recording.button_pressed = true
+	_check(desktop.history.enabled, "statistics toggle starts tracking")
+	desktop.history.observe(panel._day, 0, 1.0)
+	panel.recording.button_pressed = false
+	panel.recording.button_pressed = true
+	desktop.history.observe(panel._day, 0, 2.0)
+	_check(desktop.history.days().is_empty(), "even a one-second pause breaks duration continuity")
+	panel.recording.button_pressed = false
+	_check(not desktop.history.enabled and desktop.history_timer.is_stopped(), "statistics toggle stops tracking")
 	_check(not panel._group_rows.visible, "empty history hides zero-value rows")
 	var work_group: int = desktop.Categories.Group.WORK
 	var work_leaf: int = desktop.Categories.Leaf.WORK
@@ -188,11 +277,10 @@ func _run() -> void:
 		"overview shows all three live vitals for the resident")
 	var character_summary = desktop.overview_panel
 	var overview_icons: Array = character_summary._settings_icons
-	_check(overview_icons.size() == 3
+	_check(overview_icons.size() == 2
 		and overview_icons[0].texture != null
 		and str(overview_icons[0].get_meta(&"settings_icon")) == "mode"
-		and str(overview_icons[1].get_meta(&"settings_icon")) == "keyboard"
-		and str(overview_icons[2].get_meta(&"settings_icon")) == "activity",
+		and str(overview_icons[1].get_meta(&"settings_icon")) == "activity",
 		"overview section headings reuse the settings icon style")
 	var metrics: Node = character_summary._bars[0].get_parent().get_parent()
 	_check(character_summary._activity.get_parent() == character_summary._mode.get_parent()
@@ -202,10 +290,21 @@ func _run() -> void:
 	_check_vitals(desktop)
 	_check_language(desktop, desktop.tracking_panel)
 	desktop._set_activity(desktop.Activity.GAME)
-	tab_bar.current_tab = 2
+	desktop._sidebar.buttons[2].pressed.emit()
+	var sound_page: Control = tab_bar.get_node("声音")
+	var channels := sound_page.find_children("*", "HSlider", true, false)
+	_check(tab_bar.current_tab == 2 and channels.size() == 4 and channels[3].is_visible_in_tree(),
+		"sound page shows all four volume levels without expansion")
+	desktop._set_action_sounds(false)
+	channels[3].value = 23
+	_check(room.sound_level(room.SoundChannel.MUSIC) == 23 and not desktop.action_sounds and desktop._muted_hint.visible,
+		"editing the music level while muted does not unmute")
+	channels[3].value = 0
+	desktop._set_action_sounds(true)
+	desktop._sidebar.buttons[3].pressed.emit()
 	await process_frame
 	await process_frame
-	var preference: ScrollContainer = tab_bar.get_node("偏好")
+	var preference: ScrollContainer = tab_bar.get_node("桌面与联动")
 	var content: Control = preference.get_child(0)
 	_check(content.size.x > 350, "behavior settings fill the window")
 	var appearance = desktop.SettingsTheme.Appearance
@@ -223,8 +322,8 @@ func _run() -> void:
 	_check(not _settings_page_has_text(preference, "窗外天气")
 		and _settings_page_has_text(advanced_page, "窗外天气")
 		and _settings_page_has_text(advanced_page, "联动规则")
-		and _settings_page_has_text(advanced_page, "使用统计"),
-		"advanced owns weather, rules, and history shortcuts")
+		and not _settings_page_has_text(advanced_page, "使用统计") and tab_bar.has_node("使用统计"),
+		"advanced owns weather and rules, statistics have their own page")
 	var light_icon: Texture2D = mode_icon
 	desktop._set_settings_appearance(appearance.LIGHT)
 	var light_card: StyleBoxFlat = desktop.settings_surface.get_theme_stylebox("panel", "OverviewCard")
@@ -253,9 +352,9 @@ func _run() -> void:
 	shortcut.meta_pressed = true
 	desktop.settings.window_input.emit(shortcut)
 	_check(not desktop.settings.visible, "command-W closes settings")
-	var choices: OptionButton = desktop.character_choices
-	_check(choices.item_count == 2 and choices.get_item_text(0) == "男孩"
-		and choices.get_item_text(1) == "女孩", "room settings expose both residents")
+	var choices = desktop.character_choices
+	_check(choices.buttons.size() == 2 and choices.buttons[0].text == "男孩"
+		and choices.buttons[1].text == "女孩" and choices.buttons[1].icon != null, "room settings expose both residents")
 	_check(desktop.anchor_choices.item_count == desktop.ANCHOR_TITLES.size()
 		and desktop.anchor_choices.get_item_text(0) == "自由放置"
 		and desktop.anchor_choices.get_item_text(9) == "右下角", "settings list the screen positions")
@@ -267,7 +366,7 @@ func _run() -> void:
 			desktop.Geometry.ANCHOR_TOP_LEFT),
 		"free placement falls back to the top-left inset")
 	var position: Vector2 = room.route.position
-	choices.item_selected.emit(desktop.Resident.Character.GIRL)
+	choices.buttons[desktop.Resident.Character.GIRL].pressed.emit()
 	_check(room.resident.character == desktop.Resident.Character.GIRL and room.route.position == position
 		and room.activity == desktop.Activity.GAME, "changing the resident preserves activity and position")
 	var toggle: CheckButton = desktop.passthrough_toggle
@@ -287,7 +386,8 @@ func _run() -> void:
 	indicator.free()
 	desktop._set_room_theme(desktop.Themes.Style.OFFICE)
 	await process_frame
-	_check(room.theme == desktop.Themes.Style.OFFICE and desktop.theme_choices.selected == 1,
+	_check(room.theme == desktop.Themes.Style.OFFICE and desktop.theme_choices.selected == 1
+		and not desktop.companion_choices.get_parent().visible,
 		"settings apply and select the room theme")
 	_check(menu.get_item_index(desktop.Action.PET_COMPANION) < 0,
 		"petting stays hidden in scenes without companions")
@@ -363,6 +463,18 @@ func _run() -> void:
 	_check(not room.visible and room.clock.is_stopped(), "hide stops the animation")
 	desktop._select_menu(desktop.Action.VISIBILITY)
 	_check(room.visible and not room.clock.is_stopped(), "show resumes the animation")
+	var sound_before_cover: bool = desktop.action_sounds
+	desktop._set_action_sounds(false)
+	desktop._occluded = true
+	desktop._apply_visibility()
+	_check(desktop.effective_visible and not room.visible and room.clock.is_stopped()
+		and Engine.max_fps == 10, "covering a muted room suspends animation without changing user visibility")
+	desktop._set_action_sounds(true)
+	_check(not room.visible and not room.clock.is_stopped(), "covered scenes can still play audio")
+	desktop._occluded = false
+	desktop._apply_visibility()
+	desktop._set_action_sounds(sound_before_cover)
+	_check(room.visible and not room.clock.is_stopped() and Engine.max_fps == 30, "exposing the room resumes animation")
 	desktop.system_state = Policy.FULLSCREEN
 	desktop._apply_visibility()
 	_check(not room.visible and room.clock.is_stopped() and Engine.max_fps == 10, "full screen reduces work")
@@ -382,15 +494,21 @@ func _run() -> void:
 	var overview = desktop.overview_panel
 	var original_character: int = desktop.character
 	var original_scene: int = desktop.theme
-	var front: Texture2D = desktop.Resident.DEPTH_WALK[original_character][0]
+	var front: Texture2D = overview._portrait.texture
+	for index in 2:
+		var source: Image = desktop.Resident.DEPTH_WALK[index][0].get_image()
+		var edge := mini(source.get_width(), source.get_height())
+		var crop := source.get_region(Rect2i(0, 0, edge, edge))
+		_check(desktop.Choices.portrait(index).get_image().get_data() == crop.get_data(),
+			"portrait preserves the original front-facing crop")
 	room.route.snap_to(desktop.Apartment.DESK_SEAT)
 	desktop._show_activity(desktop.Activity.VIDEO)
 	room.route.advance(10.0)
 	desktop._set_room_theme(desktop.Themes.Style.OFFICE)
-	_check(overview._portrait_atlas.atlas == front,
+	_check(overview._portrait.texture == front,
 		"the front portrait stays fixed through actions, walking and scene changes")
 	desktop._set_character(1 - original_character)
-	_check(overview._portrait_atlas.atlas == desktop.Resident.DEPTH_WALK[1 - original_character][0],
+	_check(overview._portrait.texture == desktop.Choices.portrait(1 - original_character) and overview._portrait.texture != front,
 		"switching residents shows the other front portrait")
 	desktop._set_character(original_character)
 	desktop._set_room_theme(original_scene)
@@ -405,6 +523,7 @@ func _run() -> void:
 	_check_scene_interactions(desktop)
 	_check_furnishing_interactions(desktop)
 	_check_window_interaction(desktop)
+	_check_small_targets(desktop)
 	for failure in failures:
 		push_error(failure)
 	print("Desktop state: ", "PASS" if failures.is_empty() else "FAIL")
@@ -475,8 +594,11 @@ func _check_scene_toolbar(desktop: Node) -> void:
 	_check(desktop.character == original_character, "pressing again switches back to the original resident")
 	var original_pet: int = desktop.companion
 	row.get_node("pet").pressed.emit()
-	_check(desktop._scene_pets.visible and desktop._scene_pets.item_count == 3
+	_check(desktop._scene_pets.visible and desktop._scene_pets.item_count == 4
 		and desktop._scene_pets.is_item_checked(original_pet), "pet shortcut lists the current option after the character switch")
+	desktop._scene_pets.id_pressed.emit(desktop.Companion.NONE)
+	_check(desktop.companion_choices.selected == desktop.Companion.NONE and row.get_node("pet").visible,
+		"the pet shortcut can remove companions and stays available to restore them")
 	desktop._scene_pets.id_pressed.emit(desktop.Companion.DOG)
 	_check(desktop.companion == desktop.Companion.DOG, "pet shortcut applies the selected companion")
 	desktop._scene_pets.hide()
@@ -507,6 +629,9 @@ func _check_scene_toolbar(desktop: Node) -> void:
 	var heading := 4 if desktop.automatic and not desktop._follow_paused else 3
 	_check(menu.visible and menu.item_count == desktop._activity_options().size() + heading,
 		"actions menu reuses the scene's available activities")
+	_check(menu.get_item_text(menu.get_item_index(desktop.Activity.WORK)) == "专注工作"
+		and desktop._activity_options()[desktop.Activity.WORK] == "专注",
+		"the cabin shortcut uses the full work label without changing settings")
 	var apartment_headings: Array[String] = []
 	for index in menu.item_count:
 		if menu.is_item_disabled(index) and not menu.is_item_separator(index):
@@ -627,13 +752,32 @@ func _check_scene_toolbar(desktop: Node) -> void:
 		_check(not desktop._scene_toolbar_timer.is_stopped(),
 			"click-through keeps polling so the shortcut bar can appear")
 	desktop._place_scene_toolbar()
-	desktop._update_scene_toolbar_hover(center)
+	desktop._show_settings()
+	var original_position: Vector2i = desktop.settings.position
+	var top := root.position + Vector2i(center)
+	var bottom := root.position + Vector2i(desktop._scene_toolbar_activation_area(false).get_center())
+	desktop.settings.position = top - Vector2i(40, 40)
+	desktop._poll_scene_toolbar(top, 0)
+	_check(not bar_window.visible, "settings covering the trigger suppresses the toolbar")
+	desktop.settings.position = scene_bounds.end + Vector2i(20, 20)
+	desktop._poll_scene_toolbar(top, MOUSE_BUTTON_MASK_LEFT)
+	_check(not bar_window.visible, "holding the mouse down does not open the toolbar")
+	desktop._poll_scene_toolbar(top, 0)
 	_check(bar_window.visible and bar_window.always_on_top,
-		"the scene shortcut bar still appears while click-through is on")
+		"click-through still reveals the toolbar beside open settings")
 	desktop._open_scene_actions()
-	_check(menu.visible and menu.always_on_top,
+	_check(menu.visible and menu.always_on_top and not menu.transient,
 		"scene action shortcuts open from the bar during click-through")
 	menu.hide()
+	desktop._hide_scene_toolbar()
+	desktop._poll_scene_toolbar(bottom, 0)
+	_check(bar_window.visible, "bottom edge also responds beside open settings")
+	desktop._open_scene_weather()
+	_check(weather_menu.visible and desktop.passthrough and (not desktop.native_desktop or root.mouse_passthrough), "weather menu preserves click-through")
+	weather_menu.hide()
+	desktop._hide_scene_toolbar()
+	desktop.settings.position = original_position
+	desktop._close_settings()
 	desktop._set_passthrough(false)
 	desktop.status = null
 	recovery.free()
@@ -691,7 +835,7 @@ func _check_scene_toolbar(desktop: Node) -> void:
 		"choosing sofa rest sends the office resident to the sofa")
 	room._process(8.0)
 	room._process(1.0)
-	_check(office._sofa_frame(room.resident.character, room.office.sofa_rest_seconds).resource_path == office.SOFA_LYING[room.resident.character],
+	_check(office.rest_pose(room.office.sofa_rest_seconds) == 3,
 		"the office resident lies down when they reach the sofa")
 	desktop._set_layout(desktop.Layout.STRIP)
 	_check(desktop.activity_choices.get_item_index(desktop.Activity.REST) >= 0
@@ -726,8 +870,35 @@ func _check_scene_toolbar(desktop: Node) -> void:
 		var switch_off := style.get_icon(&"unchecked", &"CheckButton").get_image()
 		var switch_disabled := style.get_icon(&"checked_disabled", &"CheckButton").get_image()
 		var rail := switch_on.get_pixel(24, 14)
-		_check(rail.g > rail.r and rail.b < rail.g and rail != switch_off.get_pixel(24, 14)
-			and rail != switch_disabled.get_pixel(24, 14), "switches use a green rail and distinguish off and disabled states")
+		var expected := settings_style.DARK_INDICATOR if dark_mode else Color("#418067")
+		_check(rail.is_equal_approx(expected) and rail != switch_off.get_pixel(24, 14)
+			and rail != switch_disabled.get_pixel(24, 14), "switch rail matches theme and distinguishes disabled and off")
+		var accent := Color("#93c7ff" if dark_mode else "#285f4e")
+		var primary: StyleBoxFlat = style.get_stylebox("normal", "PrimaryButton")
+		_check(primary.bg_color == (accent if dark_mode else Color("#2c604f")), "primary button palette")
+		_check(style.get_color("font_color", "LinkButton") == accent and
+			style.get_color("caret_color", "LineEdit") == accent, "link and caret palette")
+		for control in ["LineEdit", "TextEdit"]:
+			var focus_ring: StyleBoxFlat = style.get_stylebox("focus", control)
+			_check(focus_ring.border_color == accent, "input focus palette")
+		for state in ["grabber", "grabber_highlight", "grabber_pressed"]:
+			var thumb: StyleBoxFlat = style.get_stylebox(state, "VScrollBar")
+			_check(thumb.bg_color == Color(accent, 0.44 if state == "grabber" else 0.72), "scrollbar palette")
+		if dark_mode:
+			_check(style.get_color("font_color", "ActivityLabel") == Color("#a8dfc7"), "keep green activity status")
+			var colors := [Color("#aed1a1"), Color("#dec492"), Color("#a2c9e2")]
+			for i in colors.size():
+				_check(style.get_color("fill", settings_style.METRIC_STYLES[i]) == colors[i], "preserve metric colors")
+		var volume_sliders := 0
+		for slider: HSlider in desktop.settings.find_children("*", "HSlider", true, false):
+			var volume := slider.theme_type_variation == &"VolumeSlider"
+			if volume:
+				volume_sliders += 1
+			var fill: StyleBoxFlat = slider.get_theme_stylebox("grabber_area")
+			var highlight: StyleBoxFlat = slider.get_theme_stylebox("grabber_area_highlight")
+			_check(fill.bg_color == (accent if dark_mode else Color("#488268")), "size and volume slider palette")
+			_check(highlight.bg_color == (accent.lightened(0.2) if dark_mode else accent), "slider interaction palette")
+		_check(volume_sliders == 4, "all four volume controls share the volume theme")
 		var handle := style.get_icon(&"grabber", &"HSlider").get_image().get_used_rect()
 		_check(handle.size.y > handle.size.x, "settings sliders use a slim vertical handle")
 	desktop.settings.theme = saved_settings_theme
@@ -824,9 +995,38 @@ func _check_scene_interactions(desktop: Node) -> void:
 	_check(room._greeted_pet == null and room.apartment_dog.greeting < 0, "the pet response ends on its own")
 
 	desktop._set_layout(desktop.Layout.STRIP)
-	var cat_foot: Vector2 = room._scene_pet_foot(room.mini_cat)
+	room.apartment_dog.route.snap_to(Vector2(217, 85))
+	_check(room.scene_touch_at(Vector2(217, 79)) == room.SceneTouch.NONE, "off-camera pets do not intercept clicks")
+	room.apartment_cat.route.snap_to(Vector2(77, 84))
+	var cat_foot: Vector2 = room._scene_pet_foot(room.apartment_cat)
 	_check(room.scene_touch_at(cat_foot - Vector2(0, 6)) == room.SceneTouch.CAT,
 		"mini pets use their visible position on the compact floor")
+	click.position = room.to_global(cat_foot - Vector2(0, 6))
+	click.pressed = true
+	var origin: Vector2i = desktop.overlay.position
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	desktop._on_overlay_input(click)
+	motion.position = click.position + Vector2(2, 0)
+	desktop._on_overlay_input(motion)
+	_check(not desktop.dragging and desktop._pressed_scene_touch == room.SceneTouch.CAT,
+		"minor pointer jitter keeps a pet click")
+	motion.position = click.position + Vector2(24, 16)
+	desktop._on_overlay_input(motion)
+	_check(desktop.dragging and desktop._touch_drag and desktop._pressed_scene_touch == room.SceneTouch.NONE,
+		"moving beyond the click threshold drags the compact room from a pet")
+	click.pressed = false
+	desktop._on_overlay_input(click)
+	_check(not desktop._touch_drag and room._greeted_pet == null, "drag release never greets a pet")
+	desktop._settle_position()
+	desktop._set_position(origin)
+	click.pressed = true
+	desktop._set_position_locked(true)
+	desktop._on_overlay_input(click)
+	motion.position = click.position + Vector2(24, 16)
+	desktop._on_overlay_input(motion)
+	_check(not desktop.dragging, "locked pet targets cannot move the compact room")
+	desktop._set_position_locked(false)
+	desktop._pressed_scene_touch = room.SceneTouch.NONE
 	for style: int in [desktop.Themes.Style.APARTMENT, desktop.Themes.Style.OFFICE]:
 		desktop._set_room_theme(style)
 		for layout in [desktop.Layout.ROOM, desktop.Layout.STRIP]:
@@ -897,6 +1097,30 @@ func _check_furnishing_interactions(desktop: Node) -> void:
 		and room.apartment_dog.reserved_meal() != meal, "the nearest available pet heads to the requested bowl")
 	room.apartment_cat.route.advance(5.0)
 	_check(room.apartment_cat.current_meal() == meal, "the pet starts the existing drinking animation on arrival")
+
+	room.activate_scene_touch(room.SceneTouch.FOOD_BOWL)
+	desktop._set_companion(desktop.Companion.NONE)
+	desktop._rebuild_menu()
+	_check(not room.has_pet_bowls() and room._requested_meals.is_empty() and room._bowl_fill == [0.0, 0.0],
+		"removing pets clears an active drink and queued food")
+	_check(desktop.desktop_menu.get_item_index(desktop.Action.PET_COMPANION) < 0 and not room.pet_apartment_companion(),
+		"no petting command or visit without companions")
+	for frame in 300:
+		room._process(1.0 / 30)
+	for pet in [room.apartment_cat, room.apartment_dog]:
+		_check(pet.presence == room.ApartmentPet.Presence.HIDDEN, "no pets remain in either layout")
+	for water in [false, true]:
+		var target: int = room.SceneTouch.WATER_BOWL if water else room.SceneTouch.FOOD_BOWL
+		_check(room.scene_touch_at(room._bowl_rect(water).get_center()) != target
+			and not room.activate_scene_touch(target), "hidden bowls cannot be refilled")
+	desktop._set_layout(desktop.Layout.STRIP)
+	_check(room.companion == desktop.Companion.NONE and not room.has_pet_bowls(), "mini retains no pets")
+	desktop._set_layout(desktop.Layout.ROOM)
+	desktop._set_companion(desktop.Companion.BOTH)
+	for frame in 150:
+		room._process(1.0 / 30)
+	_check(room.has_pet_bowls() and room.scene_touch_at(room._bowl_rect(true).get_center()) == room.SceneTouch.WATER_BOWL,
+		"bringing companions back restores their bowls")
 
 	var apartment_lamp: Rect2i = room._apartment_desk_rect(room.APARTMENT_DESKS[room.layout], room.APARTMENT_DESK_LAMP)
 	_check(room.scene_touch_at(Vector2(apartment_lamp.get_center())) == room.SceneTouch.LEFT_LAMP,
@@ -1026,10 +1250,10 @@ func _check_status_shortcuts(desktop: Node) -> void:
 	var menu: PopupMenu = desktop.status_menu
 	_check(menu.get_item_index(desktop.Action.MUTE) >= 0
 		and menu.get_item_index(desktop.Action.PASSTHROUGH) >= 0
-		and menu.get_item_index(desktop.Action.FULL) < 0
+		and menu.get_item_index(desktop.Action.MINI if desktop.layout == desktop.Layout.ROOM else desktop.Action.FULL) >= 0
 		and menu.get_item_index(desktop.Action.CHECK_UPDATES) < 0
 		and menu.get_item_index(desktop.Action.PET_COMPANION) >= 0,
-		"menu bar keeps mute, click-through and petting without layout or version rows")
+		"menu bar keeps mute, click-through and petting with layout but no version row")
 	desktop._set_room_theme(desktop.Themes.Style.OFFICE)
 	desktop._rebuild_menu()
 	_check(menu.get_item_index(desktop.Action.PET_COMPANION) < 0,
@@ -1050,7 +1274,7 @@ func _check_status_shortcuts(desktop: Node) -> void:
 	_check(not desktop.action_sounds and not desktop._sound_toggle.button_pressed, "menu bar mute updates settings")
 	desktop._select_menu(desktop.Action.MUTE)
 	desktop._open_status_menu(MOUSE_BUTTON_LEFT, Vector2i(80, 24))
-	_check(menu.always_on_top, "status clicks keep an always-on-top recovery menu")
+	_check(menu.always_on_top and not menu.transient, "status clicks keep an always-on-top recovery menu")
 	menu.hide()
 
 
@@ -1075,13 +1299,20 @@ func _check_sampling(desktop: Node) -> void:
 	desktop._apply_visibility()
 	_check(not desktop.effective_visible and not desktop.activity_timer.is_stopped(),
 		"manual hiding keeps counting")
+	var previous_weather: int = desktop.room.window_condition
+	desktop.room.set_weather(desktop.room.Conditions.HEAVY_RAIN)
+	desktop.shown = true
 	desktop.system_state = Policy.SESSION_UNAVAILABLE
 	desktop._apply_visibility()
 	_check(desktop.activity_timer.is_stopped(), "screen sleep stops the clock")
+	_check(not desktop.room.visible and not desktop.room.is_processing() and desktop.room.clock.is_stopped(),
+		"starting with sleeping displays keeps rain and animation paused")
 	desktop.system_state = 0
-	desktop.shown = true
 	desktop._apply_visibility()
 	_check(not desktop.activity_timer.is_stopped(), "waking resumes sampling")
+	_check(desktop.room.visible and not desktop.room.clock.is_stopped()
+		and (not desktop.room.has_window() or desktop.room.is_processing()), "wake restores visible rain")
+	desktop.room.set_weather(previous_weather)
 	desktop.automatic = false
 	desktop._apply_visibility()
 	_check(desktop.activity_timer.is_stopped(), "a posed action does not count as use")
@@ -1091,6 +1322,11 @@ func _check_sampling(desktop: Node) -> void:
 
 
 func _check_language(desktop: Node, tracking: Control) -> void:
+	var names: Dictionary = ProjectSettings.get_setting("application/config/name_localized")
+	_check(ProjectSettings.get_setting("application/config/name") == "BreakBuddy" and names.get("en") == "BreakBuddy",
+		"English project and bundle names match")
+	for locale in ["zh", "zh_CN", "zh_TW"]:
+		_check(names.get(locale) == "摸鱼搭子", "Chinese bundle name for " + locale)
 	for tag in ["zh_CN", "zh-Hans-CN", "zh_TW", "zh-Hant-TW", "zh"]:
 		_check(desktop._resolve_system_language(tag) == "zh_CN", "Chinese locale: " + tag)
 	for tag in ["en_US", "en-TW", "ja_JP", "fr_FR", ""]:
@@ -1099,13 +1335,17 @@ func _check_language(desktop: Node, tracking: Control) -> void:
 	field.text = "com.example.unapplied"
 	tracking._mark_pending()
 	desktop._apply_system_language("ja-JP")
-	_check(desktop.settings.title == "Another Day of the Grind" and desktop.desktop_menu.get_item_text(0) == "Hide",
+	_check(desktop.tr("欢迎来到摸鱼搭子") == "Welcome to BreakBuddy"
+		and desktop.tr("摸鱼搭子_活动时长.csv") == "BreakBuddy_Activity.csv"
+		and desktop.tr("摸鱼搭子 · 点击穿透已开启") == "BreakBuddy · Click-through enabled",
+		"English branding in welcome, export and menu bar")
+	_check(desktop.settings.title == "BreakBuddy" and desktop.desktop_menu.get_item_text(0) == "Hide",
 		"English applies to window title properties and the room menu")
-	_check(desktop.settings.atr(desktop.settings.title) == "Another Day of the Grind",
+	_check(desktop.settings.atr(desktop.settings.title) == "BreakBuddy",
 		"automatic window title translation retains the English app name")
 	desktop.settings.hide()
 	desktop._show_settings()
-	_check(desktop.settings.atr(desktop.settings.title) == "Another Day of the Grind",
+	_check(desktop.settings.atr(desktop.settings.title) == "BreakBuddy",
 		"the reopened settings window retains its English title")
 	_check(desktop.settings_tabs.atr("概览") == "Overview" and desktop.layout_choices.atr("完整") == "Full",
 		"the English catalog covers tab titles and layout choices")
@@ -1119,17 +1359,17 @@ func _check_language(desktop: Node, tracking: Control) -> void:
 	_check(field.text == "com.example.unapplied" and tracking._delay.suffix == "sec"
 		and tracking._status.text == "You have unapplied changes", "language changes retain unfinished app rules")
 	desktop._apply_system_language("zh-Hant-TW")
-	_check(desktop.settings.title == "牛马的一天"
-		and desktop.settings.atr(desktop.settings.title) == "牛马的一天"
+	_check(desktop.settings.title == "摸鱼搭子"
+		and desktop.settings.atr(desktop.settings.title) == "摸鱼搭子"
 		and desktop.overview_panel._mood.tooltip_text.begins_with("状态 · ")
 		and tracking._delay.suffix == "秒", "switching back restores Chinese labels")
 	desktop._set_display_language(2)
 	desktop._apply_system_language("zh-Hant-TW")
-	_check(TranslationServer.get_locale() == "en" and desktop.settings.title == "Another Day of the Grind",
+	_check(TranslationServer.get_locale() == "en" and desktop.settings.title == "BreakBuddy",
 		"English can override a Chinese system")
 	desktop._set_display_language(1)
 	desktop._apply_system_language("ja-JP")
-	_check(TranslationServer.get_locale() == "zh_CN" and desktop.settings.title == "牛马的一天",
+	_check(TranslationServer.get_locale() == "zh_CN" and desktop.settings.title == "摸鱼搭子",
 		"Chinese can override a non-Chinese system")
 	desktop._set_display_language(0)
 	desktop._apply_system_language("zh-Hant-TW")
@@ -1288,3 +1528,78 @@ func _check_history(desktop: Node) -> void:
 		"exactly one history sampler runs in automatic mode, even when foreground sampling is unavailable")
 	desktop.history.enabled = false
 	desktop.history.clear()
+
+func _check_small_targets(desktop: Node) -> void:
+	var room = desktop.room
+	desktop.active_usable = Rect2i(0, 0, 2880, 1800)
+	desktop.active_density = 2.0
+	desktop._set_layout(desktop.Layout.ROOM)
+	desktop._set_size_percent(123)
+	desktop._set_layout(desktop.Layout.STRIP)
+	desktop._size_reset.pressed.emit()
+	_check(desktop._size_percent() == 150 and desktop._layout_sizes[0] == 123, "reset only mini apartment")
+	desktop._set_layout(desktop.Layout.ROOM)
+	desktop._size_reset.pressed.emit()
+	_check(desktop._size_percent() == 100 and desktop._layout_sizes[1] == 150, "full size reset")
+	desktop._set_activity(desktop.Activity.WORK)
+	desktop._set_companion(desktop.Companion.BOTH)
+	room.apartment_cat.route.snap_to(Vector2(35, 84))
+	room.apartment_dog.route.snap_to(Vector2(45, 84))
+	_check(room.scene_touch_at(Vector2(39, 78)) == room.SceneTouch.CAT
+		and room.scene_touch_at(Vector2(41, 78)) == room.SceneTouch.DOG, "nearest pet wins an overlapping click")
+	for style in [desktop.Themes.Style.APARTMENT, desktop.Themes.Style.OFFICE]:
+		desktop._set_room_theme(style)
+		for layout in [desktop.Layout.ROOM, desktop.Layout.STRIP]:
+			desktop._set_layout(layout)
+			for character in 2:
+				desktop._set_character(character)
+				room.show_layout(layout, desktop.Companion.BOTH, desktop.Activity.WORK, 0, true)
+				for percent in [70, 100, 150]:
+					desktop._set_size_percent(percent)
+					var targets := {room.SceneTouch.MUG: room._desk_mug_touch_rect().get_center(),
+						room.SceneTouch.LEFT_LAMP: room._desk_lamp_touch_rect(0).get_center()}
+					if style == desktop.Themes.Style.OFFICE:
+						targets[room.SceneTouch.RIGHT_LAMP] = room._desk_lamp_touch_rect(1).get_center()
+					else:
+						room.apartment_cat.route.snap_to(Vector2(77, 84))
+						room.apartment_dog.route.snap_to(Vector2(110, 85))
+						for pet in [room.SceneTouch.CAT, room.SceneTouch.DOG]:
+							targets[pet] = room._scene_pet_foot(room._scene_pet(pet)) - Vector2(0, 6)
+					for anchor in [1, 3, 7, 9]:
+						desktop.window_anchor = anchor
+						desktop._update_resize_hit_area()
+						var region := root.mouse_passthrough_polygon
+						if style == desktop.Themes.Style.APARTMENT and layout == desktop.Layout.STRIP:
+							_check(Geometry2D.is_point_in_polygon(desktop._grip_rect().get_center(), region),
+								"compact input region preserves the grip")
+							for x in [1, root.size.x - 1]:
+								_check(not Geometry2D.is_point_in_polygon(Vector2(x, root.size.y * 0.5), region),
+									"transparent side margin does not intercept clicks")
+						else:
+							_check(region.is_empty(), "other scenes clear the compact input region")
+						for kind in targets:
+							var point: Vector2 = room.to_global(targets[kind])
+							_check(region.is_empty() or Geometry2D.is_point_in_polygon(point, region),
+								"compact controls stay inside the input polygon")
+							_check(desktop._scene_touch_at_pointer(point) == kind,
+								"target %d style %d layout %d character %d size %d anchor %d" % [kind, style, layout, character, percent, anchor])
+						_check(desktop._scene_touch_at_pointer(desktop._grip_rect().get_center()) == room.SceneTouch.NONE,
+							"resize gesture keeps priority in every corner")
+
+	desktop._set_room_theme(desktop.Themes.Style.APARTMENT)
+	for action in [desktop.Activity.REST, desktop.Activity.IDLE, desktop.Activity.VIDEO, desktop.Activity.WORK]:
+		desktop._show_activity(action)
+		var view: Rect2 = room.apartment_view()
+		var edge: Vector2 = room.to_global(view.end - Vector2(1, 5))
+		_check(Geometry2D.is_point_in_polygon(edge, root.mouse_passthrough_polygon), "switching activity retains the floor edge")
+		for sign_x in [-1, 1]:
+			var border := Vector2(view.end.x if sign_x > 0 else view.position.x, view.get_center().y)
+			var unit: Vector2 = Vector2.RIGHT * sign_x * float(desktop.active_density)
+			var inside: Vector2 = room.to_global(border) + unit * 6
+			var outside: Vector2 = room.to_global(border) + unit * 10
+			_check(Geometry2D.is_point_in_polygon(inside, root.mouse_passthrough_polygon), "both edges allow a near miss")
+			_check(not Geometry2D.is_point_in_polygon(outside, root.mouse_passthrough_polygon), "outer margin releases input")
+		var span: Vector2 = room.to_global(view.end) - room.to_global(view.position)
+		_check(is_equal_approx(span.aspect(), view.size.aspect()) and is_equal_approx(span.y,
+			desktop.scale_factor * room.COMPACT_SIZE.y), "camera preserves the full room aspect ratio and fits the strip")
+		_check(desktop.room_frame.clip_contents, "the entire room is clipped at the same boundary")

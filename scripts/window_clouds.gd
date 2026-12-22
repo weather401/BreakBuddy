@@ -9,6 +9,11 @@ const STEPS_PER_PIXEL := 4.0
 const FLASH_INTERVAL := 13.8
 const FIRST_FLASH_SECONDS := 2.0
 
+const FLASH_DURATION := 0.48
+const STRIKE_SCALE := 3
+var _strike_index := -1
+var _strike_mask: Image
+var _strike: ImageTexture
 var rebuilds := 0
 var _image: Image
 var _texture: ImageTexture
@@ -22,16 +27,78 @@ static func animates(condition: int) -> bool:
 
 static func flashing(condition: int, seconds: float) -> bool:
 	return condition == Weather.THUNDER and flash_index(seconds) >= 0 and (
-		fposmod(seconds - FIRST_FLASH_SECONDS, FLASH_INTERVAL) < 0.19)
+		fposmod(seconds - FIRST_FLASH_SECONDS, FLASH_INTERVAL) < FLASH_DURATION)
 
 
 static func flash_index(seconds: float) -> int:
 	return floori((seconds - FIRST_FLASH_SECONDS) / FLASH_INTERVAL)
 
 
-func paint(canvas: CanvasItem, frame: Rect2i, mask: Image, condition: int, seconds: float) -> void:
-	if refresh(frame, mask, condition, seconds):
-		canvas.draw_texture(_texture, Vector2(frame.position))
+static func flash_strength(seconds: float) -> float:
+	if not flashing(Weather.THUNDER, seconds):
+		return 0.0
+	var t := fposmod(seconds - FIRST_FLASH_SECONDS, FLASH_INTERVAL)
+	# Fast onset and a longer, dim ionized trail. No repeated strobe.
+	return smoothstep(0.0, 0.045, t) * (1.0 - smoothstep(0.055, FLASH_DURATION, t)) * exp(-4.4 * t)
+
+
+func paint(canvas: CanvasItem, frame: Rect2i, mask: Image, condition: int, seconds: float,
+		opacity := 1.0, cloud_opacity := 1.0) -> void:
+	if not refresh(frame, mask, condition, seconds):
+		return
+	var origin := Vector2(frame.position)
+	canvas.draw_texture(_texture, origin, Color(Color.WHITE, opacity * cloud_opacity))
+	if flashing(condition, seconds):
+		var index := flash_index(seconds)
+		if index != _strike_index or mask != _strike_mask:
+			_strike = ImageTexture.create_from_image(_lightning(mask, index))
+			_strike_index = index
+			_strike_mask = mask
+		canvas.draw_texture_rect(_strike, Rect2(frame), false, Color(Color.WHITE, opacity * flash_strength(seconds)))
+
+
+static func _lightning(mask: Image, index: int) -> Image:
+	# Scale by height so the panorama cannot stretch the bolt horizontally.
+	var size := mask.get_size() * STRIKE_SCALE
+	var image := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1777 + index
+	var anchor: float = [0.295, 0.72, 0.455, 0.83, 0.36][index % 5]
+	var h := float(size.y)
+	var start := Vector2(anchor * size.x, h * 0.09)
+	var direction := -1.0 if index % 2 == 0 else 1.0
+	var path := PackedVector2Array([start])
+	for i in 8:
+		var dx := direction * (rng.randf_range(0.068, 0.112) if i % 2 == 0 else -rng.randf_range(0.03, 0.061))
+		path.append(path[-1] + Vector2(dx, rng.randf_range(0.048, 0.082)) * h)
+	var branch := PackedVector2Array([path[3], path[3] + Vector2(-direction * 0.091, 0.045) * h,
+		path[3] + Vector2(-direction * 0.078, 0.098) * h, path[3] + Vector2(-direction * 0.17, 0.17) * h])
+	for y in range(ceili(h * 0.78)):
+		for x in range(maxi(0, floori(start.x - h * 0.55)), mini(size.x, ceili(start.x + h * 0.55))):
+			if mask.get_pixel(x / STRIKE_SCALE, y / STRIKE_SCALE).r < 0.5:
+				continue
+			var point := Vector2(x + 0.5, y + 0.5)
+			var glow := 0.29 * exp(-point.distance_squared_to(path[1]) / (h * h * 0.042))
+			var core := 0.0
+			if absf(point.x - start.x) < h * 0.4 and y < path[-1].y:
+				core = maxf(_stroke(point, path, 1.0), _stroke(point, branch, 0.74))
+			var alpha := maxf(glow, core)
+			if alpha > 0.004:
+				image.set_pixel(x, y, Color(Color("#a5b8ff").lerp(Color.WHITE, core), alpha))
+	return image
+
+
+static func _stroke(point: Vector2, path: PackedVector2Array, strength: float) -> float:
+	if point.y < path[0].y - STRIKE_SCALE or point.y >= path[-1].y:
+		return 0.0
+	var distance := INF
+	for i in range(1, path.size()):
+		if point.y < path[i - 1].y - 3 * STRIKE_SCALE or point.y > path[i].y + 3 * STRIKE_SCALE:
+			continue
+		var closest := Geometry2D.get_closest_point_to_segment(point, path[i - 1], path[i])
+		distance = minf(distance, point.distance_squared_to(closest))
+	var fade := 1.0 - smoothstep(path[-3].y, path[-1].y, point.y)
+	return strength * fade * (0.79 * exp(-distance * 0.58) + 0.21 * exp(-distance * 0.044))
 
 
 ## Brings the baked texture up to date. Returns false when there is nothing to draw.
@@ -40,27 +107,24 @@ func paint(canvas: CanvasItem, frame: Rect2i, mask: Image, condition: int, secon
 func refresh(frame: Rect2i, mask: Image, condition: int, seconds: float) -> bool:
 	if not animates(condition) or mask == null:
 		return false
-	var flash := flashing(condition, seconds)
 	var centers := _centers(frame, condition, seconds)
-	var stamp := PackedInt32Array([condition, 1 if flash else 0, frame.size.x, frame.size.y])
+	var stamp := PackedInt32Array([condition, frame.size.x, frame.size.y])
 	for center in centers:
 		stamp.append(floori(center * STEPS_PER_PIXEL))
 	if _texture == null or mask != _mask or stamp != _stamp:
-		_rebuild(frame, mask, condition, flash, centers)
+		_rebuild(frame, mask, condition, centers)
 		_mask = mask
 		_stamp = stamp
 	return true
 
 
-func _rebuild(frame: Rect2i, mask: Image, condition: int, flash: bool, centers: PackedFloat32Array) -> void:
+func _rebuild(frame: Rect2i, mask: Image, condition: int, centers: PackedFloat32Array) -> void:
 	rebuilds += 1
 	if _image == null or _image.get_size() != frame.size:
 		_image = Image.create_empty(frame.size.x, frame.size.y, false, Image.FORMAT_RGBA8)
 		_texture = null
 	var color := Color("#d1d7e2") if condition == Weather.PARTLY_CLOUDY else Color("#8d9caf")
-	if flash:
-		color = Color("#e4edff")
-	var strength := 0.45 if flash else 0.31
+	var strength := 0.31
 	var width := frame.size.x
 	var span := float(width)
 	var limit := roundi(frame.size.y * 0.50)

@@ -27,6 +27,16 @@ func _initialize() -> void:
 	_check(Geometry.visible_screen(Rect2i(-100, 80, 600, 200), [primary, secondary]) == 0, "largest overlap selects display")
 	var base := Vector2i(280, 88)
 	_check(Geometry.scene_scale(base, primary.size, 2.0, 100) == 4.0, "Retina standard scale remains the same")
+	_check(Geometry.window_size(base, 5.56, 2.0) == Vector2i(1558, 490), "139% Retina width survives point rounding")
+	_check(Geometry.window_size(base, 5.6, 2.0) == Vector2i(1568, 494), "140% Retina height survives point rounding")
+	for canvas in [base, Vector2i(126, 49), Vector2i(126, 64)]:
+		for density in [1, 2]:
+			for percent in range(70, 151):
+				var scale_factor := Geometry.scene_scale(canvas, primary.size, density, percent)
+				var size := Geometry.window_size(canvas, scale_factor, density)
+				var padding := size - Vector2i((Vector2(canvas) * scale_factor).ceil())
+				_check(size / density * density == size and padding.x >= 0 and padding.y >= 0
+					and padding.x < density and padding.y < density, "window fits art at whole points")
 	var fitted := Geometry.scene_scale(base, Vector2i(220, 80), 2.0, 150)
 	_check(is_equal_approx(fitted, 220.0 / 280.0), "scene fits even below 1x on a small screen")
 	_check(Geometry.resize_pivot(3, saved, secondary) == Vector2(1, 0)

@@ -2,46 +2,57 @@ extends RefCounted
 
 const Activity := preload("res://scripts/activity_tracker.gd").Activity
 const FootContact := preload("res://scripts/foot_contact.gd")
-const CAT := [
-	preload("res://art/reference_01/cat_alert.png"),
-	preload("res://art/reference_01/cat_sleep_plain.png"),
-	preload("res://art/reference_01/cat_walk.png"),
-]
-const DOG := [
-	preload("res://art/reference_01/dog_alert.png"),
-	preload("res://art/reference_01/dog_sleep_plain.png"),
-	preload("res://art/reference_01/dog_walk.png"),
-]
-const CAT_PLAY := [
-	preload("res://art/reference_01/cat_play_ready.png"),
-	preload("res://art/reference_01/cat_play_paw.png"),
-]
-const DOG_PLAY := [
-	preload("res://art/reference_01/dog_play_ready.png"),
-	preload("res://art/reference_01/dog_play_paw.png"),
-]
-const MEAL_POSES := [
-	preload("res://art/apartment/pets/cat_meal.png"),
-	preload("res://art/apartment/pets/dog_meal.png"),
-]
-const MEAL_MOUTH := [Vector2(0.84, 0.935), Vector2(0.86, 0.84)]
+const Cast := preload("res://scripts/cast_atlas.gd")
+enum Frame { LOOK, BLINK, NAP, GREET }
+static var STILL: Array:
+	get:
+		if STILL.is_empty():
+			STILL = [
+				Cast.row(Cast.PETS, [Rect2(27,65,265,193), Rect2(340,66,266,192), Rect2(654,112,257,154), Rect2(963,36,263,234)]),
+				Cast.row(Cast.PETS, [Rect2(19,706,284,168), Rect2(333,706,279,168), Rect2(648,734,276,142), Rect2(961,654,251,228)]),
+			]
+		return STILL
+static var WALK: Array:
+	get:
+		if WALK.is_empty():
+			WALK = [
+				Cast.row(Cast.PETS, [Rect2(27,362,270,197), Rect2(356,370,255,188), Rect2(662,368,264,191), Rect2(975,368,264,190)]),
+				Cast.row(Cast.PETS, [Rect2(24,992,279,194), Rect2(346,993,269,192), Rect2(653,995,276,189), Rect2(975,993,263,193)]),
+			]
+		return WALK
+enum Play { MEAL, BOW, POUNCE, SITTING }
+static var ACTIONS: Array:
+	get:
+		if ACTIONS.is_empty():
+			ACTIONS = [
+				Cast.row(Cast.PLAY, [Rect2(28,64,312,262), Rect2(393,42,307,287), Rect2(722,49,389,243), Rect2(1122,31,309,306)]),
+				Cast.row(Cast.PLAY, [Rect2(17,444,338,228), Rect2(381,405,333,267), Rect2(728,400,384,221), Rect2(1126,385,308,294)]),
+			]
+		return ACTIONS
+const MEAL_MOUTH := [Vector2(0.795, 0.935), Vector2(0.825, 0.89)]
 enum Pose { ALERT, SLEEP, WALK }
 enum PairPose { ALERT, CAT_TAP, CAT_HOP, CAT_GROOM, DOG_BOW, DOG_POUNCE, DOG_TILT }
-const PAIR_POSES := {
-	PairPose.CAT_TAP: preload("res://art/apartment/pets/cat_pair_tap.png"),
-	PairPose.CAT_HOP: preload("res://art/apartment/pets/cat_pair_hop.png"),
-	PairPose.CAT_GROOM: preload("res://art/apartment/pets/cat_pair_groom.png"),
-	PairPose.DOG_BOW: DOG_PLAY[0],
-	PairPose.DOG_POUNCE: preload("res://art/apartment/pets/dog_pair_pounce.png"),
-	PairPose.DOG_TILT: preload("res://art/apartment/pets/dog_pair_tilt.png"),
-}
+static var PAIR_POSES: Dictionary:
+	get:
+		if PAIR_POSES.is_empty():
+			PAIR_POSES = {
+				PairPose.CAT_TAP: STILL[0][Frame.GREET],
+				PairPose.CAT_HOP: ACTIONS[0][Play.POUNCE],
+				PairPose.CAT_GROOM: ACTIONS[0][Play.SITTING],
+				PairPose.DOG_BOW: ACTIONS[1][Play.BOW],
+				PairPose.DOG_POUNCE: ACTIONS[1][Play.POUNCE],
+				PairPose.DOG_TILT: STILL[1][Frame.GREET],
+			}
+		return PAIR_POSES
 const TARGET_SIZES := [Vector2(31, 22), Vector2(30, 16), Vector2(33, 24)]
 
 
 func paint(canvas: CanvasItem, foot: Vector2, dog: bool, pose: int, facing: int,
 		beat: int, moving: bool, gait: int, size_factor := 1.0, lift := 0.0, clip_x := Vector2.INF) -> void:
 	var index := _pose_index(pose, moving)
-	var texture: Texture2D = (DOG if dog else CAT)[index]
+	var blink := beat % 32 == 9
+	var still := Frame.NAP if index == Pose.SLEEP else (Frame.BLINK if blink else Frame.LOOK)
+	var texture: Texture2D = WALK[int(dog)][gait % 4] if moving else STILL[int(dog)][still]
 	var source := texture.get_size()
 	var limits: Vector2 = TARGET_SIZES[index] * size_factor
 	var ratio := minf(limits.x / source.x, limits.y / source.y)
@@ -59,22 +70,97 @@ func paint(canvas: CanvasItem, foot: Vector2, dog: bool, pose: int, facing: int,
 	if clip_x.is_finite():
 		local_clip = (clip_x - Vector2.ONE * roundf(foot.x)) * facing
 		local_clip = Vector2(minf(local_clip.x, local_clip.y), maxf(local_clip.x, local_clip.y))
-	if moving and lift <= 0.0:
-		_stride(canvas, texture, target, source, gait, local_clip)
-	elif index == Pose.SLEEP:
-		_sleep(canvas, texture, target, source, beat)
-	elif local_clip.is_finite():
-		_paint_clipped(canvas, texture, target, Rect2(Vector2.ZERO, source), local_clip)
+	if not moving:
+		_breathe(canvas, texture, target, source, beat, local_clip)
 	else:
-		canvas.draw_texture_rect(texture, target, false)
+		paint_clipped(canvas, texture, target, Rect2(Vector2.ZERO, source), local_clip)
 
 	canvas.draw_set_transform(Vector2.ZERO)
+
+
+# Stretch on takeoff and gather the legs in flight instead of cycling the walk.
+func paint_bed_jump(canvas: CanvasItem, foot: Vector2, dog: bool, facing: int,
+		progress: float, size_factor: float) -> void:
+	var tuck := progress >= 0.37 and progress < 0.69
+	var frame: Texture2D = WALK[int(dog)][1 if tuck else 0]
+	var width := 33.0 * size_factor
+	var height := width * frame.get_height() / frame.get_width()
+	var pitch := lerpf(-0.32, 0.16, smoothstep(0.12, 0.92, progress))
+	canvas.draw_set_transform(foot, pitch * facing, Vector2(facing, 1))
+	canvas.draw_texture_rect(frame, Rect2(-width * 0.5, -height, width, height), false)
+	canvas.draw_set_transform(Vector2.ZERO)
+
+
+func paint_bed_nap(canvas: CanvasItem, foot: Vector2, dog: bool, facing: int,
+		progress: float, beat: int, scale_factor: float) -> void:
+	var tucked := smoothstep(0.32, 0.85, progress)
+	var dip := sin(PI * smoothstep(0.0, 0.28, progress))
+	var width := 13.75 if dog else 12.5
+	# Shadow follows the underside of the body. The paws stay planted as the back rises.
+	canvas.draw_set_transform(foot, 0, Vector2(width * 0.56, 1.40) * scale_factor)
+	canvas.draw_circle(Vector2(0, -0.26), 1.0, Color("#25172d32"))
+	canvas.draw_circle(Vector2(0, -0.35), 0.82, Color("#24132943"))
+	canvas.draw_set_transform(foot, 0, Vector2(facing, 1) * scale_factor)
+	var stage := Frame.LOOK if progress < 0.32 else (Frame.BLINK if progress < 0.62 else Frame.NAP)
+	var texture: AtlasTexture = STILL[int(dog)][stage]
+	var height := lerpf(8.4 if dog else 9.3, 7.05 if dog else 7.5, tucked) - dip * 0.85
+	var sink := 0.25 + 0.26 * tucked + 0.23 * dip
+	var breath := sin(beat * TAU / 32.0) * (0.18 if dog else 0.14) * tucked
+	# Only the rib cage breathes. Lower the chin toward the paws before the nap frame.
+	var nod := smoothstep(0.28, 0.62, progress) * (1.0 - smoothstep(0.62, 0.90, progress))
+	var points := PackedVector2Array()
+	var uv := PackedVector2Array()
+	var atlas_size := texture.atlas.get_size()
+	for row in 2:
+		for col in 5:
+			var x := col * 0.25
+			var y := sink
+			if row == 0:
+				y -= height + breath * (1.0 - smoothstep(0.25, 0.68, x))
+				y += nod * smoothstep(0.4, 0.9, x)
+			points.append(Vector2((x - 0.5) * width, y))
+			uv.append((texture.region.position + texture.region.size * Vector2(x, row)) / atlas_size)
+	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), NAP_INDICES, points,
+		PackedColorArray([Color.WHITE]), uv, [], [], texture.atlas.get_rid())
+	canvas.draw_set_transform(Vector2.ZERO)
+
+
+const NAP_INDICES := [0,1,5, 1,6,5, 1,2,6, 2,7,6, 2,3,7, 3,8,7, 3,4,8, 4,9,8]
+
+
+# Lip positions in each trimmed walking frame, measured from the top left.
+const WALK_MOUTH := [
+	[Vector2(231, 102), Vector2(221, 93), Vector2(231, 93), Vector2(229, 97)],
+	[Vector2(238, 91), Vector2(227, 88), Vector2(237, 88), Vector2(224, 91)],
+]
+
+
+func paint_carrier(canvas: CanvasItem, foot: Vector2, dog: bool, gait: int,
+		dip: float, turn: float, clip_x: Vector2) -> Vector2:
+	var inward := -1 if dog else 1
+	var facing := inward if turn < 0.5 else -inward
+	var sprite: Texture2D = WALK[int(dog)][gait % 4]
+	var size := sprite.get_size() * ((16.2 if dog else 14.85) / sprite.get_width())
+	size.x *= 1.0 - 0.28 * sin(PI * turn)
+	var origin := Vector2(-size.x * 0.5, -size.y)
+	var lip: Vector2 = WALK_MOUTH[int(dog)][gait % 4]
+	FootContact.paint(canvas, foot, size.x * 0.65, clip_x)
+	canvas.draw_set_transform(foot, 0, Vector2(facing, 1))
+	var bounds := (clip_x - Vector2.ONE * foot.x) * facing
+	var clip := Vector2(minf(bounds.x, bounds.y), maxf(bounds.x, bounds.y))
+	# Compress into a crouch with the paws planted on the floor.
+	var crouch := size * Vector2(1.0 + 0.035 * dip, 1.0 - 0.23 * dip)
+	paint_clipped(canvas, sprite, Rect2(Vector2(origin.x, -crouch.y), crouch),
+		Rect2(Vector2.ZERO, sprite.get_size()), clip)
+	canvas.draw_set_transform(Vector2.ZERO)
+	var mouth := Vector2(origin.x, -crouch.y) + crouch * lip / sprite.get_size()
+	return foot + Vector2(mouth.x * facing, mouth.y)
 
 
 func paint_play(canvas: CanvasItem, foot: Vector2, dog: bool, facing: int, seconds: float, scale_factor: float) -> void:
 	var phase := fposmod(seconds, 1.25)
 	var reaching := phase >= 0.25 and phase < 0.62
-	var frame: Texture2D = (DOG_PLAY if dog else CAT_PLAY)[int(reaching)]
+	var frame: Texture2D = ACTIONS[int(dog)][Play.POUNCE if reaching else Play.BOW]
 	var size := (frame.get_size() * (32.0 * scale_factor / frame.get_width())).round()
 	FootContact.paint(canvas, foot, size.x * 0.67)
 	canvas.draw_set_transform(foot.round(), 0, Vector2(facing, 1))
@@ -99,12 +185,13 @@ func paint_play(canvas: CanvasItem, foot: Vector2, dog: bool, facing: int, secon
 
 
 func paint_pair(canvas: CanvasItem, foot: Vector2, dog: bool, facing: int, pose: PairPose,
-		lift: float, motion: float) -> void:
+		lift: float, motion: float, scale_factor := 1.0) -> void:
 	if pose == PairPose.ALERT:
-		paint(canvas, foot, dog, Activity.VIDEO, facing, 0, false, 0, 0.49 if dog else 0.45)
+		paint(canvas, foot, dog, Activity.VIDEO, facing, 0, false, 0, (0.49 if dog else 0.45) * scale_factor)
 		return
 	var texture: Texture2D = PAIR_POSES[pose]
 	var width := 16.0 if dog else (12.6 if pose == PairPose.CAT_GROOM else 15.2)
+	width *= scale_factor
 	var size := Vector2(width, width * texture.get_height() / texture.get_width())
 	FootContact.paint(canvas, foot, width * 0.64)
 	canvas.draw_set_transform((foot - Vector2(0, lift)).round(), motion * facing, Vector2(facing, 1))
@@ -113,56 +200,45 @@ func paint_pair(canvas: CanvasItem, foot: Vector2, dog: bool, facing: int, pose:
 
 
 static func meal_mouth_offset(dog: bool, scale_factor: float, facing: float) -> Vector2:
-	var sprite: Texture2D = MEAL_POSES[int(dog)]
+	var sprite: Texture2D = ACTIONS[int(dog)][Play.MEAL]
 	var size := sprite.get_size() * (33.0 * scale_factor / sprite.get_width())
 	return (MEAL_MOUTH[int(dog)] - Vector2(0.5, 1.0)) * size * Vector2(facing, 1.0)
 
 
 func paint_meal(canvas: CanvasItem, foot: Vector2, bowl: Vector2, dog: bool,
 		drinking: bool, beat: int, scale_factor: float) -> void:
-	var frame: Texture2D = MEAL_POSES[int(dog)]
+	var frame: Texture2D = ACTIONS[int(dog)][Play.MEAL]
 	var width := 33.0 * scale_factor
 	var height := width * frame.get_height() / frame.get_width()
-	var lift := 0.6 if beat % 4 < 2 else 0.0
+	var phase := (beat + (3 if dog else 0)) % (4 if drinking else 8)
+	var lift := (1.0 - cos(phase * TAU / (4.0 if drinking else 8.0))) * (0.25 if drinking else 0.45)
 	var facing := signf(bowl.x - foot.x)
 	FootContact.paint(canvas, foot, width * 0.64)
 	canvas.draw_set_transform(foot, 0.0, Vector2(facing, 1.0))
 	canvas.draw_texture_rect(frame, Rect2(-width * 0.5, -height - lift, width, height), false)
 	canvas.draw_set_transform(Vector2.ZERO)
-	if drinking and beat % 4 >= 2:
+	if drinking and phase <= 1:
 		canvas.draw_line(bowl + Vector2(-facing * 0.2, -0.95), bowl + Vector2(facing * 1.8, -0.95),
 			Color("#c8ebed"), 0.65)
 
 
-func _sleep(canvas: CanvasItem, texture: Texture2D, target: Rect2, source: Vector2, beat: int) -> void:
+func _breathe(canvas: CanvasItem, texture: Texture2D, target: Rect2, source: Vector2, beat: int, clip_x: Vector2) -> void:
 	var lower := floorf(source.y * 0.72)
 	var y_split := target.position.y + target.size.y * (lower / source.y)
 	var lift := sin(beat * TAU / 32.0) * 0.40
 	var top := Rect2(target.position - Vector2(0, lift), Vector2(target.size.x, y_split - target.position.y + lift))
-	canvas.draw_texture_rect_region(texture, top, Rect2(0, 0, source.x, lower))
-	canvas.draw_texture_rect_region(texture, Rect2(target.position.x, y_split, target.size.x, -y_split),
-		Rect2(0, lower, source.x, source.y - lower))
+	paint_clipped(canvas, texture, top, Rect2(0, 0, source.x, lower), clip_x)
+	paint_clipped(canvas, texture, Rect2(target.position.x, y_split, target.size.x, target.end.y - y_split),
+		Rect2(0, lower, source.x, source.y - lower), clip_x)
 
 
 func _pose_index(pose: int, moving: bool) -> int:
-	if moving or pose == Activity.IDLE:
+	if moving:
 		return Pose.WALK
 	return Pose.SLEEP if pose in [Activity.REST, Activity.SLEEP] else Pose.ALERT
 
 
-func _stride(canvas: CanvasItem, texture: Texture2D, target: Rect2, source: Vector2, gait: int,
-		clip_x := Vector2.INF) -> void:
-	var split_source := floorf(source.y * 0.77)
-	var split_target := roundf(target.size.y * 0.77)
-	var phase: float = [-1.0, 0.0, 1.0, 0.0][gait % 4]
-	_paint_clipped(canvas, texture, Rect2(target.position, Vector2(target.size.x, split_target)),
-		Rect2(Vector2.ZERO, Vector2(source.x, split_source)), clip_x)
-	_paint_clipped(canvas, texture, Rect2(target.position + Vector2(phase, split_target),
-		Vector2(target.size.x, target.size.y - split_target)),
-		Rect2(Vector2(0, split_source), Vector2(source.x, source.y - split_source)), clip_x)
-
-
-func _paint_clipped(canvas: CanvasItem, texture: Texture2D, target: Rect2, source: Rect2, clip_x: Vector2) -> void:
+func paint_clipped(canvas: CanvasItem, texture: Texture2D, target: Rect2, source: Rect2, clip_x: Vector2) -> void:
 	if clip_x.is_finite():
 		var left := maxf(clip_x.x, target.position.x)
 		var right := minf(clip_x.y, target.end.x)
@@ -175,3 +251,10 @@ func _paint_clipped(canvas: CanvasItem, texture: Texture2D, target: Rect2, sourc
 		target.size.x = right - left
 	canvas.draw_texture_rect_region(texture, target, source)
 
+
+
+static func release_frames() -> void:
+	STILL = []
+	WALK = []
+	ACTIONS = []
+	PAIR_POSES = {}

@@ -17,6 +17,7 @@ func _check(condition: bool, issue: String) -> void:
 
 
 func _run() -> void:
+	_check_bed_transfers()
 	_check_pet_entrances()
 	var room := ROOM.new()
 	root.add_child(room)
@@ -56,8 +57,8 @@ func _run() -> void:
 	_check(room.route.position == ROOM.Apartment.WINDOW_STAND and not room.route.is_moving()
 		and room._apartment_stands_at_window() and not room._holds_window_cup(),
 		"the idle pose starts at the window without a mug detour")
-	_check(ROOM.ApartmentWater.WINDOW_POSES[0] != ROOM.ResidentArt.IDLE
-		and ROOM.ApartmentWater.WINDOW_POSES[1] != ROOM.ResidentArt.GIRL_POSES[Activity.IDLE],
+	_check(ROOM.ApartmentWater.SIP[0][0] != load(ROOM.ResidentArt.IDLE)
+		and ROOM.ApartmentWater.SIP[1][0] != load(ROOM.ResidentArt.GIRL_POSES[Activity.IDLE]),
 		"empty-handed window idle keeps the window-facing pose instead of the side coffee sprite")
 	room.show_layout(ROOM.Layout.ROOM, ROOM.Companion.DOG, Activity.WORK)
 	_check(room.route.is_moving() and not room._apartment_carrying_cup,
@@ -138,11 +139,11 @@ func _run() -> void:
 	room.show_layout(ROOM.Layout.STRIP, ROOM.Companion.DOG, Activity.GAME)
 	_check(room._backdrop_key() == video_key, "television gaming and video share the new lounge furniture")
 	var video_pixels := room._compose_backdrop(video_key) as Image
-	_check(video_pixels.get_size() == room.COMPACT_SIZE * room.BACKDROP_DENSITY and video_pixels.get_pixel(0, 0).a == 0.0, "compact background remains transparent")
+	_check(video_pixels.get_size() == room.FULL_SIZE * room.BACKDROP_DENSITY and video_pixels.get_pixel(0, 0).a == 0.0, "compact background remains transparent")
 	var glass_center := room._tv_point(ROOM.APARTMENT_TVS[ROOM.Layout.STRIP], Vector2(0.5, 0.5), true)
 	_check(video_pixels.get_pixelv(Vector2i(glass_center * room.BACKDROP_DENSITY)).a > 0.9
-		and video_pixels.get_pixel(78 * room.BACKDROP_DENSITY, 5 * room.BACKDROP_DENSITY).a == 0.0,
-		"the measured television glass is opaque and unrelated space stays transparent")
+		and room.apartment_view().has_point(glass_center),
+		"the full television glass is inside the lounge camera")
 	var left: Vector2 = room._tv_point(ROOM.Apartment.TELEVISION, Vector2.ZERO, true)
 	var right: Vector2 = room._tv_point(ROOM.Apartment.TELEVISION, Vector2.RIGHT, true)
 	var lower_left: Vector2 = room._tv_point(ROOM.Apartment.TELEVISION, Vector2.DOWN, true)
@@ -150,11 +151,11 @@ func _run() -> void:
 	_check(left.y > right.y and lower_left.y < lower_right.y
 		and lower_right.y - right.y > lower_left.y - left.y,
 		"the media follows the boy's foreshortened screen facing left toward the sofa")
-	var cat_start: Vector2 = room.apartment_cat.route.position
-	var dog_start: Vector2 = room.apartment_dog.route.position
-	_check(cat_start != dog_start, "pets occupy separate spots")
 	room.show_layout(ROOM.Layout.ROOM, ROOM.Companion.BOTH, Activity.VIDEO)
 	room.route.advance(4.0)
+	var cat_start: Vector2 = room.apartment_cat.route.goal
+	var dog_start: Vector2 = room.apartment_dog.route.goal
+	_check(cat_start != dog_start, "pets occupy separate spots")
 	room.show_layout(ROOM.Layout.ROOM, ROOM.Companion.BOTH, Activity.GAME, ROOM.Apartment.Pose.DESK_GAME)
 	_check(room.route.goal == ROOM.Apartment.DESK_SEAT, "apartment computer gaming uses the desk")
 	_check(room._seated_display() == ROOM.Display.OFF, "the laptop stays dark while the resident is walking")
@@ -183,13 +184,13 @@ func _run() -> void:
 		_check(pet.play_elapsed < 0.0 and pet.route.is_moving(), "pet finishes playing and resumes roaming")
 	room.set_active(false)
 	room.show_layout(ROOM.Layout.STRIP, ROOM.Companion.BOTH, Activity.GAME, ROOM.Apartment.Pose.BED_HANDHELD)
-	_check(room.apartment_pose == ROOM.Apartment.Pose.BED_HANDHELD and room._backdrop_key() == Activity.REST
+	_check(room.apartment_pose == ROOM.Apartment.Pose.BED_HANDHELD and room.apartment_view() == ROOM.BEDROOM_VIEW
 		and room.route.position == ROOM.Apartment.BED_ENTRY, "the mini strip preserves bed activities")
 	room.show_layout(ROOM.Layout.STRIP, ROOM.Companion.BOTH, Activity.GAME, ROOM.Apartment.Pose.DESK_GAME)
-	_check(room._backdrop_key() == Activity.WORK,
+	_check(room.apartment_view() == ROOM.BEDROOM_VIEW,
 		"computer gaming selects the compact laptop")
 	room.show_layout(ROOM.Layout.STRIP, ROOM.Companion.BOTH, Activity.IDLE)
-	_check(room.has_window() and room._backdrop_key() == Activity.IDLE,
+	_check(room.has_window() and room.apartment_view() == ROOM.LOUNGE_VIEW,
 		"mini strip idle uses the weather window")
 	room.show_layout(ROOM.Layout.DUO, ROOM.Companion.BOTH, Activity.REST, ROOM.Apartment.Pose.BED_PHONE)
 	_check(room.apartment_pose == ROOM.Apartment.Pose.BED_PHONE and not room.has_window(),
@@ -208,6 +209,9 @@ func _run() -> void:
 					break
 				path.advance(0.01)
 				var step := path.position
+				if start == apartment.WINDOW_STAND and end in [apartment.SOFA_ENTRY, apartment.DESK_SEAT]:
+					_check(roundf(step.x) + 13 <= room._apartment_tv_area(apartment.TELEVISION).position.x,
+						"window return keeps the widest walk frame clear of the console")
 				var bed_footprint := Rect2(7, 74, 52, 9)
 				var sofa_footprint := Rect2(184, 72, 32, 10)
 				_check(not bed_footprint.has_point(step) and not sofa_footprint.has_point(step),
@@ -230,15 +234,13 @@ func _check_pet_entrances() -> void:
 		root.add_child(room)
 		room.show_layout(layout, ROOM.Companion.CAT, Activity.WORK)
 		room.set_active(true)
-		var cat := room.apartment_cat if layout == ROOM.Layout.ROOM else room.mini_cat
-		var dog := room.apartment_dog if layout == ROOM.Layout.ROOM else room.mini_dog
+		var cat := room.apartment_cat
+		var dog := room.apartment_dog
 		var presence = ROOM.ApartmentPet.Presence
 		var cat_start := cat.route.position
 		cat.play_elapsed = 0.4
 		room.show_layout(layout, ROOM.Companion.BOTH, Activity.WORK)
 		var floor_end := float(ROOM.FULL_SIZE.x)
-		if layout == ROOM.Layout.STRIP:
-			floor_end = room._mini_apartment_floor(Activity.WORK).end.x
 		_check(dog.presence == presence.ENTERING and dog.route.is_moving()
 			and room._scene_pet_foot(dog).x > floor_end and cat.presence == presence.PRESENT
 			and cat.route.position == cat_start and cat.play_elapsed == 0.4,
@@ -273,9 +275,42 @@ func _check_pet_entrances() -> void:
 func _check_compact_furnishing_parity() -> void:
 	var room := ROOM.new()
 	root.add_child(room)
+	for character in 2:
+		room.set_character(character)
+		room.show_layout(ROOM.Layout.STRIP, ROOM.Companion.BOTH, Activity.WORK)
+		var work := room._compose_backdrop(room._backdrop_key())
+		var desk: Rect2i = ROOM.APARTMENT_DESKS[ROOM.Layout.STRIP]
+		for prop in [ROOM.APARTMENT_DESK_BOOKS, ROOM.APARTMENT_DESK_LAMP]:
+			var area := room._backdrop_rect(ROOM._apartment_desk_rect(desk, prop))
+			_check(not work.get_region(area).is_invisible(), "the shared desk props are baked into the strip")
+		room.desk_sip = 0.82
+		room.show_layout(ROOM.Layout.ROOM, ROOM.Companion.BOTH, Activity.WORK)
+		_check(room.desk_sip == 0.82, "reframing keeps the desk sip in progress")
+		room.show_layout(ROOM.Layout.STRIP, ROOM.Companion.BOTH, Activity.WORK)
+		room.show_layout(ROOM.Layout.STRIP, ROOM.Companion.BOTH, Activity.IDLE)
+		_check(room._holds_window_cup(), "strip desk departure picks up the same mug")
+		room._window_cup_seconds = 9.7
+		room.show_layout(ROOM.Layout.ROOM, ROOM.Companion.BOTH, Activity.IDLE)
+		_check(room._holds_window_cup() and room._window_cup_seconds == 9.7, "window sip survives layout change")
+		room.show_layout(ROOM.Layout.STRIP, ROOM.Companion.BOTH, Activity.VIDEO)
+		var lounge := room.apartment_view()
+		_check(room.has_window() and room._window_masks.has(ROOM.FULL_BACKDROP), "weather visible behind the sofa")
+		room.show_layout(ROOM.Layout.STRIP, ROOM.Companion.BOTH, Activity.IDLE)
+		_check(room.apartment_view() == lounge and lounge.encloses(Rect2(ROOM.ROOM_WINDOW))
+			and lounge.encloses(Rect2(ROOM.Apartment.SOFA)) and lounge.encloses(Rect2(ROOM.Apartment.TELEVISION)),
+			"the lounge and lookout share full-room geometry")
+		_check(not room._holds_window_cup(), "leaving the sofa keeps hands empty")
+		for pose in range(1, ROOM.Apartment.ACTION_STATES.size() + 1):
+			var action: int = ROOM.Apartment.ACTION_STATES[pose - 1]
+			room.show_layout(ROOM.Layout.ROOM, ROOM.Companion.BOTH, action, pose, true)
+			var anchor := room.route.position
+			var furnishing := room._activity_furnishing()
+			room.show_layout(ROOM.Layout.STRIP, ROOM.Companion.BOTH, action, pose)
+			_check(room.apartment_pose == pose and room.route.position == anchor and
+				room._activity_furnishing() == furnishing, "strip preserves apartment pose and furniture")
 	var work_keys: Array[int] = []
 	for mode in [ROOM.Layout.STRIP, ROOM.Layout.DUO]:
-		var size := ROOM.layout_size(mode) * ROOM.BACKDROP_DENSITY
+		var size := (ROOM.FULL_SIZE if mode == ROOM.Layout.STRIP else ROOM.layout_size(mode)) * ROOM.BACKDROP_DENSITY
 		room.show_layout(mode, ROOM.Companion.BOTH, Activity.WORK)
 		var key := room._backdrop_key()
 		work_keys.append(key)
@@ -523,8 +558,12 @@ func _check_apartment_keyboard() -> void:
 		and not room._key_voice.playing
 		and not room._desk_is_typing()
 		and not room._apartment_using_mouse(), "old input is ignored when sitting at the desk")
+	room._last_input_at = Time.get_ticks_msec() - 2100
+	room._poll_apartment_input()
+	_check(is_equal_approx(room._desk_input_timer.wait_time, ROOM.INPUT_IDLE_INTERVAL), "idle counters slow down")
 	mouse_counter[0] += 1
 	room._poll_apartment_input()
+	_check(is_equal_approx(room._desk_input_timer.wait_time, ROOM.INPUT_ACTIVE_INTERVAL), "motion restores fast sampling")
 	_check(room._apartment_using_mouse() and not room._key_voice.playing
 		and room._click_voices[0].stream == null,
 		"moving the pointer selects the reach pose without a key or click sound")
@@ -576,13 +615,14 @@ func _check_apartment_keyboard() -> void:
 	room.set_character(ROOM.ResidentArt.Character.BOY)
 	counter[0] += 1
 	room._poll_apartment_input()
-	_check(room._key_voice.stream == ROOM.KEY_SOUND and room._key_voice.playing
+	_check(room._key_voice.stream in ROOM.KEY_SOUNDS and room._key_voice.playing
 		and room._pending_keystrokes == 0
 		and room._desk_is_typing() and not room._apartment_using_mouse(),
 		"a single press starts one click and the typing animation")
 	room._key_until = Time.get_ticks_msec() - 1
 	room._poll_apartment_input()
 	_check(not room._desk_is_typing() and room._key_until == 0, "typing settles without new keystrokes")
+	var preceding_key := room._key_voice.stream
 	var preceding_stroke := room._desk_input_beat
 	room._next_keystroke_at = Time.get_ticks_msec() + ROOM.KEY_CLICK_INTERVAL_MS
 	counter[0] += 2
@@ -592,7 +632,7 @@ func _check_apartment_keyboard() -> void:
 		"batched presses wait for the previous click's interval")
 	room._next_keystroke_at = 0
 	room._poll_apartment_input()
-	_check(room._key_voice.playing and room._pending_keystrokes == 1,
+	_check(room._key_voice.playing and room._pending_keystrokes == 1 and room._key_voice.stream != preceding_key,
 		"one queued press plays when the interval has elapsed")
 	room._poll_apartment_input()
 	_check(room._pending_keystrokes == 1,
@@ -600,11 +640,18 @@ func _check_apartment_keyboard() -> void:
 	room._next_keystroke_at = 0
 	room._poll_apartment_input()
 	_check(room._key_voice.playing and room._pending_keystrokes == 0
-		and room._key_voice.stream == ROOM.KEY_SOUND,
-		"the second click plays the same sample")
+		and room._key_voice.stream in ROOM.KEY_SOUNDS,
+		"the second click stays in the felt key bank")
 	room._next_keystroke_at = 0
 	room._poll_apartment_input()
 	_check(room._next_keystroke_at == 0, "an unchanged counter does not start another click")
+	counter[0] += 50
+	room._poll_apartment_input()
+	_check(room._pending_keystrokes == 1, "an input burst cannot build up a long playback queue")
+	room._key_until = 0
+	room._next_keystroke_at = 0
+	room._poll_apartment_input()
+	_check(room._pending_keystrokes == 0 and room._next_keystroke_at == 0, "stale keystrokes expire silently")
 	var clicks := [5]
 	room._mouse_down_counter = func() -> int: return clicks[0]
 	room._snapshot_input()
@@ -656,7 +703,7 @@ func _check_apartment_keyboard() -> void:
 	clicks[0] += 1
 	room._poll_apartment_input()
 	var desk_gain := linear_to_db(room.sound_level(ROOM.SoundChannel.DESK) / 100.0)
-	var fixed_keyboard := room._key_voice.playing and room._key_voice.stream == ROOM.KEY_SOUND and (
+	var fixed_keyboard := room._key_voice.playing and room._key_voice.stream in ROOM.KEY_SOUNDS and (
 		is_equal_approx(room._key_voice.volume_db, ROOM.KEY_VOLUME_DB + desk_gain))
 	var quiet_mouse := room._click_voices.any(func(voice):
 		return voice.playing and voice.stream == ROOM.MOUSE_SOUNDS_QUIET[0] and (
@@ -692,6 +739,9 @@ func _check_pet_calls() -> void:
 	room.set_action_sounds(true)
 	room.set_active(true)
 	room._pet_voice_wait = 0.0
+	room._cue_pet_voice()
+	_check(not room._pet_voice.playing, "focus suppresses spontaneous calls")
+	room.activity = Activity.IDLE
 	room._cue_pet_voice()
 	_check(room._pet_voice.stream == ROOM.CAT_MEOW and room._pet_voice.playing, "an awake cat meows occasionally")
 	room._pet_voice_wait = 0.0
@@ -816,6 +866,9 @@ func _check_resting_pets() -> void:
 	_check(not room.apartment_cat.is_sleeping(), "pets stay awake while the resident walks to bed")
 	room.route.advance(5.0)
 	room._tick()
+	_check(not room.apartment_cat.is_sleeping(), "pets wait until the resident has tucked in")
+	room._process(2.0)
+	room._tick()
 	var cat_goal := room.apartment_cat.route.goal
 	var dog_goal := room.apartment_dog.route.goal
 	_check(room.apartment_cat.is_sleeping() and room.apartment_dog.is_sleeping()
@@ -854,14 +907,27 @@ func _check_resting_pets() -> void:
 		pet.route.advance(pet.route.position.distance_to(pet._bed_takeoff) / pet.route.WALK_SPEED + 0.10)
 		_check(pet.bed_jump_lift() > 2.0, "the pet gets airborne between the floor and the mattress")
 		pet.route.advance(3.0)
-		_check(pet.route.position == spot and Rect2(18, 66, 29, 5).has_point(spot)
+		_check(pet.route.position == spot and Rect2(18, 64, 29, 7).has_point(spot)
 			and pet.bed_jump_lift() == 0.0, "the pet settles flat in the quilt area")
+		_check(pet.settling_on_bed(), "landing starts a separate lie-down motion")
+		pet.advance(ROOM.ApartmentPet.BED_SETTLE_TIME * 0.5)
+		_check(pet.settling_on_bed() and pet.route.position == spot, "paws stay on the quilt while lowering the head")
+		pet.advance(ROOM.ApartmentPet.BED_SETTLE_TIME)
+		_check(not pet.settling_on_bed() and pet.napping(), "the nap returns to slow breathing after settling")
 		pet.set_asleep(false)
 		var jumped_down := false
 		for frame in range(20):
 			pet.route.advance(0.025)
 			jumped_down = jumped_down or pet.bed_jump_lift() > 2.0
 		_check(jumped_down, "waking leads to a jump down from the mattress")
+		pet.advance(5.0)
+		pet.set_asleep(true, spot, ROOM.PET_BED_LANDINGS[species])
+		pet.advance(5.0)
+		pet.advance(0.1)
+		pet.set_asleep(false)
+		_check(not pet.settling_on_bed() and pet.route.is_moving(), "waking can interrupt the tuck")
+	_check(ROOM.PET_BED_LANDINGS[1].x + 16.0 < ROOM.PET_BED_LANDINGS[0].x,
+		"the dog lands clear of the sleeping cat")
 	room.queue_free()
 
 
@@ -938,6 +1004,10 @@ func _check_pet_seeking() -> void:
 	room._pet_seek_seconds = 0.0
 	for step in range(9):
 		room._tick_pet_visit()
+	_check(room._pet_caller == null, "work does not trigger a visit")
+	room.show_layout(ROOM.Layout.ROOM, ROOM.Companion.BOTH, Activity.MUSIC, 0, true)
+	for step in range(9):
+		room._tick_pet_visit()
 	_check(room._pet_caller != null and room._pet_caller.seeking, "a free pet eventually comes looking on its own")
 	room.pet_apartment_companion()
 	_check(room._pet_visit != null and room._pet_caller == null and room._pet_visit.visiting,
@@ -947,8 +1017,7 @@ func _check_pet_seeking() -> void:
 	room.show_layout(ROOM.Layout.ROOM, ROOM.Companion.BOTH, Activity.GAME)
 	_check(room._pet_caller == null and not dog.seeking, "changing the action cancels the pet's trip")
 
-	room.show_layout(ROOM.Layout.ROOM, ROOM.Companion.CAT, Activity.WORK)
-	room.route.snap_to(ROOM.Apartment.DESK_SEAT)
+	room.show_layout(ROOM.Layout.ROOM, ROOM.Companion.CAT, Activity.MUSIC, 0, true)
 	room._pet_seek_after = 1.0
 	room._pet_seek_seconds = 0.0
 	cat.play_elapsed = 0.5
@@ -980,7 +1049,7 @@ func _check_settled_room_preview() -> void:
 	preview.set_theme(ROOM.Themes.Style.OFFICE)
 	preview.show_layout(ROOM.Layout.ROOM, ROOM.Companion.CAT, Activity.REST, ROOM.Apartment.Pose.DEFAULT, true)
 	_check(preview.route.position == ROOM.OfficeArt.SOFA_REST
-		and ROOM.OfficeArt._sofa_frame(preview.resident.character, preview.office.sofa_rest_seconds).resource_path == ROOM.OfficeArt.SOFA_LYING[preview.resident.character],
+		and ROOM.OfficeArt.rest_pose(preview.office.sofa_rest_seconds) == 3,
 		"the office preview shows a settled sofa break on its first frame")
 	preview.set_character(ROOM.ResidentArt.Character.GIRL)
 	preview.show_layout(ROOM.Layout.ROOM, ROOM.Companion.CAT, Activity.REST, ROOM.Apartment.Pose.DEFAULT, true)
@@ -1077,28 +1146,75 @@ func _check_office_routes() -> void:
 	_check(office.chat_speaker(0.04) == -1 and office.chat_speaker(0.6) == 1
 		and office.chat_speaker(1.5) == -1 and office.chat_speaker(2.2) == 0,
 		"office conversations alternate speakers with a pause between turns")
-	var chat_reach := 0.0
-	for character in [boy, girl]:
-		var reach := 0.0
-		for pose in office.CHAT_SPRITES[character].size():
-			var texture := load(office.CHAT_SPRITES[character][pose]) as Texture2D
-			var pivot: float = office.CHAT_PIVOTS[character][pose]
-			reach = maxf(reach, (1.0 - pivot) * float(texture.get_width()) * 38.0 / texture.get_height())
-		chat_reach += reach
-	_check(office.COWORKER_CHAT.x - office.WINDOW_BREAK.x - chat_reach >= 4.0,
-		"both office layouts leave space between the facing characters' gestures and mugs")
+	for mini in [false, true]:
+		var chat_reach := 0.0
+		for character in [boy, girl]:
+			var outfit: int = office.outfit_for(character, mini)
+			_check(outfit == character, "office outfit is independent of layout")
+			for coffee in [false, true]:
+				var station := ROOM.OfficeArt.DrinkStation
+				var nozzle: Vector2 = station.SPOUTS[int(coffee)]
+				var rim := station.rim_offset(character)
+				if coffee:
+					rim.x = -rim.x
+				for tick in range(321):
+					var seconds := tick * 0.01
+					var flow := station.flow_at(seconds)
+					if flow.x < flow.y:
+						var mouth := station.stance_at(office.COFFEE, character, coffee, seconds) + rim
+						_check(is_equal_approx(mouth.x, nozzle.x) and mouth.y > nozzle.y,
+							"the mug stays below the nozzle through the last drop")
+			var reach := 0.0
+			for pose in 4:
+				var frame: Rect2 = office.MOTION[outfit][8 + pose]
+				var pivot: float = office.CHAT_PIVOTS[outfit][pose]
+				reach = maxf(reach, (frame.size.x - pivot) * 38.0 / frame.size.y)
+			chat_reach += reach
+		_check(office.COWORKER_CHAT.x - office.WINDOW_BREAK.x - chat_reach >= 4.0,
+			"both office layouts leave space between the facing characters' gestures and mugs")
+	_check(office._chat_pose(0.6, true, true) == 3 and office._chat_pose(0.6, true, false) == 2,
+		"a speaker keeps their mug while taking turns")
+	_check(office.rest_pose(0.1) == 0 and office.rest_pose(0.45) == 1 and office.rest_pose(0.7) == 2
+		and office.rest_pose(office.SOFA_LIE_SECONDS) == 3, "all four sofa poses are reachable")
+	var last_step := Route.new()
+	last_step.snap_to(office.WINDOW_BREAK + Vector2.DOWN * 3.0)
+	last_step.move_through(office.WINDOW_BREAK, [])
+	_check(not office.planting_at_window(last_step), "keep the approach animated")
+	last_step.advance(2.0 / Route.FURNITURE_SPEED)
+	_check(office.planting_at_window(last_step), "both heels land before the final walk frame can linger")
+	last_step.advance(0.1)
+	_check(not last_step.is_moving() and last_step.position == office.WINDOW_BREAK, "arrive at the glass")
+	office.walk_to(last_step, office.SEATS[0])
+	_check(not office.planting_at_window(last_step), "departure immediately resumes walking")
 	_check(office.walk_pose(Vector2.RIGHT, 0) == 0 and office.walk_pose(Vector2.LEFT, 9) == 1
 		and office.walk_pose(Vector2.DOWN, 0) == 4 and office.walk_pose(Vector2.UP, 9) == 7,
 		"office walking selects contact, passing and depth poses")
-	for character in [boy, girl]:
+	for character in office.WALK_STAFF.size():
 		var atlas := load(office.WALK_STAFF[character]) as Texture2D
-		_check(atlas.resource_path.begins_with("res://art/office/") and office.WALK_POSES[character].size() == 8,
+		_check(atlas.resource_path.begins_with("res://art/office/") and office.MOTION[character].size() == 12,
 			"each office character uses a dedicated walking atlas")
 		_check(atlas.get_width() <= 768, "the office walk texture stays within its runtime resolution budget")
-		for original: Rect2 in office.WALK_POSES[character]:
+		for original: Rect2 in office.MOTION[character]:
 			var region := office.atlas_region(atlas, original, office.WALK_SOURCE_SIZE)
 			_check(region.has_area() and Rect2(Vector2.ZERO, atlas.get_size()).encloses(region),
 				"the complete walking frame is inside its office atlas")
+	var couch := load(office.LOUNGE) as Texture2D
+	for frames: Array in office.REST_POSES:
+		for rect: Rect2 in frames:
+			var source: Rect2 = office.atlas_region(couch, rect, office.WALK_SOURCE_SIZE)
+			_check(source.has_area() and Rect2(Vector2.ZERO, couch.get_size()).encloses(source),
+				"rest frames fit the lounge sheet")
+	var interrupted := ROOM.OfficeArt.new()
+	var departure := ROOM.Route.new()
+	departure.snap_to(office.SOFA_REST)
+	interrupted.sofa_rest_seconds = 0.55
+	office.walk_to(departure, office.seat_for(boy))
+	interrupted.advance_people(departure, boy, 0.25, true)
+	_check(departure.position == office.SOFA_REST and office.rest_pose(interrupted.sofa_rest_seconds) == 0,
+		"an interrupted recline reverses to sitting before walking")
+	interrupted.advance_people(departure, boy, 0.4, true)
+	_check(departure.position != office.SOFA_REST and interrupted.sofa_rest_seconds == 0,
+		"the resident walks only after getting up")
 	var screen_owner: int = room.office.screen_owner
 	var screen_action: int = room.office.screen_action
 	var screen_awake: Array = room.office.screen_awake.duplicate()
@@ -1241,9 +1357,13 @@ func _check_office_routes() -> void:
 	var sofa_view := office._view(Vector2(mini_size), Activity.REST)
 	room._process(office.SOFA_LIE_SECONDS + 0.1)
 	_check(room._backdrop_key() == Activity.REST and sofa_view.has_point(room.route.position)
-		and not sofa_view.has_point(office.seat_for(girl)) and not room.has_window()
-		and office._sofa_frame(girl, room.office.sofa_rest_seconds).resource_path == office.SOFA_LYING[girl],
+		and not sofa_view.has_point(office.seat_for(girl)) and room.has_window()
+		and office.rest_pose(room.office.sofa_rest_seconds) == 3,
 		"compact sofa breaks show the resident lying down in a dedicated crop")
+	_check(sofa_view.size == office_view.size and sofa_view.size == lookout_view.size
+		and sofa_view.position.y == office_view.position.y and sofa_view.position.y == lookout_view.position.y
+		and sofa_view.intersects(office._window_for(mini_size, Activity.REST)),
+		"the sofa camera pans horizontally at the same scale and floor height as the desks and lookout")
 	var refill_bounds := Rect2(office.COFFEE - Vector2(10, 40), Vector2(21, 41))
 	_check(sofa_view.encloses(refill_bounds),
 		"the compact sofa crop includes a standing coworker at either drink spout with headroom")
@@ -1266,6 +1386,32 @@ func _check_office_shared_lookout() -> void:
 		var lookout := design.WINDOW_BREAK
 		var player_seat := design.seat_for(0)
 		var coworker_seat := design.seat_for(1)
+		for pose_seed in [0, 4]:
+			for mug_seed in [0, 4]:
+				design.reset_cup()
+				player.snap_to(player_seat)
+				design.coworker.reset(coworker_seat)
+				design.coworker.remaining = 45.0
+				design.window_mug_random.seed = mug_seed
+				design.window_pose_random.seed = pose_seed
+				if full:
+					design.move_resident(player, lookout, 0, true)
+					player.advance(7.0)
+				else:
+					design.snap_resident(player, lookout, 0)
+				var state := design.window_pose_random.state
+				_check(design.gazing_out == (pose_seed == 0) and (design.cup_owner == 0) == (mug_seed == 0),
+					"the window pose and mug are independent choices")
+				design.tick_people(player, Activity.IDLE, 0, 9.0, full)
+				design.snap_resident(player, lookout, 0)
+				design.move_resident(player, lookout, 0, not full)
+				design.tick_people(player, Activity.IDLE, 0, 12.0, not full)
+				_check(design.window_pose_random.state == state and design.gazing_out == (pose_seed == 0),
+					"time and layout changes do not reroll a window visit")
+				design.snap_resident(player, player_seat, 0)
+				design.snap_resident(player, lookout, 0)
+				_check(design.window_pose_random.state != state, "returning to the window rolls again")
+		design.reset_cup()
 		player.snap_to(player_seat)
 		design.coworker.reset(coworker_seat)
 		design.coworker.remaining = 0.0
@@ -1324,6 +1470,18 @@ func _check_office_keyboard(room: Node2D) -> void:
 	room._mouse_counter = func() -> int: return inputs[1]
 	room._mouse_down_counter = func() -> int: return inputs[2]
 	room.set_weather(ROOM.Conditions.CLEAR)
+	room.show_layout(ROOM.Layout.STRIP, ROOM.Companion.BOTH, Activity.WORK)
+	room.office.coworker.action = ROOM.OfficeArt.Coworker.Action.READ
+	room.office.selection_remaining = 0.0
+	room.office.greeting_remaining = 0.0
+	room.office.gesture_until = 0
+	room._update_animation_processing()
+	_check(room._quiet_office(), "a quiet desk can redraw on alternate beats")
+	inputs[0] += 1
+	room._poll_apartment_input()
+	_check(room._desk_is_typing() and not room._quiet_office() and room.office.gesture_until == 0,
+		"a key press updates immediately without starting the mouse reach loop")
+	room._key_until = 0
 	room.show_layout(ROOM.Layout.STRIP, ROOM.Companion.BOTH, Activity.MUSIC)
 	room._update_animation_processing()
 	room._poll_apartment_input()
@@ -1357,17 +1515,27 @@ func _check_office_lighting() -> void:
 	room.theme = ROOM.Themes.Style.OFFICE
 	for hour in [17, 20, 23]:
 		room._apply_local_hour(hour)
-		_check(not room.lights_on, "office lamps stay off before midnight")
+		_check(room.lights_on, "office lamps follow dusk and night")
 	room._apply_local_hour(0)
-	_check(room.lights_on and room.period == periods.NIGHT, "office lamps turn on at midnight")
+	_check(room.lights_on and room.period == periods.LATE, "midnight office period")
+	_check(room.desk_lamp_on(0) != room.desk_lamp_on(1), "only active desk receives overtime light")
 	room._apply_local_hour(4)
 	_check(room.lights_on, "office lamps stay lit through the early morning")
 	room._apply_local_hour(5)
 	_check(not room.lights_on, "office lamps turn off at the morning cutoff")
+	room.set_atmosphere_mode(2)
+	room._apply_local_hour(1)
+	_check(not room.lights_on, "fixed day overrides local midnight")
+	room.set_weather(ROOM.Conditions.HEAVY_RAIN)
+	_check(room.lights_on and room.desk_lamp_on(1), "rain fills the work surface")
+	room._desk_lamp_overrides[1] = 0
+	room.set_atmosphere_mode(4)
+	room.set_weather(ROOM.Conditions.CLEAR)
+	_check(room.desk_lamp_on(0) and not room.desk_lamp_on(1), "manual lamp survives weather and period")
 	room.free()
 	var ambient := office.Lighting.tint(true, cafe)
 	_check(office.Lighting.tint(false, cafe) == Color.WHITE and ambient.v < 1.0,
-		"office ambient stays bright unless the real time is after midnight")
+		"office night has cooler ambient light")
 	for desk in [Vector2(116, 46), Vector2(178, 45)]:
 		var desk_light := office.Lighting.tint(true, desk)
 		_check(desk_light.r > desk_light.b and desk_light.v > ambient.v,
@@ -1391,9 +1559,9 @@ func _check_office_lighting() -> void:
 		var restored_day: Image = office.backdrop(canvas_size, 2, ROOM.Conditions.CLEAR, periods.DAY)
 		_check(restored_day.get_pixelv(sky_sample) == day.get_pixelv(sky_sample),
 			"switching away from night restores the daylight skyline")
-		_check(evening.get_pixelv(floor_sample) == day.get_pixelv(floor_sample)
+		_check(evening.get_pixelv(floor_sample).v < day.get_pixelv(floor_sample).v
 			and night.get_pixelv(floor_sample).v < day.get_pixelv(floor_sample).v,
-			"the office stays bright with a dark skyline until deep-night lighting begins")
+			"night darkens the office floor with or without desk lamps")
 
 
 func _check_office_window_panes(canvas_size: Vector2i, pane_count: int) -> void:
@@ -1426,6 +1594,7 @@ func _check_office_window_panes(canvas_size: Vector2i, pane_count: int) -> void:
 
 
 func _check_office_weather_art(room: Node2D) -> void:
+	room.set_atmosphere_mode(2)
 	var office := ROOM.OfficeArt
 	var square := Vector2i(50, 31)
 	for layout in [ROOM.Layout.ROOM, ROOM.Layout.STRIP]:
@@ -1442,58 +1611,106 @@ func _check_office_weather_art(room: Node2D) -> void:
 		var art_hashes := {}
 		room.set_weather(ROOM.Conditions.CLEAR)
 		var clear: Image = room._compose_backdrop(key)
-		for condition in office.SKYLINES:
+		for condition in ROOM.Conditions.values():
 			room._backdrops[key] = ImageTexture.create_from_image(clear)
 			room.set_weather(condition)
 			var backdrop: Image = room._compose_backdrop(key)
 			art_hashes[hash(backdrop.get_region(window_sample).get_data())] = true
-			_check(backdrop.get_pixelv(interior) == clear.get_pixelv(interior),
-				"office weather changes the exterior only")
+			if condition in [ROOM.Conditions.THUNDER, ROOM.Conditions.LIGHT_RAIN]:
+				_check(backdrop.get_pixelv(interior).get_luminance() < clear.get_pixelv(interior).get_luminance(),
+					"rain lowers interior daylight")
 			if condition != ROOM.Conditions.CLEAR:
 				_check(not room._backdrops.has(key), "weather art change invalidates the displayed backdrop")
-		_check(art_hashes.size() == office.SKYLINES.size(), "each office skyline is visible through the glass")
-	_check(office.skyline_variant(ROOM.Conditions.MODERATE_RAIN) == ROOM.Conditions.LIGHT_RAIN
-		and office.skyline_variant(ROOM.Conditions.HEAVY_RAIN) == ROOM.Conditions.LIGHT_RAIN,
-		"rain intensity shares the rain skyline while retaining separate particle weather")
+		_check(art_hashes.size() == ROOM.Conditions.size(), "each office skyline is visible through the glass")
+	var paths := {}
+	for period in ROOM.Atmosphere.Period.values():
+		for condition in ROOM.Conditions.values():
+			var path := office.skyline_path(period, condition)
+			var texture := load(path) as Texture2D
+			var expected := Vector2(2172,724) if path == office.DUSK_SKYLINE else Vector2(1086,250)
+			_check(texture != null and texture.get_size() == expected, "registered office panorama: " + path)
+			paths[path] = true
+	_check(paths.size() == 50, "all five periods have ten distinct office panoramas")
 
 
 func _check_mini_pets() -> void:
 	var room := ROOM.new()
 	root.add_child(room)
 	for action in [Activity.WORK, Activity.REST, Activity.IDLE, Activity.VIDEO]:
-		var floor := room._mini_apartment_floor(action)
-		var backdrop := room._compose_backdrop(action)
-		var density := ROOM.BACKDROP_DENSITY
-		var edge_y := (floor.end.y - 2) * density
-		_check(backdrop.get_pixel((floor.position.x - 1) * density, edge_y).a == 0.0
-			and (floor.end.x == ROOM.COMPACT_SIZE.x or backdrop.get_pixel(floor.end.x * density, edge_y).a == 0.0)
-			and backdrop.get_pixel(floor.get_center().x * density, edge_y).a > 0.0,
-			"the mini floor ends beside the furniture for each scene")
-		for foot: Vector2 in [Vector2(12, 46), Vector2(108, 47)]:
-			var drawn := foot + ROOM._mini_pet_floor_offset(foot, floor)
-			_check(drawn.x > floor.position.x + 12 and drawn.x < floor.end.x - 12 and drawn.y == foot.y,
-				"mini pet walks stay on the narrower floor")
+		room.show_layout(ROOM.Layout.ROOM, ROOM.Companion.BOTH, action, 0, true)
+		var key := room._backdrop_key()
+		var pose := room.route.position
+		room.show_layout(ROOM.Layout.STRIP, ROOM.Companion.BOTH, action)
+		var view := room.apartment_view()
+		_check(key == room._backdrop_key() and view.has_point(pose) and room.route.position == pose,
+			"switching to the camera preserves the same backdrop and resident position")
+		_check(Rect2(Vector2.ZERO, Vector2(ROOM.FULL_SIZE)).encloses(view), "crop stays inside the room")
 	room.show_layout(ROOM.Layout.STRIP, ROOM.Companion.BOTH, Activity.WORK)
+	var dog := room.apartment_dog
+	var camera := ROOM.BEDROOM_VIEW
+	dog.route.snap_to(Vector2(camera.end.x + 15, 85))
+	dog.play_elapsed = 0.6
+	_check(room._mini_pet_visible(dog, camera), "retain the toy when a pet is beyond the cut edge")
+	dog.play_elapsed = -1.0
+	dog.route.move_to(Vector2(camera.end.x - 10, 85), 85)
+	_check(not room._pet_motion_visible(), "a fully cropped walk does not require motion frames")
+	dog.advance(0.1)
+	_check(room._pet_motion_visible(), "redraw before the leading paw crosses the right edge")
+	dog.route.snap_to(Vector2(ROOM.LOUNGE_VIEW.position.x - 8, 85))
+	_check(room._mini_pet_visible(dog, ROOM.LOUNGE_VIEW), "retain partial sprites at the left edge")
+	dog.route.snap_to(Vector2(217, 85))
 	room.set_active(true)
-	var cat_start := room.mini_cat.route.position
-	var dog_start := room.mini_dog.route.position
-	for tick in 52:
-		room._tick()
-	_check(room.is_processing() and room.mini_cat.route.is_moving() and room.mini_dog.route.is_moving(),
-		"mini mode starts independent walks for both pets")
+	room.apartment_cat.route.move_to(Vector2(100, 84), 84)
+	room.apartment_dog.route.move_to(Vector2(115, 85), 85)
 	room._process(0.15)
-	_check(room.mini_cat.route.position.x > cat_start.x and room.mini_dog.route.position.x > dog_start.x
-		and room.mini_cat.route.position.y == cat_start.y and room.mini_dog.route.position.y == dog_start.y,
-		"mini pets visibly advance inside their own floor lanes")
-	room._process(1.0)
-	room._tick()
-	_check(room.mini_cat.play_elapsed >= 0.0 and room.mini_dog.play_elapsed >= 0.0,
-		"mini pets use the same playing animation at their toy stops")
+	var cat_position := room.apartment_cat.route.position
+	var dog_position := room.apartment_dog.route.position
+	room.show_layout(ROOM.Layout.ROOM, ROOM.Companion.BOTH, Activity.WORK)
+	_check(room.apartment_cat.route.position == cat_position and room.apartment_dog.route.position == dog_position
+		and room.apartment_cat.route.is_moving() and room.apartment_dog.route.is_moving(), "the camera never relocates pets")
 	room.show_layout(ROOM.Layout.STRIP, ROOM.Companion.BOTH, Activity.REST)
-	_check(room.mini_cat.is_sleeping() and room.mini_dog.is_sleeping(), "mini pets nap while the resident rests")
+	_check(room.apartment_cat.is_sleeping() and room.apartment_dog.is_sleeping(), "mini pets nap while the resident rests")
 	room.set_theme(ROOM.Themes.Style.OFFICE)
 	room.show_layout(ROOM.Layout.STRIP, ROOM.Companion.BOTH, Activity.WORK)
-	_check(room.mini_cat.is_sleeping() and room.mini_dog.is_sleeping(), "office leaves apartment pets inactive")
+	_check(room.apartment_cat.is_sleeping() and room.apartment_dog.is_sleeping(), "office leaves apartment pets inactive")
 	room.set_active(false)
 	_check(not room.is_processing() and room.clock.is_stopped(), "hidden mini pets pause with the room")
 	room.queue_free()
+
+
+func _check_bed_transfers() -> void:
+	for mode in [ROOM.Layout.ROOM, ROOM.Layout.STRIP]:
+		var room := ROOM.new()
+		root.add_child(room)
+		room.show_layout(mode, ROOM.Companion.NONE, Activity.WORK)
+		room.set_active(true)
+		room.show_layout(mode, ROOM.Companion.NONE, Activity.SLEEP)
+		_check(room.route.goal.x > ROOM.Apartment.BED.end.x and room.route.goal.y < ROOM.Apartment.BED.end.y,
+			"bed route turns past the footboard to the right side")
+		room._process(1.0)
+		var motion := room._bed_motion
+		_check(room.route.position == ROOM.Apartment.BED_ENTRY and motion.active(room.route),
+			"the walker reaches the bed before sitting")
+		room._process(0.6)
+		var seated := motion.progress
+		_check(seated > 0.25 and seated < 0.41, "the resident pauses at the edge before lifting the feet")
+		room.show_layout(mode, ROOM.Companion.NONE, Activity.WORK)
+		room._process(0.15)
+		_check(motion.progress < seated and room.route.position == ROOM.Apartment.BED_ENTRY,
+			"an interrupted sit reverses in place")
+		room.show_layout(mode, ROOM.Companion.NONE, Activity.SLEEP)
+		room._process(2.0)
+		_check(motion.progress == 1.0 and not motion.active(room.route), "bed transfer finishes")
+		room.show_layout(mode, ROOM.Companion.NONE, Activity.VIDEO)
+		room._process(1.1)
+		_check(room.route.position == ROOM.Apartment.BED_ENTRY and motion.progress > 0.25
+			and motion.progress < 0.41, "getting up pauses on the bed edge before walking")
+		if mode == ROOM.Layout.STRIP:
+			_check(room.apartment_view() == ROOM.BEDROOM_VIEW, "the camera stays on the rising resident")
+		room._process(4.0)
+		_check(room.route.position == ROOM.Apartment.SOFA_ENTRY and motion.progress == 0.0,
+			"the resident walks on after getting up")
+		if mode == ROOM.Layout.STRIP:
+			_check(room.apartment_view() == ROOM.LOUNGE_VIEW, "camera follows the walker into the lounge")
+		room.set_active(false)
+		room.free()

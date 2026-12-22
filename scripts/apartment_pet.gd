@@ -8,13 +8,16 @@ const PetArt := preload("res://scripts/pet_art.gd")
 const CAT_AISLE := 84.0
 const DOG_AISLE := 85.0
 const BED_TAKEOFF_X := 61.0
+const DOG_TAKEOFF_X := 29.0
+# Pet routes run on species-specific clocks. The final tuck lasts about a second.
+const BED_SETTLE_TIME := 0.60
 const FOOD_BOWL := Vector2(133, 81)
 const WATER_BOWL := Vector2(149, 81)
 const BOWL_SURFACE_OFFSET := Vector2(0, -0.9)
-const CAT_STOPS := [Vector2(29, CAT_AISLE), Vector2(99, CAT_AISLE), Vector2(211, CAT_AISLE),
+const CAT_STOPS := [Vector2(24, CAT_AISLE), Vector2(99, CAT_AISLE), Vector2(211, CAT_AISLE),
 	Vector2(48, CAT_AISLE), Vector2(155, CAT_AISLE),
 	Vector2(FOOD_BOWL.x - 8, CAT_AISLE), Vector2(WATER_BOWL.x - 8, CAT_AISLE)]
-const DOG_STOPS := [Vector2(64, DOG_AISLE), Vector2(158, DOG_AISLE), Vector2(223, DOG_AISLE),
+const DOG_STOPS := [Vector2(217, DOG_AISLE), Vector2(158, DOG_AISLE), Vector2(64, DOG_AISLE),
 	Vector2(112, DOG_AISLE), Vector2(175, DOG_AISLE),
 	Vector2(WATER_BOWL.x + 8, DOG_AISLE), Vector2(FOOD_BOWL.x + 8, DOG_AISLE)]
 const TOY_STOP := 1
@@ -32,6 +35,7 @@ var _stop := 0
 var _rest_remaining: float
 var _play_on_arrival := false
 var _asleep := false
+var _bed_settle := BED_SETTLE_TIME
 var _bed_landing := Vector2.INF
 var _bed_takeoff := Vector2.INF
 var _uses_bowls: bool
@@ -41,6 +45,9 @@ var seeking := false
 var visit_facing := -1
 var play_elapsed := -1.0
 var greeting := -1.0
+var visit_elapsed := 0.0
+var glance_remaining := 0.0
+var glance_facing := 1
 
 
 func _init(dog: bool, stops := [], walk := Callable()) -> void:
@@ -61,6 +68,8 @@ func is_sleeping() -> bool:
 
 
 func set_presence(wanted: bool, animated: bool, entrance: float, exit: float) -> void:
+	if not wanted:
+		glance_remaining = 0.0
 	if not animated:
 		if wanted and presence != Presence.PRESENT:
 			_reset_for_arrival(_stops[0].x)
@@ -103,6 +112,34 @@ func set_presence(wanted: bool, animated: bool, entrance: float, exit: float) ->
 	advance(0.0)
 
 
+func approach_bowl(edge: float) -> void:
+	var target := WATER_BOWL + Vector2(9.7, 3.0) if _dog else FOOD_BOWL + Vector2(-9.4, 3.0)
+	if presence == Presence.HIDDEN:
+		route.snap_to(Vector2(edge, target.y))
+		_bed_landing = Vector2.INF
+	_reset_for_arrival(target.x)
+	glance_remaining = 0.0
+	presence = Presence.ENTERING
+	route.stop()
+	if _bed_landing.is_finite() and route.position.y < _bed_takeoff.y:
+		route.move_through(target, _bed_exit_path())
+	else:
+		route.move_through(target, [])
+
+
+# A helper heads outside, a resident steps away to leave the bowls accessible.
+func leave_bowl(edge: float) -> void:
+	route.facing = 1 if _dog else -1
+	_bed_landing = Vector2.INF
+	_bed_takeoff = Vector2.INF
+	if is_finite(edge):
+		presence = Presence.LEAVING
+		route.move_through(Vector2(edge, route.position.y), [])
+	else:
+		_stop = 4 if _dog else TOY_STOP
+		route.move_through(_stops[_stop], [])
+
+
 func _reset_for_arrival(near_x: float) -> void:
 	_stop = 0
 	for index in _stops.size() - (2 if _uses_bowls else 0):
@@ -118,8 +155,28 @@ func _reset_for_arrival(near_x: float) -> void:
 	_rest_remaining = 6.0 if _dog else 3.5
 
 
+func napping() -> bool:
+	return _asleep or (pose == Activity.SLEEP and not route.is_moving() and not is_busy() and not visiting and not seeking)
+
+
+func responding() -> bool:
+	return greeting >= 0.0 and presence == Presence.PRESENT and not (
+		_asleep or visiting or seeking or is_busy() or _bed_landing.is_finite())
+
+
+func settling_on_bed() -> bool:
+	return _bed_settle < BED_SETTLE_TIME and _asleep and _bed_landing.is_finite() and (
+		presence == Presence.PRESENT and not route.is_moving())
+
+
 func advance(delta: float) -> void:
 	if presence == Presence.HIDDEN:
+		return
+	# Keep the route and its waypoints. Decelerate into a greeting, then finish the walk.
+	if responding():
+		delta *= 1.0 - smoothstep(0.0, 0.12, greeting) + smoothstep(1.09, 1.30, greeting)
+	if settling_on_bed():
+		_bed_settle = minf(BED_SETTLE_TIME, _bed_settle + delta)
 		return
 	route.advance(delta)
 	if not route.is_moving():
@@ -139,7 +196,9 @@ func _bed_exit_path() -> Array[Vector2]:
 func set_asleep(asleep: bool, spot := Vector2.INF, landing := Vector2.INF) -> void:
 	if presence != Presence.PRESENT or _asleep == asleep:
 		return
+	glance_remaining = 0.0
 	_asleep = asleep
+	_bed_settle = BED_SETTLE_TIME
 	visiting = false
 	seeking = false
 	_play_on_arrival = false
@@ -151,7 +210,9 @@ func set_asleep(asleep: bool, spot := Vector2.INF, landing := Vector2.INF) -> vo
 	if asleep and spot.is_finite():
 		_bed_landing = landing
 		if landing.is_finite():
-			_bed_takeoff = Vector2(BED_TAKEOFF_X, aisle)
+			_bed_settle = 0.0
+			# Approach the dog's side from the foot of the bed, not through the cat.
+			_bed_takeoff = Vector2(DOG_TAKEOFF_X if _dog else BED_TAKEOFF_X, aisle)
 			route.move_through(spot, [Vector2(route.position.x, aisle), _bed_takeoff, landing])
 		else:
 			route.move_to(spot, aisle)
@@ -169,7 +230,13 @@ func bed_jump_lift() -> float:
 		return 0.0
 	if absf(_bed_takeoff.lerp(_bed_landing, progress).x - route.position.x) > 0.1:
 		return 0.0
-	return sin(progress * PI) * _bed_takeoff.distance_to(_bed_landing) * 0.25
+	return 4.0 * progress * (1.0 - progress) * (3.4 if _dog else 5.5)
+
+
+func glance_at(x: float) -> void:
+	if not route.is_moving() and can_play_together():
+		glance_facing = 1 if x >= route.position.x else -1
+		glance_remaining = 1.65
 
 
 func tick(delta: float) -> void:
@@ -177,7 +244,10 @@ func tick(delta: float) -> void:
 		return
 	if not _asleep and _bed_landing.is_finite() and route.position.y >= _bed_takeoff.y:
 		_bed_landing = Vector2.INF
-	if _asleep or visiting or seeking or route.is_moving():
+	if _asleep or visiting or seeking or route.is_moving() or responding():
+		return
+	if glance_remaining > 0.0:
+		glance_remaining = maxf(0.0, glance_remaining - delta)
 		return
 	if _play_on_arrival:
 		_play_on_arrival = false
@@ -244,7 +314,7 @@ func is_busy() -> bool:
 
 
 func can_play_together() -> bool:
-	return presence == Presence.PRESENT and not (_asleep or visiting or seeking or _play_on_arrival or play_elapsed >= 0.0
+	return presence == Presence.PRESENT and greeting < 0.0 and glance_remaining <= 0.0 and not (_asleep or visiting or seeking or _play_on_arrival or play_elapsed >= 0.0
 		or _meal_at_stop() != Meal.NONE or (not route.is_moving() and pose == Activity.SLEEP))
 
 
@@ -266,6 +336,8 @@ func start_seek(x: float) -> void:
 func start_visit(facing: int) -> void:
 	seeking = false
 	visiting = true
+	visit_elapsed = 0.0
+	glance_remaining = 0.0
 	visit_facing = facing
 	_play_on_arrival = false
 	play_elapsed = -1.0
@@ -281,6 +353,14 @@ func finish_visit() -> void:
 	_move_to_stop()
 
 
+func greeting_pose() -> PetArt.PairPose:
+	if not responding() or napping() or greeting < 0.12 or greeting >= 1.09:
+		return PetArt.PairPose.ALERT
+	if _dog:
+		return PetArt.PairPose.DOG_BOW if greeting < 0.38 else PetArt.PairPose.DOG_TILT
+	return PetArt.PairPose.CAT_TAP if greeting < 0.62 else PetArt.PairPose.CAT_GROOM
+
+
 func paint(canvas: CanvasItem, art: PetArt, beat: int, scale_factor := 1.0, offset := Vector2.ZERO,
 		clip_x := Vector2.INF) -> void:
 	var size := _sprite_scale() * scale_factor
@@ -294,13 +374,36 @@ func paint(canvas: CanvasItem, art: PetArt, beat: int, scale_factor := 1.0, offs
 		art.paint_play(canvas, foot, _dog, route.facing, play_elapsed, size)
 		return
 	var moving := route.is_moving()
-	if greeting >= 0.0 and not moving and not _asleep and not visiting and not seeking:
-		var reaction := PetArt.PairPose.DOG_TILT if _dog else PetArt.PairPose.CAT_TAP
-		if greeting >= 0.14 and greeting < 0.86:
-			art.paint_pair(canvas, foot, _dog, route.facing, reaction, 0.0, sin(greeting * 18.0) * 0.045)
-			return
+	var reaction := greeting_pose()
+	if reaction != PetArt.PairPose.ALERT:
+		var ease := smoothstep(0.12, 0.25, greeting) * (1.0 - smoothstep(0.90, 1.09, greeting))
+		var sway := sin(greeting * 12.0) * 0.032 * ease
+		if reaction == PetArt.PairPose.DOG_TILT:
+			sway = -0.09 * sin(PI * smoothstep(0.38, 1.09, greeting))
+		art.paint_pair(canvas, foot, _dog, route.facing, reaction, 0.0, sway, scale_factor)
+		return
 	var at_visit := visiting and not moving
+	if at_visit and visit_elapsed > 0.25:
+		var phase := fposmod(visit_elapsed - 0.18, 1.0)
+		var lean := sin(phase * PI)
+		if _dog or (visit_elapsed > 1.1 and visit_elapsed < 2.1):
+			var response := PetArt.PairPose.DOG_TILT if _dog else PetArt.PairPose.CAT_TAP
+			art.paint_pair(canvas, foot, _dog, visit_facing, response, 0.0, -0.07 * lean)
+			return
+	if not moving and glance_remaining > 0.0 and greeting < 0.0:
+		var look := PetArt.PairPose.DOG_TILT if _dog else PetArt.PairPose.ALERT
+		art.paint_pair(canvas, foot, _dog, glance_facing, look, 0.0, -0.07 * sin(PI * smoothstep(0.0, 1.65, glance_remaining)), scale_factor)
+		return
+	if _asleep and _bed_landing.is_finite() and not moving:
+		art.paint_bed_nap(canvas, foot, _dog, route.facing, _bed_settle / BED_SETTLE_TIME,
+			beat + (11 if _dog else 0), scale_factor)
+		return
 	var lift := bed_jump_lift()
+	if lift > 0.0:
+		var t := (_bed_takeoff.y - route.position.y) / (_bed_takeoff.y - _bed_landing.y)
+		art.paint_bed_jump(canvas, foot - Vector2(0, lift), _dog, route.facing,
+			t if route.direction().y < 0 else 1.0 - t, size)
+		return
 	art.paint(canvas, foot, _dog, Activity.VIDEO if at_visit else pose,
-		visit_facing if at_visit else route.facing, beat, moving, int(route.distance_walked / 2.5), size, lift,
+		visit_facing if at_visit else route.facing, beat + (11 if _dog else 0), moving, int(route.distance_walked / 2.5), size, lift,
 		clip_x if presence != Presence.PRESENT else Vector2.INF)

@@ -25,6 +25,22 @@ func load_today(today: String) -> void:
 			total = saved.max(Vector2i.ZERO)
 
 
+func pause() -> void:
+	_previous_key = -1
+	_previous_mouse = -1
+
+
+func clear() -> Error:
+	if not storage.is_empty() and FileAccess.file_exists(storage):
+		var result := DirAccess.remove_absolute(storage)
+		if result != OK:
+			return result
+	total = Vector2i.ZERO
+	_dirty = false
+	pause()
+	return OK
+
+
 func sample(today: String) -> bool:
 	var key: int = ClassDB.class_call_static(NATIVE, &"key_down_count")
 	var mouse: int = ClassDB.class_call_static(NATIVE, &"mouse_down_count")

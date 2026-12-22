@@ -12,6 +12,16 @@ const SWITCH_WIDTH := 48
 const SWITCH_HEIGHT := 28
 const FONT_NAMES := ["PingFang SC", "Hiragino Sans GB", "Helvetica Neue"]
 
+const DARK_PANEL := Color("#2c2c2e")
+const DARK_BORDER := Color("#48484a")
+const DARK_INK := Color("#f5f5f7")
+const DARK_MUTED := Color("#bcbcc2")
+const DARK_SELECTED := Color("#454548")
+const DARK_MENU := Color("#414b59")
+const DARK_INDICATOR := Color("#93c7ff")
+const DARK_STATUS := Color("#a8dfc7")
+const DARK_ACCENT_INK := Color("#142e49")
+
 static var _regular_font: SystemFont
 static var _heading_font: FontVariation
 static var _font_language := ""
@@ -31,17 +41,17 @@ static func _text_font() -> Font:
 
 static func _scene_palette(dark: bool) -> Dictionary:
 	return {
-		"panel": Color("#354252") if dark else Color("#ede5d5"),
-		"border": Color("#8192a2") if dark else Color("#827966"),
-		"ink": Color("#eef3f6") if dark else Color("#373833"),
-		"muted": Color("#bdcad4") if dark else Color("#605947"),
-		"hover": Color("#546c78") if dark else Color("#d7dcc2"),
-		"selected": Color("#486570") if dark else Color("#c9d2ad"),
-		"selected_edge": Color("#82a3aa") if dark else Color("#898f71"),
+		"panel": DARK_PANEL if dark else Color("#fffefa"),
+		"border": DARK_BORDER if dark else Color("#bcb9ac"),
+		"ink": DARK_INK if dark else Color("#293c34"),
+		"muted": DARK_MUTED if dark else Color("#626c60"),
+		"hover": Color("#39393c") if dark else Color("#edf2e8"),
+		"selected": DARK_SELECTED if dark else Color("#e1efe3"),
+		"selected_edge": DARK_INDICATOR if dark else Color("#418067"),
 	}
 
 
-static func make(dark: bool) -> Theme:
+static func make(dark: bool, settings_page := true) -> Theme:
 	var result := Theme.new()
 	result.default_font_size = 13
 	result.default_font = _text_font()
@@ -51,27 +61,26 @@ static func make(dark: bool) -> Theme:
 		_heading_font.base_font = result.default_font
 		_heading_font.variation_embolden = 0.35
 	var palette := _scene_palette(dark)
-	var surface := Color("#26313e") if dark else Color("#f8f4ea")
+	var surface := Color("#1c1c1e") if dark else Color("#faf9f3")
 	var panel: Color = palette.panel
-	var field := Color("#2b3847") if dark else Color("#f8f4e9")
-	var border: Color = palette.border.darkened(0.36) if dark else palette.border.lightened(0.60)
+	var field := Color("#232325") if dark else Color("#faf9f4")
+	var border: Color = palette.border if dark else palette.border.lightened(0.60)
 	var ink: Color = palette.ink
 	var muted: Color = palette.muted
-	var accent := Color("#b6d9de") if dark else Color("#415838")
+	var accent := DARK_INDICATOR if dark else Color("#285f4e")
 	var selected: Color = palette.selected
 	var hover: Color = palette.hover
 	var pressed_border: Color = palette.selected_edge
-	var overview := Color("#242f3b") if dark else Color("#eee7d9")
-	var overview_border := Color("#6c7885") if dark else Color("#a09684")
-	var avatar := Color("#354454") if dark else Color("#e7deca")
+	var overview_border := DARK_BORDER if dark else Color("#e1ded1")
+	var avatar := DARK_SELECTED if dark else Color("#f1eee1")
 	var focus := _focus(accent)
 
 	result.set_stylebox("panel", "PanelContainer", _box(surface, surface, 0))
 	result.set_type_variation("SettingsCard", "PanelContainer")
-	result.set_stylebox("panel", "SettingsCard", _box(panel, border, 7 if dark else 5, 14, 11))
+	result.set_stylebox("panel", "SettingsCard", _box(panel, border, 12, 16, 13))
 	result.set_type_variation("OverviewCard", "PanelContainer")
-	var status_box := _box(overview, overview_border, 5, 12, 10)
-	status_box.border_width_bottom = 2
+	var status_box := _box(panel, overview_border, 12, 16, 13)
+	status_box.border_width_bottom = 1
 	result.set_stylebox("panel", "OverviewCard", status_box)
 	result.set_type_variation("AvatarFrame", "PanelContainer")
 	result.set_stylebox("panel", "AvatarFrame", _box(avatar, overview_border, 3, 4, 4))
@@ -83,14 +92,37 @@ static func make(dark: bool) -> Theme:
 	vertical_divider.color = overview_border
 	result.set_stylebox("separator", "VSeparator", vertical_divider)
 	result.set_constant("separation", "HSeparator", 1)
-	result.set_stylebox("panel", "TabContainer", _box(surface, surface, 0, 0, 10))
-	result.set_stylebox("tab_selected", "TabContainer", _box(selected, pressed_border, 6, 21, 8))
-	result.set_stylebox("tab_unselected", "TabContainer", _box(surface, surface, 6, 21, 8))
-	result.set_stylebox("tab_hovered", "TabContainer", _box(hover, hover, 6, 21, 8))
-	result.set_color("font_selected_color", "TabContainer", accent)
-	result.set_color("font_unselected_color", "TabContainer", muted)
-	result.set_color("font_hovered_color", "TabContainer", ink)
-	result.set_constant("side_margin", "TabContainer", 0)
+	result.set_stylebox("panel", "TabContainer", StyleBoxEmpty.new())
+	result.set_type_variation("SettingsSidebar", "PanelContainer")
+	var rail := Color("#242426") if dark else Color("#f0eee3")
+	result.set_stylebox("panel", "SettingsSidebar", _box(rail, rail, 0, 12, 22))
+	result.set_type_variation("SidebarButton", "Button")
+	result.set_stylebox("normal", "SidebarButton", _box(rail, rail, 9, 10, 6))
+	result.set_stylebox("hover", "SidebarButton", _box(hover, hover, 9, 10, 6))
+	var primary := DARK_INDICATOR if dark else Color("#2c604f")
+	var contrast := DARK_ACCENT_INK if dark else Color.WHITE
+	var dark_selection := dark and settings_page
+	var nav_fill := DARK_MENU if dark_selection else primary
+	var nav_text := DARK_INK if dark_selection else contrast
+	var nav_icon := DARK_INDICATOR if dark_selection else contrast
+	result.set_color("indicator", "SidebarButton", DARK_INDICATOR if dark_selection else Color.TRANSPARENT)
+	if dark_selection:
+		for type in ["SidebarButton", "ChoiceButton", "OptionButton"]:
+			result.set_stylebox("focus", type, focus)
+	for state in ["pressed", "hover_pressed"]:
+		result.set_stylebox(state, "SidebarButton", _box(nav_fill, nav_fill, 9, 10, 6))
+		result.set_color("font_" + state + "_color", "SidebarButton", nav_text)
+	for state in ["normal", "hover", "focus", "pressed", "hover_pressed"]:
+		var icon_color := nav_icon if state in ["pressed", "hover_pressed"] else ink
+		result.set_color("icon_" + state + "_color", "SidebarButton", icon_color)
+	result.set_type_variation("ChoiceButton", "Button")
+	result.set_stylebox("normal", "ChoiceButton", _box(panel, border, 10, 6, 6))
+	result.set_stylebox("hover", "ChoiceButton", _box(hover, pressed_border, 10, 6, 6))
+	for state in ["pressed", "hover_pressed"]:
+		var choice := _box(DARK_MENU if dark_selection else selected, pressed_border, 10, 6, 6)
+		choice.set_border_width_all(2)
+		result.set_stylebox(state, "ChoiceButton", choice)
+		result.set_color("font_" + state + "_color", "ChoiceButton", nav_text if dark_selection else accent)
 	result.set_color("font_color", "Label", ink)
 	result.set_type_variation("SecondaryLabel", "Label")
 	result.set_color("font_color", "SecondaryLabel", muted)
@@ -99,13 +131,13 @@ static func make(dark: bool) -> Theme:
 	if _heading_font != null:
 		result.set_font("font", "HeadingLabel", _heading_font)
 		result.set_font("font", "ActivityLabel", _heading_font)
-	result.set_color("font_color", "ActivityLabel", accent)
+	result.set_color("font_color", "ActivityLabel", DARK_STATUS if dark else accent)
 	result.set_type_variation("ErrorLabel", "Label")
 	result.set_color("font_color", "ErrorLabel", Color("#ffabb6") if dark else Color("#a52644"))
 	var fills := [Color("#aed1a1"), Color("#dec492"), Color("#a2c9e2")] if dark else [
 		Color("#5a7955"), Color("#9a713a"), Color("#507897")]
 	var values := fills if dark else [Color("#3d5d37"), Color("#785422"), Color("#3b607c")]
-	var track := Color("#3f4b5b") if dark else Color("#d9d1bf")
+	var track := Color("#48484a") if dark else Color("#e7e6dc")
 	for index in METRIC_STYLES.size():
 		var fill: Color = fills[index]
 		result.set_type_variation(METRIC_STYLES[index], "Control")
@@ -123,15 +155,18 @@ static func make(dark: bool) -> Theme:
 		result.set_stylebox("pressed", component, _box(selected, pressed_border, 8, 10, 5))
 		result.set_stylebox("hover_pressed", component, _box(selected, pressed_border, 8, 10, 5))
 		result.set_stylebox("disabled", component, _box(panel, border, 8, 10, 5))
-		result.set_stylebox("focus", component, focus)
+		if component != "OptionButton" or not dark_selection:
+			result.set_stylebox("focus", component, focus)
 		for state in BUTTON_TEXT_STATES:
 			result.set_color(state, component, ink)
 		result.set_color("font_disabled_color", component, muted)
 	result.set_constant("arrow_margin", "OptionButton", 9)
 	result.set_type_variation("PrimaryButton", "Button")
-	result.set_stylebox("normal", "PrimaryButton", _box(selected, pressed_border, 6, 12, 6))
-	result.set_stylebox("hover", "PrimaryButton", _box(hover, pressed_border, 6, 12, 6))
-	result.set_stylebox("pressed", "PrimaryButton", _box(selected.darkened(0.08), pressed_border, 6, 12, 6))
+	for state in BUTTON_TEXT_STATES:
+		result.set_color(state, "PrimaryButton", contrast)
+	result.set_stylebox("normal", "PrimaryButton", _box(primary, primary, 8, 12, 6))
+	result.set_stylebox("hover", "PrimaryButton", _box(primary.lightened(0.08), primary, 8, 12, 6))
+	result.set_stylebox("pressed", "PrimaryButton", _box(primary.darkened(0.08), primary, 8, 12, 6))
 
 	result.set_stylebox("normal", "LineEdit", _box(field, border, 8, 9, 5))
 	result.set_stylebox("focus", "LineEdit", focus)
@@ -147,11 +182,12 @@ static func make(dark: bool) -> Theme:
 	result.set_color("caret_color", "LineEdit", accent)
 	result.set_color("selection_color", "LineEdit", selected)
 	result.set_stylebox("panel", "PopupMenu", _box(panel, border, 8, 6, 5))
-	result.set_stylebox("hover", "PopupMenu", _box(selected, selected, 5, 6, 5))
+	var menu_hover: Color = nav_fill if dark else selected
+	result.set_stylebox("hover", "PopupMenu", _box(menu_hover, menu_hover, 5, 6, 5))
 	result.set_color("font_color", "PopupMenu", ink)
 	result.set_color("font_disabled_color", "PopupMenu", muted)
 	result.set_color("font_separator_color", "PopupMenu", accent)
-	_menu_marks(result, accent, muted, 1.0)
+	_menu_marks(result, Color.WHITE if dark else accent, muted, 1.0)
 	var menu_divider := StyleBoxLine.new()
 	menu_divider.color = border
 	for style in ["labeled_separator_left", "labeled_separator_right"]:
@@ -161,7 +197,7 @@ static func make(dark: bool) -> Theme:
 		result.set_icon(state, "SpinBox", _chevron_icon(muted, true))
 	for state in ["down", "down_hover", "down_pressed", "down_disabled"]:
 		result.set_icon(state, "SpinBox", _chevron_icon(muted, false))
-	result.set_color("font_hover_color", "PopupMenu", ink)
+	result.set_color("font_hover_color", "PopupMenu", nav_text if dark else ink)
 	result.set_color("font_color", "LinkButton", accent)
 	result.set_color("font_hover_color", "LinkButton", ink)
 	result.set_color("font_pressed_color", "LinkButton", ink)
@@ -187,89 +223,93 @@ static func make(dark: bool) -> Theme:
 	result.set_icon("unchecked", "CheckButton", _switch_icon(false, true, dark))
 	result.set_icon("checked_disabled", "CheckButton", _switch_icon(true, false, dark))
 	result.set_icon("unchecked_disabled", "CheckButton", _switch_icon(false, false, dark))
-	var slider_track := Color("#536276") if dark else Color("#c9c1b0")
-	var slider_fill := Color("#91b4b0") if dark else Color("#7c8d68")
+	var slider_track := Color("#545458") if dark else Color("#e4e5db")
+	var slider_fill := DARK_INDICATOR if dark else Color("#488268")
+	var slider_hover := DARK_INDICATOR.lightened(0.2) if dark else accent
 	result.set_stylebox("slider", "HSlider", _box(slider_track, slider_track, 2, 0, 2))
 	result.set_stylebox("grabber_area", "HSlider", _box(slider_fill, slider_fill, 2, 0, 2))
-	result.set_stylebox("grabber_area_highlight", "HSlider", _box(accent, accent, 2, 0, 2))
+	result.set_stylebox("grabber_area_highlight", "HSlider", _box(slider_hover, slider_hover, 2, 0, 2))
 	result.set_icon("grabber", "HSlider", _slider_handle(field, slider_fill))
-	result.set_icon("grabber_highlight", "HSlider", _slider_handle(field, accent))
+	result.set_icon("grabber_highlight", "HSlider", _slider_handle(field, slider_hover))
 	result.set_icon("grabber_disabled", "HSlider", _slider_handle(panel, slider_track))
+	result.set_type_variation("VolumeSlider", "HSlider")
 	return result
 
 
+# Desktop popups sit directly over the wallpaper, independently of the settings window.
+static func shortcut_palette(dark: bool) -> Dictionary:
+	return {
+		"panel": DARK_PANEL if dark else Color("#fbf9f2"),
+		"border": DARK_BORDER if dark else Color("#dedbd1"),
+		"ink": DARK_INK if dark else Color("#33433c"),
+		"muted": DARK_MUTED if dark else Color("#68736d"),
+		"hover": DARK_MENU if dark else Color("#305c50"),
+		"highlight_ink": DARK_INK if dark else Color("#ffffff"),
+		"selected": DARK_SELECTED if dark else Color("#e1eee6"),
+	}
+
+
 static func scene_toolbar(dark: bool) -> Theme:
-	var result := make(dark)
-	var palette := _scene_palette(dark)
-	var surface := Color(palette.panel, 0.98) if dark else Color(palette.panel)
-	var border: Color = palette.border
-	var hovered: Color = palette.hover
-	var pressed: Color = palette.selected
-	var pressed_border: Color = palette.selected_edge
-	var corner := 10 if dark else 5
-	var key_corner := 7 if dark else 4
-	var panel := _box(surface, border, corner, 5, 4)
-	if not dark:
-		panel.border_width_bottom = 2
-	result.set_stylebox("panel", "PanelContainer", panel)
-	var quiet := _box(Color.TRANSPARENT, Color.TRANSPARENT, key_corner, 4, 4)
+	var result := Theme.new()
+	var palette := shortcut_palette(dark)
+	result.set_stylebox("panel", "PanelContainer", _box(palette.panel, palette.border, 14, 9, 5))
+	var quiet := _box(Color.TRANSPARENT, Color.TRANSPARENT, 9, 4, 4)
+	var highlight := _box(palette.hover, palette.hover, 9, 4, 4)
 	for state in ["normal", "disabled"]:
 		result.set_stylebox(state, "Button", quiet)
-	result.set_stylebox("hover", "Button", _box(hovered, hovered, key_corner, 4, 4))
-	for state in ["pressed", "hover_pressed"]:
-		result.set_stylebox(state, "Button", _box(pressed, pressed_border, key_corner, 4, 4))
+	for state in ["hover", "hover_pressed"]:
+		result.set_stylebox(state, "Button", highlight)
+	result.set_stylebox("pressed", "Button", _box(palette.selected, palette.selected, 9, 4, 4))
 	result.set_type_variation("OpenShortcut", "Button")
 	for state in ["normal", "hover", "pressed"]:
-		result.set_stylebox(state, "OpenShortcut", _box(pressed, pressed_border, key_corner, 4, 4))
-	result.set_color("icon_disabled_color", "Button", Color(1, 1, 1, 0.42))
+		result.set_stylebox(state, "OpenShortcut", highlight)
+	for key in ["icon_normal_color", "icon_pressed_color"]:
+		result.set_color(key, "Button", palette.ink)
+		result.set_color(key, "OpenShortcut", palette.highlight_ink)
+	for key in ["icon_hover_color", "icon_hover_pressed_color"]:
+		result.set_color(key, "Button", palette.highlight_ink)
+	result.set_color("icon_disabled_color", "Button", Color(palette.ink, 0.42))
 	return result
 
 
 static func scene_hint(dark: bool, density: float) -> Theme:
 	var result := Theme.new()
 	result.default_font = _text_font()
-	var palette := _scene_palette(dark)
+	var palette := shortcut_palette(dark)
 	result.set_stylebox("panel", "PanelContainer", _box(palette.panel, palette.border,
-		roundi((7 if dark else 4) * density), roundi(9 * density), roundi(5 * density)))
+		roundi(11 * density), roundi(9 * density), roundi(7 * density)))
 	result.set_color("font_color", "Label", palette.ink)
 	return result
 
 
-static func room_menu(dark: bool, density: float = 1.0, shortcut := false) -> Theme:
+static func room_menu(dark: bool, density: float = 1.0) -> Theme:
 	var result := Theme.new()
-	if TranslationServer.get_locale().begins_with("zh"):
-		result.default_font = _text_font()
-	var surface := Color("#252933") if dark else Color("#fcfcfd")
-	var border := Color("#454a59") if dark else Color("#d8dbe3")
-	var ink := Color("#f3f4f8") if dark else Color("#202530")
-	var muted := Color("#a2a8b7") if dark else Color("#626978")
-	var hover := Color("#414a60") if dark else Color("#e8edf8")
-	if shortcut:
-		var palette := _scene_palette(dark)
-		surface = palette.panel
-		border = palette.border
-		ink = palette.ink
-		muted = palette.muted
-		hover = palette.hover
-	var corner := 9 if not shortcut or dark else 5
+	result.default_font = _text_font()
+	var palette := shortcut_palette(dark)
+	var surface: Color = palette.panel
+	var border: Color = palette.border
+	var ink: Color = palette.ink
+	var muted: Color = palette.muted
+	var hover: Color = palette.hover
+	var corner := 14
 	# PopupMenu measures its rows in window pixels, including its minimum window size.
 	result.set_font_size(&"font_size", &"PopupMenu", roundi(14 * density))
 	result.set_stylebox(&"panel", &"PopupMenu", _box(surface, border,
-		roundi(corner * density), roundi(8 * density), roundi(5 * density)))
-	result.set_stylebox(&"hover", &"PopupMenu", _box(hover, hover, roundi(6 * density)))
+		roundi(corner * density), roundi(8 * density), roundi(8 * density)))
+	result.set_stylebox(&"hover", &"PopupMenu", _box(hover, hover, roundi(8 * density)))
 	var separator := StyleBoxLine.new()
 	separator.color = border
 	separator.thickness = roundi(density)
 	result.set_stylebox(&"separator", &"PopupMenu", separator)
 	result.set_color(&"font_color", &"PopupMenu", ink)
-	result.set_color(&"font_hover_color", &"PopupMenu", ink)
+	result.set_color(&"font_hover_color", &"PopupMenu", palette.highlight_ink)
 	result.set_color(&"font_disabled_color", &"PopupMenu", muted)
-	result.set_constant(&"v_separation", &"PopupMenu", roundi(7 * density))
-	result.set_constant(&"h_separation", &"PopupMenu", roundi(7 * density))
+	result.set_constant(&"v_separation", &"PopupMenu", roundi(10 * density))
+	result.set_constant(&"h_separation", &"PopupMenu", roundi(8 * density))
 	for key in [&"item_start_padding", &"item_end_padding"]:
-		result.set_constant(key, &"PopupMenu", roundi(6 * density))
-	var check := (Color("#a8ddd5") if dark else Color("#4b5b36")) if shortcut else ink
-	_menu_marks(result, check, muted, density)
+		result.set_constant(key, &"PopupMenu", roundi(8 * density))
+	# PopupMenu multiplies the check texture by the current row text color.
+	_menu_marks(result, Color.WHITE, Color.WHITE, density)
 	return result
 
 
@@ -324,9 +364,10 @@ static func _chevron_icon(color: Color, up: bool) -> ImageTexture:
 
 static func _switch_icon(enabled: bool, interactive: bool, dark: bool) -> ImageTexture:
 	var surface: Color = _scene_palette(dark).panel
-	var rail := Color("#9bbab0" if dark else "#687d55") if enabled else Color("#303d4e" if dark else "#d7d0c2")
-	var edge := rail if enabled else Color("#778697" if dark else "#a89f8e")
-	var knob := Color("#273941" if dark and enabled else ("#e5ebed" if dark else "#fcf9ef"))
+	var on_color := DARK_INDICATOR if dark else Color("#418067")
+	var rail := on_color if enabled else Color("#1c1c1e" if dark else "#dddcd2")
+	var edge := rail if enabled else Color("#77777c" if dark else "#b6b8ad")
+	var knob := DARK_ACCENT_INK if dark and enabled else Color("#e5e5ea" if dark else "#fcf9ef")
 	if not interactive:
 		rail = rail.lerp(surface, 0.55)
 		edge = edge.lerp(surface, 0.50)

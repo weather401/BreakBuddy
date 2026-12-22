@@ -1,0 +1,17 @@
+# Chinese source strings already serve as the default UI.
+# Register the locale and app name for the macOS export.
+msgid ""
+msgstr ""
+"Project-Id-Version: 摸鱼搭子\n"
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "摸鱼搭子"
+msgstr "摸鱼搭子"
+
+msgid "深夜"
+msgstr "深夜"
+
+msgid "圣诞铃声"
+msgstr "圣诞铃声"

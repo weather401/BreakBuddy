@@ -1,10 +1,16 @@
 # Register the localized app name for the macOS bundle in Taiwan.
 msgid ""
 msgstr ""
-"Project-Id-Version: 牛马的一天\n"
+"Project-Id-Version: 摸鱼搭子\n"
 "Language: zh_TW\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "牛马的一天"
-msgstr "牛马的一天"
+msgid "摸鱼搭子"
+msgstr "摸鱼搭子"
+
+msgid "深夜"
+msgstr "深夜"
+
+msgid "圣诞铃声"
+msgstr "圣诞铃声"

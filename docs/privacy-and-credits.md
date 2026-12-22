@@ -82,18 +82,18 @@ The project author, weather401, identifies the following sound effects as commis
 - 引擎署名与随包许可文本参考 [Godot 的分发许可文档](https://docs.godotengine.org/en/stable/about/complying_with_licenses.html)。Godot 许可文件使用本项目构建引擎提供的许可证和版权信息。
 - The macOS distribution guide adapts [Apple's Developer ID guidance](https://developer.apple.com/developer-id/) and [notarization documentation](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) to the project scripts.
 
-### 办公室光影试用版 · 2026-12-14
+### 办公室光影
 
 晚霞窗景 `skyline_dusk.png` 与独立摆件图集 `winter_details.png` 由本项目对话生成。后者包含小树、礼物、格纹搭毯与垂吊绿植。角色、键鼠联动、天气与灯光由程序分层绘制。
 
-### 办公室角色试用版 · 2026-12-14
+### 办公室角色
 
-依据项目参考图 A03、A04，在本项目对话中生成了四张透明图集。工位坐姿使用 `staff_round.png`，迷你男角色行走和举杯使用 `hoodie.png`，空椅和举杯使用 `coffee_break.png`，花环、书本、文具与绿植使用 `office_accents.png`。衣服、光照与动作由场景和当前活动驱动。完整办公室行走、同事交谈和沙发休息等仍使用旧素材。
+依据项目参考图 A03、A04，在本项目对话中生成了四张透明图集。工位坐姿使用 `staff_round.png`，迷你男角色行走和举杯使用 `hoodie.png`，空椅和举杯使用 `coffee_break.png`，花环、书本、文具与绿植使用 `office_accents.png`。衣服、光照与动作由场景和当前活动驱动。
 
-### 办公室动作与家具 · 2026-12-14
+### 办公室动作与家具
 
 本项目对话依据工位造型和 A03、A04 生成了三套行走与交谈图集（`navy_motion.png`、`cream_motion.png`、`coral_motion.png`）、四阶段沙发休息图集（`lounge_motion.png`）和家具图集（`oak_details.png`）。办公室根据布局和角色选用服装，走路按路程切帧，交谈与休息由程序驱动。
 
-### 云窗办公室 · 昼夜与节日 · 2026-12-14
+### 云窗办公室 · 昼夜与节日
 
 按本项目提供的 A03、A04 重新生成了完整和迷你室内底图（studio_shell、studio_compact_shell）、双桌（studio_full_desks、studio_desks）、晴朗晚霞（studio_sunset、compact_dusk）、台灯与杯子等摆件（studio_accessories）和节日装饰（studio_trim）。沙发过渡动作来自本项目生成的 lounge_inbetweens。文件均位于 art/office，格式为 PNG。屏幕、时间、天气、点按区域和灯泡明暗由程序控制。非晚霞时段的天气窗景继续使用项目原有天气图集。

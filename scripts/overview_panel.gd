@@ -1,11 +1,14 @@
 extends VBoxContainer
 
+signal stats_requested
 signal rule_requested
 signal resume_requested
 signal follow_test_requested
 signal follow_test_rule_requested
 
 const Style := preload("res://scripts/settings_theme.gd")
+const Choices := preload("res://scripts/settings_choices.gd")
+const Atmosphere := preload("res://scripts/room_atmosphere.gd")
 const Resident := preload("res://scripts/resident_art.gd")
 const METRIC_NAMES := ["心情", "精力", "专注"]
 
@@ -39,7 +42,9 @@ class SegmentMeter extends Control:
 			queue_redraw()
 
 var _portrait := TextureRect.new()
-var _portrait_atlas := AtlasTexture.new()
+var _scene := Choices.preview(142)
+var _greeting := Style.label("", &"HeadingLabel", 17)
+var _location := Style.label("", &"ActivityLabel", 13)
 var _mood: Label
 var _bars: Array[SegmentMeter] = []
 var _values: Array[Label] = []
@@ -52,14 +57,19 @@ var _resume_button := Button.new()
 var _follow_test_button := Button.new()
 var _follow_test_result := Style.label("", &"SecondaryLabel", 12)
 var _follow_test_rule_button := Button.new()
-var _input_counts := Style.label("", &"Label", 13)
 var _recent := VBoxContainer.new()
 var _settings_icons: Array[TextureRect] = []
 var _events: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 14)
+	add_theme_constant_override("separation", 12)
+	var header := HBoxContainer.new()
+	_greeting.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(_greeting)
+	header.add_child(_location)
+	add_child(header)
+	add_child(_scene)
 	var card := PanelContainer.new()
 	card.theme_type_variation = &"OverviewCard"
 	add_child(card)
@@ -75,8 +85,6 @@ func _ready() -> void:
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_portrait_atlas.filter_clip = true
-	_portrait.texture = _portrait_atlas
 	avatar.add_child(_portrait)
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -135,10 +143,16 @@ func _ready() -> void:
 	var today := VBoxContainer.new()
 	today.add_theme_constant_override("separation", 8)
 	today_card.add_child(today)
-	today.add_child(_heading("今日键鼠", "keyboard"))
-	today.add_child(_input_counts)
+	var input_row := HBoxContainer.new()
+	today.add_child(input_row)
+	var recent_title := _heading("最近动作", "activity")
+	recent_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	input_row.add_child(recent_title)
+	var stats := Button.new()
+	stats.text = "使用统计  ›"
+	stats.pressed.connect(stats_requested.emit)
+	input_row.add_child(stats)
 	today.add_child(HSeparator.new())
-	today.add_child(_heading("最近动作", "activity"))
 	today.add_child(_recent)
 	_recent.add_theme_constant_override("separation", 5)
 
@@ -197,10 +211,17 @@ func _bind_settings_icons(attach: Callable) -> void:
 
 
 func set_character(character: Resident.Character) -> void:
-	var front: Texture2D = Resident.DEPTH_WALK[character][0]
-	var dimensions := front.get_size()
-	_portrait_atlas.atlas = front
-	_portrait_atlas.region = Rect2(0, 0, dimensions.x, minf(dimensions.x, dimensions.y))
+	_portrait.texture = Choices.portrait(character)
+
+
+func clear_scene() -> void:
+	_scene.texture = null
+
+
+func show_scene(picture: Texture2D, title: String, period: int) -> void:
+	_scene.texture = picture
+	_greeting.text = ["早安，慢慢醒来", "你好，今天也一起加油", "傍晚好，伸个懒腰吧", "晚上好，今天辛苦了", "夜深了，记得休息"][period]
+	_location.text = "%s  ·  %s" % [tr(title), tr(Atmosphere.TITLES[period + 1])]
 
 
 func refresh(stats: Vector3i, mood_label: String, action: String, mode: String,
@@ -255,7 +276,3 @@ func refresh_events(events: Array[Dictionary]) -> void:
 		row.add_child(Style.label("%02d:%02d" % [minute / 60, minute % 60], &"SecondaryLabel", 12))
 		if index > 0:
 			_recent.add_child(HSeparator.new())
-
-
-func refresh_input_counts(total: Vector2i, available: bool) -> void:
-	_input_counts.text = tr("键盘 %d 次    ·    鼠标 %d 次") % [total.x, total.y] if available else tr("当前环境不可用")

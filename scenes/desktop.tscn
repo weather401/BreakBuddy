@@ -5,6 +5,9 @@
 [node name="Desktop" type="Node"]
 script = ExtResource("1")
 
-[node name="Room" type="Node2D" parent="."]
+[node name="RoomFrame" type="Control" parent="."]
+mouse_filter = 2
+
+[node name="Room" type="Node2D" parent="RoomFrame"]
 texture_filter = 1
 script = ExtResource("2")

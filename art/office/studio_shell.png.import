@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://ct7o2jwgcabwy"
+path="res://.godot/imported/studio_shell.png-462449faae54c52eacdd7c5b4350543a.image"
+
+[deps]
+
+source_file="res://art/office/studio_shell.png"
+dest_files=["res://.godot/imported/studio_shell.png-462449faae54c52eacdd7c5b4350543a.image"]
+
+[params]
+

@@ -1,0 +1,43 @@
+config_version=5
+
+[application]
+config/name="BreakBuddy"
+config/version="0.9.62"
+config/icon="res://art/settings/pause.png"
+config/name_localized={"en": "BreakBuddy", "zh": "摸鱼搭子", "zh_CN": "摸鱼搭子", "zh_TW": "摸鱼搭子"}
+config/use_custom_user_dir=true
+config/custom_user_dir_name="BreakBuddy"
+run/main_scene="res://scenes/desktop.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+run/max_fps=30
+run/low_processor_mode=true
+
+[display]
+window/energy_saving/keep_screen_on=false
+window/size/viewport_width=560
+window/size/viewport_height=176
+window/size/resizable=false
+window/dpi/allow_hidpi=true
+window/size/borderless=true
+window/size/transparent=true
+window/size/always_on_top=true
+window/size/no_focus=true
+window/per_pixel_transparency/allowed=true
+window/subwindows/embed_subwindows=false
+
+[internationalization]
+locale/translations=PackedStringArray("res://locale/en.po", "res://locale/zh_CN.po", "res://locale/zh_TW.po")
+locale/fallback="zh_CN"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+rendering_device/staging_buffer/max_size_mb=8
+2d/batching/item_buffer_size=2048
+viewport/transparent_background=true
+environment/defaults/default_clear_color=Color(0, 0, 0, 0)
+textures/default_filters/use_nearest_mipmap_filter=false
+textures/vram_compression/import_etc2_astc=true
+
+[weather]
+met_contact="https://github.com/weather401/BreakBuddy"

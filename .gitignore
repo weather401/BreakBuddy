@@ -7,3 +7,35 @@ native/macos/activity.gdextension
 native/macos/activity.gdextension.uid
 native/macos/libidle_room_activity.dylib
 native/macos/idleroom-activity-*/
+
+# Windows build outputs and local toolchains
+/Windows/dist/
+/Windows/tools/cache/
+/Windows/tools/local/
+/Windows/tools/host/
+/Windows/tools/compiler/
+/Windows/tools/pe/
+*.dll
+*.exe
+*.pdb
+*.lib
+*.dylib
+*.pck
+*.zip
+*.app/
+*.framework/
+
+# Local credentials and signing material
+.env
+.env.*
+*.p12
+*.pfx
+*.p8
+*.key
+*.pem
+*.cer
+*.crt
+*.mobileprovision
+*.provisionprofile
+*.keychain*
+*.certSigningRequest

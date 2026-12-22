@@ -1,13 +1,13 @@
 extends RefCounted
 ## Colors are separated from the furniture geometry so each period reuses its artwork.
 
-enum Period { DAWN, DAY, DUSK, NIGHT }
+enum Period { DAWN, DAY, DUSK, NIGHT, LATE }
 
 const AUTO := 0
-const LIGHTS_ON_HOUR := 17
+const LIGHTS_ON_HOUR := 16
 const BEDTIME_HOUR := 22
 const MORNING_HOUR := 5
-const TITLES := ["跟随时间", "清晨", "白天", "傍晚", "夜间"]
+const TITLES := ["跟随时间", "清晨", "白天", "傍晚", "夜间", "深夜"]
 const PALETTES := [
 	{
 		"sky": Color("#746f91"), "horizon": Color("#dc9690"), "city": Color("#715c71"),
@@ -36,24 +36,33 @@ const PALETTES := [
 ]
 
 
-static func period_for_hour(hour: int) -> Period:
+static func period_for_hour(hour: int, minute := 0) -> Period:
 	if hour >= MORNING_HOUR and hour < 8:
 		return Period.DAWN
 	if hour >= 8 and hour < LIGHTS_ON_HOUR:
 		return Period.DAY
-	if hour >= LIGHTS_ON_HOUR and hour < 20:
+	if hour >= LIGHTS_ON_HOUR and hour * 60 + minute < 18 * 60 + 30:
 		return Period.DUSK
-	return Period.NIGHT
+	return Period.LATE if hour >= 23 or hour < MORNING_HOUR else Period.NIGHT
 
 
-static func resolve(mode: int, local_hour: int) -> Period:
+static func resolve(mode: int, local_hour: int, minute := 0) -> Period:
 	if mode <= AUTO or mode >= TITLES.size():
-		return period_for_hour(local_hour)
+		return period_for_hour(local_hour, minute)
 	return (mode - 1) as Period
 
 
 static func lamp_period(period: Period) -> bool:
-	return period == Period.DUSK or period == Period.NIGHT
+	return period == Period.DUSK or is_night(period)
+
+
+static func is_night(period: int) -> bool:
+	return period in [Period.NIGHT, Period.LATE]
+
+
+static func art_index(period: int) -> int:
+	# Midnight shares the city geometry with night, with its own lighting.
+	return mini(period, Period.NIGHT)
 
 
 static func bedtime(local_hour: int) -> bool:

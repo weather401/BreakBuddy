@@ -42,9 +42,9 @@
 
 ## 桌面只剩一个角，也住得下
 
-| 迷你小屋 | 迷你办公室 |
-| --- | --- |
-| ![迷你小屋里，橘猫趴在床边，女孩坐在画桌前](docs/screenshots/breakbuddy/mini-home.webp) | ![迷你办公室保留了两张桌子和窗外的夜景](docs/screenshots/breakbuddy/mini-office.webp) |
+| 小屋 · 书桌 | 小屋 · 客厅 | 办公室 · 双人座 |
+| --- | --- | --- |
+| ![女孩在书桌前画画，床边趴着橘猫](docs/screenshots/breakbuddy/mini-home.webp) | ![镜头跟到客厅，女孩坐在扶手椅上打游戏，小狗趴在脚边](docs/screenshots/breakbuddy/mini-lounge.webp) | ![窗外是夜景，两张桌子都在画面里](docs/screenshots/breakbuddy/mini-office.webp) |
 
 - **想看全景**，用完整布局。切到迷你小屋，镜头会跟着搭子在卧室和客厅间切换。
 - **挡住按钮了**，拖走、缩小，或打开「点击穿透」。想再摸猫，去菜单栏或系统托盘的爪印里关掉穿透。
@@ -59,7 +59,7 @@
 
 首次打开，选好场景和角色，点「开始陪伴」。右键桌宠，或点菜单栏、系统托盘里的爪印，就能打开设置。
 
-原「牛马的一天」Mac 正式版可右键选择「检查更新…」。若用的是「摸鱼搭子」0.9.61 预览版，请先退出旧版，手动安装一次。[查看升级说明和 SHA-256 校验文件](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.62)
+在 Mac 上，右键桌宠即可选择「检查更新…」。[版本说明和 SHA-256 校验文件](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.62)
 
 ## 它知道我在摸鱼吗？
 
@@ -73,4 +73,4 @@
 
 想让它学会转笔、给绿植浇水，还是趁你开会偷偷拆包裹？[来 Issues 说说](https://github.com/weather401/BreakBuddy/issues)。如果遇到故障，请带上系统版本、应用版本和复现步骤。
 
-[本地构建](docs/development.md) · [MIT 许可证](LICENSE) · 仓库中的源码仍对应较早的 macOS 版本。安装 0.9.62 请使用上面的平台压缩包。
+**0.9.62 源码** · [macOS 工程](project.godot) · [macOS 构建指南](docs/development.md) · [Windows 工程和构建指南](Windows/) · [MIT 许可证](LICENSE)

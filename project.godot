@@ -1,8 +1,10 @@
 config_version=5
 
 [application]
-config/name="Another Day of the Grind"
-config/name_localized={"en": "Another Day of the Grind", "zh": "牛马的一天", "zh_CN": "牛马的一天", "zh_TW": "牛马的一天"}
+config/name="BreakBuddy"
+config/version="0.9.62"
+config/icon="res://art/settings/pause.png"
+config/name_localized={"en": "BreakBuddy", "zh": "摸鱼搭子", "zh_CN": "摸鱼搭子", "zh_TW": "摸鱼搭子"}
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/IdleRoom"
 run/main_scene="res://scenes/desktop.tscn"
@@ -29,6 +31,11 @@ locale/fallback="zh_CN"
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+; Login-time OpenGL pixel formats can fail for every secondary macOS window.
+renderer/rendering_method.macos="mobile"
+rendering_device/driver.macos="metal"
+rendering_device/staging_buffer/max_size_mb=8
+2d/batching/item_buffer_size=2048
 viewport/transparent_background=true
 environment/defaults/default_clear_color=Color(0, 0, 0, 0)
 textures/default_filters/use_nearest_mipmap_filter=false

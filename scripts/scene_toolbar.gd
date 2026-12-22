@@ -10,24 +10,31 @@ signal pet_requested
 signal mute_requested
 
 const Style := preload("res://scripts/settings_theme.gd")
+const BUTTON_GAP := 5
 const BUTTON_SIZE := Vector2(36, 36)
 const ICON_SIZE := 24
 const ICON_RASTER_SCALE := 2.0
 const TOOLBAR_PATHS := {
-	"mode": "M3 4h18v13H3zM9 21h6m-3-4v4M7 9h9m-2-2 2 2-2 2m3 2H8m2-2-2 2 2 2",
+	"mode": "M4 8h16l-4-4M20 16H4l4 4",
 	"manual": "M8 12V5a1.5 1.5 0 0 1 3 0v6h6a2 2 0 0 1 2 2v2c0 4-2 6-6 6h-1c-2 0-3.5-1-5-3l-3-4a1.5 1.5 0 0 1 2.2-2L8 14Z",
-	"activity": "M3 5l5 4-5 4Zm9 2h9m-9 5h9m-9 5h9M3 17h5",
-	"weather": "M7 19h11a3 3 0 1 0-.3-6 4 4 0 0 0-7.5-.8A3.5 3.5 0 1 0 7 19Z",
+	"activity": "M6.5 4.5v15L19 12Z",
+	"weather": "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10Z",
 	"scene": "M2 11l10-8 10 8M5 9v12h14V9M10 21v-6h4v6",
-	"character": "M12.5 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0Zm-11 12v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1Zm15-13H22m-2-2 2 2-2 2m2 3h-5.5m2-2-2 2 2 2",
+	"character": "M12 4a4 4 0 1 0 0 8 4 4 0 1 0 0-8ZM4 20v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1",
 	"pet": "M7 16c0-2 3-4.5 5-4.5s5 2.5 5 4.5a2.8 2.8 0 0 1-2.8 2.8c-.9 0-1.3-.5-2.2-.5s-1.3.5-2.2.5A2.8 2.8 0 0 1 7 16Z",
-	"layout": "M4 7V4h3m10 0h3v3m0 10v3h-3m-10 0H4v-3M7 7l3 3m0-3v3H7m10-3-3 3m3 0h-3V7M7 17l3-3m-3 0h3v3m7 0-3-3m0 3v-3h3",
-	"full": "M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6M9 9 4 4m11 5 5-5M9 15l-5 5m11-5 5 5",
+	"layout": "M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5",
+	"full": "M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5",
 	"sound": "M3 10h4l5-4v12l-5-4H3zm13-1c2 1.5 2 4.5 0 6m3-8c3 2 3 8 0 10",
 	"muted": "M3 10h4l5-4v12l-5-4H3z",
 }
 const RAIN_CLOUD := "M4 9h10a2.5 2.5 0 1 0-.8-5 4 4 0 0 0-7 1A2 2 0 1 0 4 9Z"
 const ICON_PATHS := {
+	"no_pet": "M9 2a7 7 0 1 0 0 14A7 7 0 0 0 9 2ZM4 4l10 10",
+	"break": "M2 6h10v5a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4ZM12 7h2a2 2 0 0 1 0 4h-2M5 2v2m4-2v2",
+	"shrink": "M2 7h5V2m4 0v5h5M2 11h5v5m4 0v-5h5",
+	"expand": "M2 7V2h5m4 0h5v5M2 11v5h5m4 0h5v-5",
+
+	"tree": "M9 1 4 7h2l-4 6h14l-4-6h2ZM9 13v4",
 	"scene": "M2 8 9 2l7 6v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1Zm5 8v-5h4v5",
 	"character": "M6 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM1.5 15v-1.5A3.5 3.5 0 0 1 5 10h2a3.5 3.5 0 0 1 3.5 3.5V15Zm10-9H17m-2-2 2 2-2 2m2 3h-5.5m2 2-2-2 2-2",
 	"layout": "M2 4h14v10H2zM2 10h14",
@@ -61,6 +68,7 @@ const ICON_PATHS := {
 	"release": "M3 3h5l7.2 7.2a1 1 0 0 1 0 1.4l-3.6 3.6a1 1 0 0 1-1.4 0L3 8Zm2.5 2.6h.1",
 	"location": "M9 16s5-4.5 5-9a5 5 0 0 0-10 0c0 4.5 5 9 5 9Zm0-11a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z",
 	"visibility": "M1 9s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5Zm8-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z",
+	"lock": "M4 8h10v8H4zM6 8V5a3 3 0 1 1 6 0v3m-3 3v2",
 	"pin": "M6 3h6m-5 0v5l-3 3h10l-3-3V3m-2 8v5",
 	"cursor": "M4 2v12l3-3 3 5 2-1-3-5 5-1Z",
 	"settings": "M2 5h14M2 9h14M2 13h14M6 3v4m6 0v4m-5 0v4",
@@ -68,6 +76,7 @@ const ICON_PATHS := {
 	"size": "M3 7V3h4m8 0h4v4m0 8v4h-4m-8 0H3v-4M7 7l4 4m0-4v4H7m8-4-4 4m4 0h-4V7M7 15l4-4m-4 0h4v4m4 0-4-4m0 4v-4h4",
 	"login": "M10 2h4v14h-4M8 9H2m4-3L3 9l3 3",
 	"keyboard": "M2 5h14v9H2zm2 3h.1m3 0h.1m3 0h.1m3 0h.1M5 11h8",
+	"about": "M9 2a7 7 0 1 0 0 14A7 7 0 0 0 9 2ZM9 8.5v4M9 5.5v.2",
 	"levels": "M4 13V5m5 8V3m5 10V7",
 }
 
@@ -84,7 +93,8 @@ var _dark := -1
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 3)
+	row.add_theme_constant_override(&"separation", BUTTON_GAP)
+	row.sort_children.connect(queue_redraw)
 	add_child(row)
 	_mode = _add_button(row, "mode", "", mode_requested.emit)
 	_mode.toggle_mode = true
@@ -95,6 +105,16 @@ func _ready() -> void:
 	_pet = _add_button(row, "pet", "切换宠物", pet_requested.emit)
 	_layout = _add_button(row, "layout", "", layout_requested.emit)
 	_sound = _add_button(row, "sound", "", mute_requested.emit)
+	_sound.toggle_mode = true
+
+
+func _draw() -> void:
+	if _dark < 0:
+		return
+	var edge: Color = Style.shortcut_palette(bool(_dark)).border
+	for button: Button in [shortcut_button(&"scene"), _layout]:
+		var x: float = get_child(0).position.x + button.position.x - BUTTON_GAP * 0.5
+		draw_line(Vector2(x, 13), Vector2(x, size.y - 13), edge, 1.0)
 
 
 func _add_button(row: HBoxContainer, icon_name: String, hint: String, action: Callable) -> Button:
@@ -115,9 +135,11 @@ func sync(dark: bool, mini: bool, pet_available: bool, sound: bool, following: b
 		is_girl: bool) -> void:
 	if _dark != int(dark):
 		_dark = int(dark)
+		queue_redraw()
 		theme = Style.scene_toolbar(dark)
+	if not _icons.has("mode"):
 		for name: String in TOOLBAR_PATHS:
-			_icons[name] = _make_toolbar_icon(name, dark)
+			_icons[name] = _make_toolbar_icon(name)
 		for button: Button in get_child(0).get_children():
 			button.icon = _icons[String(button.name)]
 	following = following and can_follow
@@ -129,7 +151,9 @@ func sync(dark: bool, mini: bool, pet_available: bool, sound: bool, following: b
 	_character.set_meta(&"hover_title", "切换到男孩" if is_girl else "切换到女孩")
 	_layout.icon = _icons["full" if mini else "layout"]
 	_layout.set_meta(&"hover_title", "切换到完整布局" if mini else "切换到迷你布局")
+	shortcut_button(&"scene").set_meta(&"hover_title", "切换到办公室" if pet_available else "切换到小屋")
 	_pet.visible = pet_available
+	_sound.set_pressed_no_signal(not sound)
 	_sound.icon = _icons["sound" if sound else "muted"]
 	_sound.set_meta(&"hover_title", "静音" if sound else "取消静音")
 
@@ -148,10 +172,21 @@ func fit(available_width: int, density: float) -> Vector2i:
 	return Vector2i((size * scale).ceil())
 
 
+func sidebar_icon(name: String) -> Texture2D:
+	return _make_icon(name, "#ffffff", 1.0)
+
+
+func popup_icon(name: String, density: float) -> Texture2D:
+	var key := "popup/%s/%s" % [name, density]
+	if not _icons.has(key):
+		_icons[key] = _make_icon(name, "#ffffff", density * (16.0 / 18.0))
+	return _icons[key]
+
+
 func menu_icon(name: String, dark: bool, density: float) -> Texture2D:
 	var key := "%s/%d/%s" % [name, int(dark), density]
 	if not _icons.has(key):
-		_icons[key] = _make_icon(name, "#f3f4f8" if dark else "#202530", density * (16.0 / 18.0))
+		_icons[key] = _make_icon(name, "#" + Style.DARK_INK.to_html(false) if dark else "#344d41", density * (16.0 / 18.0))
 	return _icons[key]
 
 
@@ -163,19 +198,15 @@ static func button_bounds(button: Button) -> Rect2:
 	return button.get_global_transform() * Rect2(Vector2.ZERO, button.size)
 
 
-static func _make_toolbar_icon(name: String, dark: bool) -> Texture2D:
-	var ink := "#e4ebf0" if dark else "#373833"
+static func _make_toolbar_icon(name: String) -> Texture2D:
 	var detail := ""
-	if name == "weather":
-		detail = '<path d="M8 2v2m-5 2 1 1m9-1 1-1M4 10a4 4 0 1 1 8-1" stroke="%s"/>' % (
-			"#d5b474" if dark else "#805b2a")
-	elif name == "pet":
-		detail = '<path d="M4.5 11h.1m4-4h.1m6.7 0h.1m4 4h.1" stroke-width="3.2"/>'
+	if name == "pet":
+		detail = '<path d="M4 10h.1m4.8-4h.1m6 0h.1m4.8 4h.1" stroke-width="3.5"/>'
 	elif name == "muted":
 		detail = '<path d="m16 10 5 5m0-5-5 5"/>'
-	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><g fill="%s" stroke="%s" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="%s"/>%s</g></svg>'
+	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><g fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="%s"/>%s</g></svg>'
 	var icon := Image.new()
-	icon.load_svg_from_string(svg % [ink if name in ["activity", "pet"] else "none", ink, TOOLBAR_PATHS[name], detail], ICON_RASTER_SCALE)
+	icon.load_svg_from_string(svg % [TOOLBAR_PATHS[name], detail], ICON_RASTER_SCALE)
 	return ImageTexture.create_from_image(icon)
 
 

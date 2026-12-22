@@ -30,6 +30,12 @@ class ResourceUsage(ctypes.Structure):
 
 
 def process_sampler():
+    # Darwin reports rusage CPU counters in Mach ticks. Their duration differs
+    # between Intel and Apple Silicon. Normalize once at the sampling boundary.
+    timebase = (ctypes.c_uint32 * 2)()
+    if ctypes.CDLL(None).mach_timebase_info(ctypes.byref(timebase)) != 0 or not timebase[1]:
+        raise OSError("Could not determine the Mach clock timebase")
+    numer, denom = timebase
     library = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
     sample = library.proc_pid_rusage
     sample.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.POINTER(ResourceUsage)]
@@ -39,6 +45,8 @@ def process_sampler():
         value = ResourceUsage()
         if sample(pid, 0, ctypes.byref(value)) != 0:
             raise ProcessLookupError(f"macOS could not sample process {pid}, errno {ctypes.get_errno()}")
+        value.user_time = value.user_time * numer // denom
+        value.system_time = value.system_time * numer // denom
         return value
 
     return read
@@ -80,18 +88,20 @@ def bundle_executable(bundle):
 
 def idle_room_processes():
     probe = subprocess.run(
-        ["/usr/sbin/lsof", "-c", "IdleRoom", "-c", "Desk Days", "-c", "A Wage Slave", "-c", "Another Day",
+        ["/usr/sbin/lsof", "-c", "BreakBuddy", "-c", "摸鱼搭子", "-c", "IdleRoom", "-c", "Desk Days", "-c", "A Wage Slave", "-c", "Another Day",
          "-c", "牛马的一天", "-a", "-d", "txt", "-Fn"],
         capture_output=True, text=True, timeout=10,
     )
     if probe.returncode not in (0, 1) or probe.stderr.strip():
-        raise OSError("Could not check for an existing IdleRoom process")
+        raise OSError("Could not check for an existing BreakBuddy process")
     processes = {}
     pid = None
     for line in probe.stdout.splitlines():
         if line.startswith("p") and line[1:].isdigit():
             pid = int(line[1:])
-        elif pid is not None and line.endswith(("/IdleRoom.app/Contents/MacOS/IdleRoom",
+        elif pid is not None and line.endswith(("/BreakBuddy.app/Contents/MacOS/BreakBuddy",
+                                               "/摸鱼搭子.app/Contents/MacOS/摸鱼搭子",
+                                               "/IdleRoom.app/Contents/MacOS/IdleRoom",
                                                "/DeskDays.app/Contents/MacOS/Desk Days",
                                                "/Desk Days.app/Contents/MacOS/Desk Days",
                                                "/A Wage Slave’s Day.app/Contents/MacOS/A Wage Slave’s Day",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the IdleRoom activity extension against the installed Godot 4.7 API."""
+"""Build the BreakBuddy activity extension against the installed Godot 4.7 API."""
 
 import argparse
 import json
@@ -24,7 +24,7 @@ def main():
         api = json.loads((build_dir / "extension_api.json").read_text(encoding="utf-8"))
         header = api["header"]
         if (header["version_major"], header["version_minor"]) != (4, 7):
-            raise SystemExit("IdleRoom requires the Godot 4.7 GDExtension API.")
+            raise SystemExit("BreakBuddy requires the Godot 4.7 GDExtension API.")
         sizes = next(entry["sizes"] for entry in api["builtin_class_sizes"]
                      if entry["build_configuration"] == "float_64")
         if {entry["name"]: entry["size"] for entry in sizes

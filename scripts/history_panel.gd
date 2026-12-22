@@ -6,6 +6,12 @@ const Categories := preload("res://scripts/activity_categories.gd")
 const Style := preload("res://scripts/settings_theme.gd")
 const MAX_LISTED_DAYS := 90
 
+signal statistics_changed(enabled: bool)
+
+const PRIVACY_HINT := "关闭后仍可联动动作，不再累计活动时长和键鼠次数。已有记录会保留。"
+var _input_counts := Style.label("")
+var recording := CheckButton.new()
+var clear_counts: Callable
 var history: History
 var _day := ""
 var _day_choices := OptionButton.new()
@@ -26,6 +32,17 @@ var _refresh_timer := Timer.new()
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 10)
+	recording.text = "保存本机统计"
+	recording.set_pressed_no_signal(history.enabled)
+	recording.toggled.connect(statistics_changed.emit)
+	add_child(recording)
+	var hint := Style.label(PRIVACY_HINT, &"SecondaryLabel", 12)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(hint)
+	add_child(HSeparator.new())
+	add_child(Style.label("今日键鼠", &"HeadingLabel", 15))
+	add_child(_input_counts)
+	add_child(HSeparator.new())
 	_day = _today()
 	var dates := HBoxContainer.new()
 	dates.add_theme_constant_override("separation", 6)
@@ -58,16 +75,35 @@ func _ready() -> void:
 	actions.add_child(export_button)
 	export_button.pressed.connect(func():
 		_export.title = tr("导出活动时长")
-		_export.current_file = tr("牛马的一天_活动时长.csv")
+		_export.current_file = tr("摸鱼搭子_活动时长.csv")
 		_export.popup_centered_ratio())
 	var clear_button := Button.new()
-	clear_button.text = "清空记录…"
+	clear_button.text = "清空时长…"
 	clear_button.pressed.connect(func():
 		_clear.title = tr("清空活动记录")
 		_clear.popup_centered())
 	actions.add_child(clear_button)
 	add_child(actions)
+	if clear_counts.is_valid():
+		var erase := Button.new()
+		erase.text = "清空今日键鼠次数…"
+		add_child(erase)
+		var confirm := ConfirmationDialog.new()
+		confirm.title = "清空今日键鼠次数"
+		confirm.dialog_text = "删除本机保存的今日键盘和鼠标次数？活动时长会保留。"
+		confirm.ok_button_text = "清空记录"
+		confirm.cancel_button_text = "取消"
+		add_child(confirm)
+		erase.pressed.connect(func(): confirm.popup_centered())
+		confirm.confirmed.connect(func():
+			_status.text = "已清空今日键鼠次数" if clear_counts.call() == OK else "清空失败，已保留记录")
 	add_child(_status)
+	if history.read_only:
+		var warning := Style.label("", &"SecondaryLabel", 12)
+		warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		add_child(warning)
+		_clear.confirmed.connect(func(): warning.visible = history.read_only, CONNECT_DEFERRED)
+		warning.text = "历史记录无法完整读取，原文件已保留。本次新增时长仅在内存中，可导出 CSV。"
 	_export.access = FileDialog.ACCESS_FILESYSTEM
 	_export.file_mode = FileDialog.FILE_MODE_SAVE_FILE
 	_export.use_native_dialog = true
@@ -282,3 +318,10 @@ func _clear_history() -> void:
 	var result := history.clear()
 	_status.text = "已清空记录" if result == OK else "清空失败，已保留记录"
 	refresh()
+
+
+func refresh_input_counts(total: Vector2i, available: bool, recording := true) -> void:
+	if not recording:
+		_input_counts.text = tr("已关闭统计")
+		return
+	_input_counts.text = tr("键盘 %d 次    ·    鼠标 %d 次") % [total.x, total.y] if available else tr("当前环境不可用")

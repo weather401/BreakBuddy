@@ -80,18 +80,6 @@ const UNLIT_LAMPS := {
 }
 
 var _images: Dictionary[String, Image] = {}
-var _overlay_name := &""
-var _overlay_texture: Texture2D
-
-
-func overlay_texture(name: StringName, size: Vector2i) -> Texture2D:
-	if _overlay_name != name:
-		_overlay_name = name
-		# The depth-sorted console overlay only needs desktop display resolution.
-		var image := source_image(ASSETS[name])
-		image.resize(size.x, size.y, Image.INTERPOLATE_LANCZOS)
-		_overlay_texture = ImageTexture.create_from_image(image)
-	return _overlay_texture
 
 
 static func source_image(path: String) -> Image:

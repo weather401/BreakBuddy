@@ -24,7 +24,10 @@ func _run() -> void:
 	var desktop := StableDisplayDesktop.new()
 	var room := Desktop.RoomArt.new()
 	room.name = "Room"
-	desktop.add_child(room)
+	desktop.room_frame = Control.new()
+	desktop.room_frame.name = "RoomFrame"
+	desktop.add_child(desktop.room_frame)
+	desktop.room_frame.add_child(room)
 	root.add_child(desktop)
 	desktop.native_desktop = false
 	desktop.active_usable = Rect2i(0, 24, 3000, 1800)

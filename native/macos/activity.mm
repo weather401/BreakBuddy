@@ -10,6 +10,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <type_traits>
 
 @protocol DeskDaysUpdater
 - (instancetype)initWithStartingUpdater:(BOOL)start updaterDelegate:(id)updaterDelegate
@@ -17,7 +18,41 @@
 - (void)checkForUpdates:(id)sender;
 @end
 
+// LSUIElement applications receive a reopen Apple event even without a Dock window.
+// Defer scene changes to the Godot main loop, outside AppKit's event dispatch.
+@interface IdleRoomReopen : NSObject
+@property(nonatomic) BOOL pending;
+@end
+
+@implementation IdleRoomReopen
+- (void)reopen:(NSAppleEventDescriptor *)event reply:(NSAppleEventDescriptor *)reply {
+    (void)event;
+    (void)reply;
+    self.pending = YES;
+}
+@end
+
 namespace {
+IdleRoomReopen *reopen_handler;
+
+std::int64_t observe_reopen() {
+    if (!NSThread.isMainThread || !NSApp) {
+        return 0;
+    }
+    if (!reopen_handler) {
+        reopen_handler = [IdleRoomReopen new];
+        [NSAppleEventManager.sharedAppleEventManager setEventHandler:reopen_handler
+            andSelector:@selector(reopen:reply:) forEventClass:kCoreEventClass andEventID:kAEReopenApplication];
+    }
+    return 1;
+}
+
+std::int64_t take_reopen() {
+    const BOOL pending = reopen_handler.pending;
+    reopen_handler.pending = NO;
+    return pending;
+}
+
 constexpr char CLASS_NAME[] = "IdleRoomMacActivity";
 // The build script checks these opaque value sizes against the installed Godot API.
 struct alignas(void *) GodotName { std::byte storage[8]; };
@@ -186,6 +221,12 @@ NSWindow *window_from_handle(std::int64_t handle) {
     return nil;
 }
 
+// Unknown handles must never strand the overlay in the suspended state.
+std::int64_t window_occluded(std::int64_t handle) {
+    NSWindow *window = window_from_handle(handle);
+    return window && !(window.occlusionState & NSWindowOcclusionStateVisible) ? 1 : 0;
+}
+
 std::int64_t remove_window_shadow(std::int64_t handle) {
     NSWindow *window = window_from_handle(handle);
     if (window == nil) {
@@ -193,6 +234,16 @@ std::int64_t remove_window_shadow(std::int64_t handle) {
     }
     window.hasShadow = NO;
     return 1;
+}
+
+// Apply opacity once to the composited room, so overlapping sprites stay opaque to each other.
+std::int64_t set_window_opacity(std::int64_t handle, std::int64_t percent) {
+    NSWindow *window = window_from_handle(handle);
+    if (!window || percent < 50 || percent > 100) {
+        return 0;
+    }
+    window.alphaValue = percent / 100.0;
+    return static_cast<std::int64_t>(window.alphaValue * 100.0 + 0.5);
 }
 
 NSOpenPanel *application_panel;
@@ -257,31 +308,44 @@ std::int64_t check_for_updates() {
     return 1;
 }
 
-template <std::int64_t (*Run)(std::int64_t)>
+template <auto Run>
 void call_with_int(void *, GDExtensionClassInstancePtr, const GDExtensionConstVariantPtr *args,
                    GDExtensionInt count, GDExtensionVariantPtr result, GDExtensionCallError *error) {
-    if (count != 1) {
-        error->error = count < 1 ? GDEXTENSION_CALL_ERROR_TOO_FEW_ARGUMENTS : GDEXTENSION_CALL_ERROR_TOO_MANY_ARGUMENTS;
-        error->expected = 1;
+    constexpr int arity = std::is_invocable_v<decltype(Run), std::int64_t> ? 1 : 2;
+    if (count != arity) {
+        error->error = count < arity ? GDEXTENSION_CALL_ERROR_TOO_FEW_ARGUMENTS : GDEXTENSION_CALL_ERROR_TOO_MANY_ARGUMENTS;
+        error->expected = arity;
         return;
     }
-    std::int64_t handle{};
-    variant_to(GDEXTENSION_VARIANT_TYPE_INT)(&handle, const_cast<GDExtensionVariantPtr>(args[0]));
-    std::int64_t applied = Run(handle);
+    std::int64_t values[arity]{};
+    for (int i = 0; i < arity; ++i) {
+        variant_to(GDEXTENSION_VARIANT_TYPE_INT)(&values[i], const_cast<GDExtensionVariantPtr>(args[i]));
+    }
+    std::int64_t applied;
+    if constexpr (arity == 1) {
+        applied = Run(values[0]);
+    } else {
+        applied = Run(values[0], values[1]);
+    }
     destroy_variant(result);
     variant_from(GDEXTENSION_VARIANT_TYPE_INT)(result, &applied);
     error->error = GDEXTENSION_CALL_OK;
 }
 
-template <std::int64_t (*Run)(std::int64_t)>
+template <auto Run>
 void ptrcall_with_int(void *, GDExtensionClassInstancePtr, const GDExtensionConstTypePtr *args,
                      GDExtensionTypePtr result) {
-    *static_cast<std::int64_t *>(result) = Run(*static_cast<const std::int64_t *>(args[0]));
+    auto handle = *static_cast<const std::int64_t *>(args[0]);
+    if constexpr (std::is_invocable_v<decltype(Run), std::int64_t>) {
+        *static_cast<std::int64_t *>(result) = Run(handle);
+    } else {
+        *static_cast<std::int64_t *>(result) = Run(handle, *static_cast<const std::int64_t *>(args[1]));
+    }
 }
 
 void add_method(GodotName &class_name, const char *method_name, GDExtensionVariantType type,
                 GDExtensionClassMethodCall callback, GDExtensionClassMethodPtrCall ptr_callback,
-                const char *integer_argument = nullptr) {
+                const char *integer_argument = nullptr, const char *second_argument = nullptr) {
     GodotName name, empty_name;
     GodotString hint;
     make_name(&name, method_name);
@@ -301,21 +365,23 @@ void add_method(GodotName &class_name, const char *method_name, GDExtensionVaria
     method.method_flags = GDEXTENSION_METHOD_FLAG_NORMAL | GDEXTENSION_METHOD_FLAG_STATIC;
     method.has_return_value = true;
     method.return_value_info = &result;
-    GodotName argument_name;
-    GDExtensionPropertyInfo argument = result;
-    GDExtensionClassMethodArgumentMetadata argument_metadata = GDEXTENSION_METHOD_ARGUMENT_METADATA_INT_IS_INT64;
-    if (integer_argument) {
-        make_name(&argument_name, integer_argument);
-        argument.type = GDEXTENSION_VARIANT_TYPE_INT;
-        argument.name = &argument_name;
-        method.argument_count = 1;
-        method.arguments_info = &argument;
-        method.arguments_metadata = &argument_metadata;
+    GodotName names[2];
+    GDExtensionPropertyInfo arguments[2] = {result, result};
+    GDExtensionClassMethodArgumentMetadata metadata[2];
+    method.argument_count = second_argument ? 2 : (integer_argument ? 1 : 0);
+    for (unsigned i = 0; i < method.argument_count; ++i) {
+        make_name(&names[i], i == 0 ? integer_argument : second_argument);
+        arguments[i].type = GDEXTENSION_VARIANT_TYPE_INT;
+        arguments[i].name = &names[i];
+        metadata[i] = GDEXTENSION_METHOD_ARGUMENT_METADATA_INT_IS_INT64;
+    }
+    if (method.argument_count) {
+        method.arguments_info = arguments;
+        method.arguments_metadata = metadata;
     }
     register_method(library, &class_name, &method);
-
-    if (integer_argument) {
-        get_destructor(GDEXTENSION_VARIANT_TYPE_STRING_NAME)(&argument_name);
+    for (unsigned i = 0; i < method.argument_count; ++i) {
+        get_destructor(GDEXTENSION_VARIANT_TYPE_STRING_NAME)(&names[i]);
     }
     get_destructor(GDEXTENSION_VARIANT_TYPE_STRING)(&hint);
     get_destructor(GDEXTENSION_VARIANT_TYPE_STRING_NAME)(&empty_name);
@@ -351,6 +417,10 @@ void initialize(void *, GDExtensionInitializationLevel level) {
                call_int<foreground_is_desktop>, ptrcall_int<foreground_is_desktop>);
     add_method(class_name, "desktop_state", GDEXTENSION_VARIANT_TYPE_INT,
                call_int<read_desktop_state>, ptrcall_int<read_desktop_state>);
+    add_method(class_name, "set_window_opacity", GDEXTENSION_VARIANT_TYPE_INT,
+               call_with_int<set_window_opacity>, ptrcall_with_int<set_window_opacity>, "handle", "percent");
+    add_method(class_name, "window_occluded", GDEXTENSION_VARIANT_TYPE_INT,
+               call_with_int<window_occluded>, ptrcall_with_int<window_occluded>, "handle");
     add_method(class_name, "remove_window_shadow", GDEXTENSION_VARIANT_TYPE_INT,
                call_with_int<remove_window_shadow>, ptrcall_with_int<remove_window_shadow>, "handle");
     add_method(class_name, "choose_application", GDEXTENSION_VARIANT_TYPE_INT,
@@ -361,6 +431,10 @@ void initialize(void *, GDExtensionInitializationLevel level) {
                call_int<update_support_available>, ptrcall_int<update_support_available>);
     add_method(class_name, "check_for_updates", GDEXTENSION_VARIANT_TYPE_INT,
                call_int<check_for_updates>, ptrcall_int<check_for_updates>);
+    add_method(class_name, "observe_reopen", GDEXTENSION_VARIANT_TYPE_INT,
+               call_int<observe_reopen>, ptrcall_int<observe_reopen>);
+    add_method(class_name, "take_reopen", GDEXTENSION_VARIANT_TYPE_INT,
+               call_int<take_reopen>, ptrcall_int<take_reopen>);
     add_method(class_name, "claim_desktop_instance", GDEXTENSION_VARIANT_TYPE_INT,
                call_int<claim_desktop_instance>, ptrcall_int<claim_desktop_instance>);
     add_method(class_name, "open_login_items", GDEXTENSION_VARIANT_TYPE_INT,
@@ -389,6 +463,11 @@ void deinitialize(void *, GDExtensionInitializationLevel level) {
     make_name(&class_name, CLASS_NAME);
     stop_desktop_observation();
     cancel_weather_location();
+    if (reopen_handler) {
+        [NSAppleEventManager.sharedAppleEventManager removeEventHandlerForEventClass:kCoreEventClass
+            andEventID:kAEReopenApplication];
+        reopen_handler = nil;
+    }
     release_desktop_instance();
     unregister_class(library, &class_name);
     get_destructor(GDEXTENSION_VARIANT_TYPE_STRING_NAME)(&class_name);

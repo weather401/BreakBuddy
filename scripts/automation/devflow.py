@@ -199,12 +199,12 @@ def measure_macos(target, duration, interval):
         executable = runtime_metrics.bundle_executable(Path(target).resolve())
         processes = runtime_metrics.idle_room_processes()
         if len(processes) != 1 or executable not in processes.values():
-            note(label, 'NOT_VERIFIED', 'expected exactly one running IdleRoom process matching that app')
+            note(label, 'NOT_VERIFIED', 'expected exactly one running BreakBuddy process matching that app')
             return 2
         reports = ROOT / 'reports'
         reports.mkdir(exist_ok=True)
         output = reports / (datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f') + '-runtime.csv')
-        print(f'Sampling IdleRoom for {duration:g}s → {output}', flush=True)
+        print(f'Sampling BreakBuddy for {duration:g}s → {output}', flush=True)
         metrics = runtime_metrics.measure(next(iter(processes)), duration, interval, output,
                                           read=runtime_metrics.process_sampler())
     except (OSError, subprocess.TimeoutExpired) as error:
@@ -232,7 +232,7 @@ def run_desktop_check(label, command, timeout, interactive=False):
             return 2
         try:
             if runtime_metrics.idle_room_processes():
-                note(label, 'NOT_VERIFIED', 'IdleRoom is already running; close it before launching a validation build')
+                note(label, 'NOT_VERIFIED', 'BreakBuddy is already running; close it before launching a validation build')
                 return 2
             display_issue = runtime_metrics.desktop_display_issue()
             if display_issue:

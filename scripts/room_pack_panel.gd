@@ -31,7 +31,7 @@ func _ready() -> void:
 	dialog.file_selected.connect(_import_pack)
 	import_button.pressed.connect(func():
 		dialog.title = tr("选择墙面素材的 JSON 清单")
-		dialog.filters = PackedStringArray(["*.json ; " + tr("牛马的一天 素材清单")])
+		dialog.filters = PackedStringArray(["*.json ; " + tr("摸鱼搭子 素材清单")])
 		dialog.popup_centered_ratio())
 	refresh()
 

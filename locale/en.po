@@ -1,21 +1,21 @@
-# English translations for 牛马的一天. Chinese source text also serves as the fallback.
+# English translations for BreakBuddy. Chinese source text also serves as the fallback.
 msgid ""
 msgstr ""
-"Project-Id-Version: 牛马的一天\n"
+"Project-Id-Version: BreakBuddy\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "牛马的一天"
-msgstr "Another Day of the Grind"
+msgid "摸鱼搭子"
+msgstr "BreakBuddy"
 
 msgid "桌宠已经在运行了。\n如果看不见窗口，请检查菜单栏图标，或先退出旧进程再启动。"
 msgstr "The desk pet is already running.\nIf you do not see it, check the menu bar icon, or quit the old process and launch again."
 
-msgid "牛马的一天 · 点击穿透已开启"
-msgstr "Another Day of the Grind · Click-through enabled"
+msgid "摸鱼搭子 · 点击穿透已开启"
+msgstr "BreakBuddy · Click-through enabled"
 
 msgid "隐藏"
 msgstr "Hide"
@@ -34,6 +34,9 @@ msgstr "For example, switch to an app in the Music category and your desk pet wi
 
 msgid "桌面置顶"
 msgstr "Always on Top"
+
+msgid "场景不透明度"
+msgstr "Scene Opacity"
 
 msgid "固定位置"
 msgstr "Lock Position"
@@ -186,13 +189,13 @@ msgid "系统未接受变更"
 msgstr "macOS could not apply the change"
 
 msgid "在系统设置的登录项中批准"
-msgstr "Allow Another Day of the Grind in Login Items in System Settings"
+msgstr "Allow BreakBuddy in Login Items in System Settings"
 
 msgid "当前环境不可用"
 msgstr "Unavailable in this environment"
 
 msgid "开启后，鼠标会点到小屋后面的窗口。\n再次点击菜单栏爪印里的「点击穿透」即可恢复。"
-msgstr "Clicks pass through to the window behind Another Day of the Grind.\nTo turn this off, choose Click-through from the paw icon in the menu bar."
+msgstr "Clicks pass through to the window behind BreakBuddy.\nTo turn this off, choose Click-through from the paw icon in the menu bar."
 
 msgid "知道了"
 msgstr "Got it"
@@ -288,7 +291,7 @@ msgid "右下角"
 msgstr "Bottom right"
 
 msgid "与小屋里正在做的动作同步，只在本机保存每天各分类的累计时长。点击大类可查看小类。"
-msgstr "Another Day of the Grind saves daily totals for the character’s actions on this Mac. Select a category to see its breakdown."
+msgstr "BreakBuddy saves daily totals for the character’s actions on this Mac. Select a category to see its breakdown."
 
 msgid "前一天"
 msgstr "Previous day"
@@ -308,8 +311,8 @@ msgstr "Clear History…"
 msgid "导出活动时长"
 msgstr "Export Activity Time"
 
-msgid "牛马的一天_活动时长.csv"
-msgstr "Another Day of the Grind_Activity.csv"
+msgid "摸鱼搭子_活动时长.csv"
+msgstr "BreakBuddy_Activity.csv"
 
 msgid "清空记录"
 msgstr "Clear history"
@@ -455,6 +458,9 @@ msgstr "Ginger cat"
 msgid "小土狗"
 msgstr "Village Dog"
 
+msgid "无宠物"
+msgstr "No pets"
+
 msgid "猫狗一起"
 msgstr "Cat and dog"
 
@@ -482,8 +488,8 @@ msgstr "Import Wall Art…"
 msgid "选择墙面素材的 JSON 清单"
 msgstr "Select a Wall Art JSON Manifest"
 
-msgid "牛马的一天 素材清单"
-msgstr "Another Day of the Grind asset manifest"
+msgid "摸鱼搭子 素材清单"
+msgstr "BreakBuddy asset manifest"
 
 msgid "尚未导入素材"
 msgstr "No custom wall art imported"
@@ -860,6 +866,9 @@ msgstr "Test Another App"
 msgid "场景大小"
 msgstr "Scene Size"
 
+msgid "恢复默认大小 %d%%"
+msgstr "Restore default size (%d%%)"
+
 msgid "重置"
 msgstr "Reset"
 
@@ -884,8 +893,8 @@ msgstr "App Following Paused"
 msgid "静音"
 msgstr "Mute"
 
-msgid "欢迎来到牛马的一天"
-msgstr "Welcome to Another Day of the Grind"
+msgid "欢迎来到摸鱼搭子"
+msgstr "Welcome to BreakBuddy"
 
 msgid "完成"
 msgstr "Done"
@@ -1070,8 +1079,8 @@ msgstr "Startup"
 msgid "声音"
 msgstr "Sound"
 
-msgid "开启后，登录 macOS 时自动打开牛马的一天。"
-msgstr "Launch Another Day of the Grind when you sign in to macOS."
+msgid "开启后，登录 macOS 时自动打开摸鱼搭子。"
+msgstr "Launch BreakBuddy when you sign in to macOS."
 
 msgid "打开系统登录项"
 msgstr "Open Login Items"
@@ -1201,3 +1210,162 @@ msgstr "中文"
 
 msgid "英文"
 msgstr "English"
+
+msgid "圣诞主题"
+msgstr "Christmas theme"
+
+msgid "显示时段"
+msgstr "Show theme"
+
+msgid "仅 12 月"
+msgstr "December only"
+
+msgid "始终显示"
+msgstr "Always show"
+
+msgid "配乐 · 冬窗"
+msgstr "Music · Winter Window"
+
+msgid "历史记录无法完整读取，原文件已保留。本次新增时长仅在内存中，可导出 CSV。"
+msgstr "Some history could not be read. The original file is protected. Export this session to CSV before quitting."
+
+msgid "保存本机统计"
+msgstr "Save local statistics"
+
+msgid "关闭后仍可联动动作，不再累计活动时长和键鼠次数。已有记录会保留。"
+msgstr "When off, actions still follow your apps. Activity time and input counts stop accumulating. Existing records are kept."
+
+msgid "清空时长…"
+msgstr "Clear activity time…"
+
+msgid "清空今日键鼠次数…"
+msgstr "Clear today’s input counts…"
+
+msgid "清空今日键鼠次数"
+msgstr "Clear today’s input counts"
+
+msgid "删除本机保存的今日键盘和鼠标次数？活动时长会保留。"
+msgstr "Clear today’s key and mouse counts on this Mac? Activity time will be kept."
+
+msgid "已清空今日键鼠次数"
+msgstr "Today’s input counts cleared"
+
+msgid "已关闭统计"
+msgstr "Statistics off"
+
+msgid "点一下同事，打个招呼。"
+msgstr "Click your coworker to say hello."
+
+msgid "点一下猫猫或小狗，打个招呼。"
+msgstr "Click your pet to say hello."
+
+msgid "显示场景"
+msgstr "Show scene"
+
+msgid "音量与配乐  ▾"
+msgstr "Volume and music  ▾"
+
+msgid "音量与配乐  ▴"
+msgstr "Volume and music  ▴"
+
+msgid "预览雨雪，或跟随当地天气。"
+msgstr "Preview rain or snow, or follow local weather."
+
+msgid "指定应用对应的动作，调整切换和休息时间。"
+msgstr "Match apps to actions and adjust delays and breaks."
+
+msgid "管理本机记录，查看、导出或清空统计。"
+msgstr "Control recording, review totals, export or clear data."
+
+msgid "切换到办公室"
+msgstr "Switch to Office"
+
+msgid "切换到小屋"
+msgstr "Switch to Cozy Room"
+
+msgid "已静音。开启场景声音后，音量设置才会生效。"
+msgstr "Muted. Turn on scene sounds to hear these levels."
+
+msgid "深夜"
+msgstr "Late night"
+
+msgid "陪伴概览"
+msgstr "Overview"
+
+msgid "场景与角色"
+msgstr "Scene & Cast"
+
+msgid "桌面与联动"
+msgstr "Desktop & Apps"
+
+msgid "高级设置"
+msgstr "Advanced"
+
+msgid "背景音乐"
+msgstr "Background Music"
+
+msgid "开始陪伴"
+msgstr "Get Started"
+
+msgid "早安，慢慢醒来"
+msgstr "Good morning, take it easy"
+
+msgid "你好，今天也一起加油"
+msgstr "Ready for the day?"
+
+msgid "傍晚好，伸个懒腰吧"
+msgstr "Time for a stretch"
+
+msgid "晚上好，今天辛苦了"
+msgstr "Good evening, nice work today"
+
+msgid "夜深了，记得休息"
+msgstr "It’s late. Time to rest?"
+
+msgid "自动"
+msgstr "Auto"
+
+msgid "冬窗"
+msgstr "Winter Window"
+
+msgid "循环播放"
+msgstr "Plays on repeat"
+
+msgid "圣诞铃声"
+msgstr "Christmas Bells"
+
+msgid "关于摸鱼搭子"
+msgstr "About BreakBuddy"
+
+msgid "工作时，角色陪你敲键盘。休息时，回小屋听雨、逗猫，或在沙发上打个盹。"
+msgstr "Work alongside your pixel companion, then head home to listen to the rain, play with the cat or nap on the sofa."
+
+msgid "由 weather401 开发 · 使用 Godot 引擎"
+msgstr "Created by weather401 with Godot"
+
+msgid "用户隐私保护"
+msgstr "Privacy"
+
+msgid "应用联动与键鼠"
+msgstr "App activity and input"
+
+msgid "角色根据前台应用名称、标识和空闲时间切换动作。键鼠联动只读取系统计数，不记录输入的文字、密码或点击对象。"
+msgstr "Your companion responds to the active app’s name and ID, idle time and system input counters. BreakBuddy does not log typed text, passwords or click targets."
+
+msgid "本机统计与删除"
+msgstr "Local statistics and deletion"
+
+msgid "活动时长、今日键鼠次数和联动规则保存在这台电脑上，不会上传。关闭统计后，角色仍可联动。已有记录会保留，你可以分别清空时长和次数。"
+msgstr "Activity durations, daily input counts and app rules stay on this computer. Turning off statistics keeps app interactions working and retains past totals. You can clear durations and counts separately."
+
+msgid "天气与联网"
+msgstr "Weather and network access"
+
+msgid "模拟天气离线运行。开启当地天气后，MET Norway 会收到所选坐标、请求标识和 IP 地址。选择自动定位时，应用会请求一次位置。"
+msgstr "Simulated weather works offline. Local forecasts send selected coordinates, a request identifier and your IP address to MET Norway. Automatic location requests your position once."
+
+msgid "检查更新或下载时，GitHub 及其下载服务会收到 IP 地址等连接信息。"
+msgstr "When checking for updates or downloading, GitHub and its download services receive connection details such as your IP address."
+
+msgid "检查更新"
+msgstr "Check for Updates"

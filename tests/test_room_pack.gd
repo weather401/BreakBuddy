@@ -30,6 +30,11 @@ func _run() -> void:
 		var plain := room._compose_backdrop(Room.FULL_BACKDROP)
 		room.set_wall_pack(original)
 		var painted := room._compose_backdrop(Room.FULL_BACKDROP)
+		for action in [Room.Activity.IDLE, Room.Activity.WORK]:
+			room.show_layout(Room.Layout.STRIP, Room.Companion.CAT, action)
+			var area := room._backdrop_rect(Rect2i(room.apartment_view()))
+			var changed := plain.get_region(area).get_data() != painted.get_region(area).get_data()
+			_check(changed == (action == Room.Activity.IDLE), "camera crops custom art in world coordinates")
 		_check(plain.get_pixel(181 * room.BACKDROP_DENSITY, 25 * room.BACKDROP_DENSITY) != painted.get_pixel(181 * room.BACKDROP_DENSITY, 25 * room.BACKDROP_DENSITY), "artwork is composited into the full backdrop")
 		_check(plain.get_pixel(0, 0) == painted.get_pixel(0, 0), "outer transparency remains unchanged")
 	var png := FileAccess.get_file_as_bytes("res://examples/wall-pack/poster.png")

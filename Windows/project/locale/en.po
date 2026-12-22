@@ -1,0 +1,1374 @@
+# English translations for BreakBuddy. Chinese source text also serves as the fallback.
+msgid ""
+msgstr ""
+"Project-Id-Version: BreakBuddy\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "摸鱼搭子"
+msgstr "BreakBuddy"
+
+msgid "桌宠已经在运行了。\n如果看不见窗口，请检查系统托盘图标，或先退出旧进程再启动。"
+msgstr "The desk pet is already running.\nIf you do not see it, check the system tray icon, or quit the old process and launch again."
+
+msgid "摸鱼搭子 · 点击穿透已开启"
+msgstr "BreakBuddy · Click-through enabled"
+
+msgid "隐藏"
+msgstr "Hide"
+
+msgid "显示小屋"
+msgstr "Show Cabin"
+
+msgid "摸摸宠物"
+msgstr "Pet the Companion"
+
+msgid "按当前应用切换动作"
+msgstr "Match Actions to Apps"
+
+msgid "例如，切到已归类为「音乐」的应用时，桌宠会开始听歌。"
+msgstr "For example, switch to an app in the Music category and your desk pet will start listening to music."
+
+msgid "桌面置顶"
+msgstr "Always on Top"
+
+msgid "场景不透明度"
+msgstr "Scene Opacity"
+
+msgid "固定位置"
+msgstr "Lock Position"
+
+msgid "点击穿透"
+msgstr "Click-through"
+
+msgid "设置…"
+msgstr "Settings…"
+
+msgid "退出"
+msgstr "Quit"
+
+msgid "检查更新…"
+msgstr "Check for Updates…"
+
+msgid "查看软件版本"
+msgstr "View Software Version"
+
+msgid "概览"
+msgstr "Overview"
+
+msgid "外观"
+msgstr "Appearance"
+
+msgid "行为"
+msgstr "Behavior"
+
+msgid "高级"
+msgstr "Advanced"
+
+msgid "‹ 返回高级"
+msgstr "‹ Back to Advanced"
+
+msgid "高级选项"
+msgstr "Advanced Options"
+
+msgid "联动规则"
+msgstr "App Rules"
+
+msgid "使用统计"
+msgstr "Activity Stats"
+
+msgid "窗外天气"
+msgstr "Window Weather"
+
+msgid "联动规则  ›"
+msgstr "App Rules  ›"
+
+msgid "使用统计  ›"
+msgstr "Activity Stats  ›"
+
+msgid "窗外天气  ›"
+msgstr "Window Weather  ›"
+
+msgid "房间"
+msgstr "Room"
+
+msgid "场景"
+msgstr "Scene"
+
+msgid "控制角色"
+msgstr "Active character"
+
+msgid "宠物"
+msgstr "Companion"
+
+msgid "显示"
+msgstr "Display"
+
+msgid "显示语言"
+msgstr "Language"
+
+msgid "设置页主题"
+msgstr "Settings theme"
+
+msgid "布局"
+msgstr "Layout"
+
+msgid "完整"
+msgstr "Full"
+
+msgid "迷你"
+msgstr "Mini"
+
+msgid "大小"
+msgstr "Size"
+
+msgid "小"
+msgstr "Small"
+
+msgid "标准"
+msgstr "Medium"
+
+msgid "大"
+msgstr "Large"
+
+msgid "窗外时段"
+msgstr "Outdoor lighting"
+
+msgid "动作"
+msgstr "Actions"
+
+msgid "手动动作"
+msgstr "Manual action"
+
+msgid "选择手动动作会关闭「跟随前台应用」"
+msgstr "Selecting a manual action turns off Follow Foreground App."
+
+msgid "工作时自动戴耳机"
+msgstr "Wear headphones while working"
+
+msgid "桌面"
+msgstr "Desktop"
+
+msgid "位置"
+msgstr "Position"
+
+msgid "自由放置可拖到系统托盘下方，也可选择顶部固定位置。"
+msgstr "Drag the room beneath the system tray in Free placement, or choose a top anchor."
+
+msgid "可在系统托盘爪印中关闭点击穿透。"
+msgstr "To turn off click-through, use the paw icon in the system tray."
+
+msgid "全屏时隐藏"
+msgstr "Hide in full screen"
+
+msgid "声音与启动"
+msgstr "Sound & Startup"
+
+msgid "场景声音"
+msgstr "Scene sounds"
+
+msgid "鼠标音色"
+msgstr "Mouse click sound"
+
+msgid "键鼠音量"
+msgstr "Keyboard & Mouse Volume"
+
+msgid "宠物音量"
+msgstr "Pet Volume"
+
+msgid "天气音量"
+msgstr "Weather Volume"
+
+msgid "登录时启动"
+msgstr "Launch at login"
+
+msgid "系统未接受变更"
+msgstr "Windows could not apply the change"
+
+msgid "在系统设置的启动应用中批准"
+msgstr "Allow BreakBuddy in Startup Apps in System Settings"
+
+msgid "当前环境不可用"
+msgstr "Unavailable in this environment"
+
+msgid "开启后，鼠标会点到小屋后面的窗口。\n再次点击系统托盘爪印里的「点击穿透」即可恢复。"
+msgstr "Clicks pass through to the window behind BreakBuddy.\nTo turn this off, choose Click-through from the paw icon in the system tray."
+
+msgid "知道了"
+msgstr "Got it"
+
+msgid "云窗办公室没有宠物"
+msgstr "The office scene has no companion pets."
+
+msgid "云窗办公室中只有选中的角色响应操作"
+msgstr "Only the selected character follows your actions in the office."
+
+msgid "自动联动"
+msgstr "Following apps"
+
+msgid "手动控制"
+msgstr "Manual control"
+
+msgid "工作"
+msgstr "Work"
+
+msgid "看电视"
+msgstr "Watch TV"
+
+msgid "玩游戏"
+msgstr "Play games"
+
+msgid "休息"
+msgstr "Rest"
+
+msgid "待机"
+msgstr "Idle"
+
+msgid "睡觉"
+msgstr "Sleep"
+
+msgid "听音乐"
+msgstr "Listen to music"
+
+msgid "边听歌边工作"
+msgstr "Work with music"
+
+msgid "看电脑视频"
+msgstr "Watch video"
+
+msgid "浏览资讯"
+msgstr "Browse the news"
+
+msgid "离席"
+msgstr "Step away"
+
+msgid "电视游戏"
+msgstr "TV games"
+
+msgid "电脑游戏"
+msgstr "PC games"
+
+msgid "床上玩掌机"
+msgstr "Handheld gaming in bed"
+
+msgid "床上听歌"
+msgstr "Music in bed"
+
+msgid "床上玩手机"
+msgstr "Phone time in bed"
+
+msgid "自由放置"
+msgstr "Free placement"
+
+msgid "左上角"
+msgstr "Top left"
+
+msgid "顶部居中"
+msgstr "Top center"
+
+msgid "右上角"
+msgstr "Top right"
+
+msgid "左侧居中"
+msgstr "Middle left"
+
+msgid "屏幕中央"
+msgstr "Center"
+
+msgid "右侧居中"
+msgstr "Middle right"
+
+msgid "左下角"
+msgstr "Bottom left"
+
+msgid "底部居中"
+msgstr "Bottom center"
+
+msgid "右下角"
+msgstr "Bottom right"
+
+msgid "与小屋里正在做的动作同步，只在本机保存每天各分类的累计时长。点击大类可查看小类。"
+msgstr "BreakBuddy saves daily totals for the character’s actions on this PC. Select a category to see its breakdown."
+
+msgid "前一天"
+msgstr "Previous day"
+
+msgid "后一天"
+msgstr "Next day"
+
+msgid "今天"
+msgstr "Today"
+
+msgid "导出 CSV…"
+msgstr "Export CSV…"
+
+msgid "清空记录…"
+msgstr "Clear History…"
+
+msgid "导出活动时长"
+msgstr "Export Activity Time"
+
+msgid "摸鱼搭子_活动时长.csv"
+msgstr "BreakBuddy_Activity.csv"
+
+msgid "清空记录"
+msgstr "Clear history"
+
+msgid "取消"
+msgstr "Cancel"
+
+msgid "清空活动记录"
+msgstr "Clear Activity History"
+
+msgid "删除本机已经保存的全部分类时长？"
+msgstr "Delete all activity history stored on this device?"
+
+msgid "当天合计 %s"
+msgstr "Daily total: %s"
+
+msgid "这一天还没有记录"
+msgstr "No activity recorded for this day"
+
+msgid "这个大类下暂无小类记录"
+msgstr "No activity recorded in this category"
+
+msgid "点击收起小类"
+msgstr "Hide category breakdown"
+
+msgid "点击查看小类"
+msgstr "Show category breakdown"
+
+msgid "占大类 %d%%"
+msgstr "%d%% of category"
+
+msgid "%s（今天）"
+msgstr "%s (today)"
+
+msgid "已导出活动时长"
+msgstr "Activity time exported"
+
+msgid "导出失败"
+msgstr "Export failed"
+
+msgid "已清空记录"
+msgstr "Activity history cleared"
+
+msgid "清空失败，已保留记录"
+msgstr "Could not clear activity history. Your records were kept."
+
+msgid "娱乐"
+msgstr "Leisure"
+
+msgid "日期"
+msgstr "Date"
+
+msgid "大类"
+msgstr "Category"
+
+msgid "小类"
+msgstr "Activity"
+
+msgid "秒数"
+msgstr "Seconds"
+
+msgid "%d 小时 %d 分"
+msgstr "%d hr %d min"
+
+msgid "%d 分 %d 秒"
+msgstr "%d min %d sec"
+
+msgid "%d 秒"
+msgstr "%d sec"
+
+msgid "疲惫"
+msgstr "Tired"
+
+msgid "平静"
+msgstr "Calm"
+
+msgid "愉快"
+msgstr "Cheerful"
+
+msgid "开心"
+msgstr "Happy"
+
+msgid "放松"
+msgstr "Relaxed"
+
+msgid "悠闲"
+msgstr "At ease"
+
+msgid "安稳"
+msgstr "Peaceful"
+
+msgid "心情"
+msgstr "Mood"
+
+msgid "精力"
+msgstr "Energy"
+
+msgid "专注"
+msgstr "Focus"
+
+msgid "心情 · %s"
+msgstr "Mood · %s"
+
+msgid "状态 · %s"
+msgstr "Status · %s"
+
+msgid "正在%s"
+msgstr "%s"
+
+msgid "最近动作"
+msgstr "Recent activity"
+
+msgid "今天还没有动作记录"
+msgstr "No activity yet today"
+
+msgid "男孩"
+msgstr "Boy"
+
+msgid "女孩"
+msgstr "Girl"
+
+msgid "柔和"
+msgstr "Soft"
+
+msgid "清脆"
+msgstr "Crisp"
+
+msgid "轻声"
+msgstr "Quiet"
+
+msgid "完整小屋"
+msgstr "Full room"
+
+msgid "迷你横条"
+msgstr "Mini strip"
+
+msgid "桌面小人"
+msgstr "Desktop figure"
+
+msgid "橘猫"
+msgstr "Ginger cat"
+
+msgid "小土狗"
+msgstr "Village Dog"
+
+msgid "无宠物"
+msgstr "No pets"
+
+msgid "猫狗一起"
+msgstr "Cat and dog"
+
+msgid "跟随时间"
+msgstr "Follow time of day"
+
+msgid "清晨"
+msgstr "Dawn"
+
+msgid "白天"
+msgstr "Day"
+
+msgid "傍晚"
+msgstr "Dusk"
+
+msgid "夜间"
+msgstr "Night"
+
+msgid "使用墙面素材"
+msgstr "Use custom wall art"
+
+msgid "导入墙面素材…"
+msgstr "Import Wall Art…"
+
+msgid "选择墙面素材的 JSON 清单"
+msgstr "Select a Wall Art JSON Manifest"
+
+msgid "摸鱼搭子 素材清单"
+msgstr "BreakBuddy asset manifest"
+
+msgid "尚未导入素材"
+msgstr "No custom wall art imported"
+
+msgid "导入失败。请核对清单、PNG 和墙面坐标。"
+msgstr "Import failed. Check the manifest, PNG file, and wall coordinates."
+
+msgid "无法保存这套素材。"
+msgstr "Could not save this wall art."
+
+msgid "已导入完整小屋墙面。"
+msgstr "Wall art imported for the full room."
+
+msgid "温馨小屋"
+msgstr "Cozy Room"
+
+msgid "云窗办公室"
+msgstr "Cloudview Office"
+
+msgid "跟随系统"
+msgstr "Match System"
+
+msgid "浅色"
+msgstr "Light"
+
+msgid "深色"
+msgstr "Dark"
+
+msgid "视频"
+msgstr "Video"
+
+msgid "游戏"
+msgstr "Games"
+
+msgid "音乐"
+msgstr "Music"
+
+msgid "切换延时"
+msgstr "Switch delay"
+
+msgid "秒"
+msgstr "sec"
+
+msgid "分钟"
+msgstr "min"
+
+msgid "夜间入睡"
+msgstr "Sleep at night"
+
+msgid "自定义应用规则"
+msgstr "Custom app rules"
+
+msgid "开启「跟随前台应用」后，角色会按当前应用的分类切换动作。例如，把播放器归到「视频」，切到它时角色就会看视频。"
+msgstr "When Follow Active App is on, the character reacts to the active app’s category. For example, put a media player in Video and the character will watch a video when you switch to it."
+
+msgid "应用未被识别或分类不对时，在对应分类点「选应用…」，选中后点「应用设置」。"
+msgstr "For an unrecognized or misclassified app, click Choose App… beside the right category, then click Apply Changes."
+
+msgid "应用未被识别或分类不对时，在对应分类输入应用文件名（.exe），再点「应用设置」。"
+msgstr "For an unrecognized or misclassified app, enter its executable filename in the right category, then click Apply Changes."
+
+msgid "应用文件名（.exe），多个用逗号分隔"
+msgstr "Executable filenames, separated by commas"
+
+msgid "动作切换与休息时间"
+msgstr "Action and Rest Timing"
+
+msgid "选应用…"
+msgstr "Choose App…"
+
+msgid "应用设置"
+msgstr "Apply Changes"
+
+msgid "选择应用的 .exe 文件"
+msgstr "Select an .exe File"
+
+msgid "无法读取所选应用的标识。"
+msgstr "Could not read the selected app’s executable filename."
+
+msgid "所选应用的标识无效。"
+msgstr "The selected app has an invalid executable filename."
+
+msgid "已选择 %s，点击「应用设置」生效。"
+msgstr "Selected %s. Click Apply Changes to save."
+
+msgid "有尚未应用的更改"
+msgstr "You have unapplied changes"
+
+msgid "待机、休息、睡眠时间需要依次递增。"
+msgstr "Set the idle time shorter than the rest time, and the rest time shorter than the sleep time."
+
+msgid "请填写有效的应用文件名（.exe）。"
+msgstr "Enter a valid executable filename."
+
+msgid "%s 出现在多个分类中。"
+msgstr "%s appears in more than one category."
+
+msgid "已应用。"
+msgstr "Changes applied."
+
+msgid "北京"
+msgstr "Beijing"
+
+msgid "上海"
+msgstr "Shanghai"
+
+msgid "杭州"
+msgstr "Hangzhou"
+
+msgid "南京"
+msgstr "Nanjing"
+
+msgid "深圳"
+msgstr "Shenzhen"
+
+msgid "广州"
+msgstr "Guangzhou"
+
+msgid "成都"
+msgstr "Chengdu"
+
+msgid "重庆"
+msgstr "Chongqing"
+
+msgid "武汉"
+msgstr "Wuhan"
+
+msgid "西安"
+msgstr "Xi’an"
+
+msgid "香港"
+msgstr "Hong Kong"
+
+msgid "台北"
+msgstr "Taipei"
+
+msgid "东京"
+msgstr "Tokyo"
+
+msgid "首尔"
+msgstr "Seoul"
+
+msgid "新加坡"
+msgstr "Singapore"
+
+msgid "悉尼"
+msgstr "Sydney"
+
+msgid "伦敦"
+msgstr "London"
+
+msgid "巴黎"
+msgstr "Paris"
+
+msgid "纽约"
+msgstr "New York"
+
+msgid "旧金山"
+msgstr "San Francisco"
+
+msgid "洛杉矶"
+msgstr "Los Angeles"
+
+msgid "西雅图"
+msgstr "Seattle"
+
+msgid "多伦多"
+msgstr "Toronto"
+
+msgid "温哥华"
+msgstr "Vancouver"
+
+msgid "关闭"
+msgstr "Off"
+
+msgid "当地天气"
+msgstr "Local Weather"
+
+msgid "模拟天气"
+msgstr "Simulated Weather"
+
+msgid "当地天气（此版本暂不可用）"
+msgstr "Local Weather (unavailable in this build)"
+
+msgid "当地天气 · 选择城市…"
+msgstr "Local Weather · Choose City…"
+
+msgid "已恢复跟随"
+msgstr "App Following Resumed"
+
+msgid "已切到手动"
+msgstr "Manual Control Enabled"
+
+msgid "手动选择城市无需定位权限。「自动定位」会向 Windows 请求一次位置。"
+msgstr "Choosing a city requires no location permission. Use Current Location asks Windows for your location once."
+
+msgid "MET Norway 会收到粗略坐标与联网 IP。"
+msgstr "MET Norway receives your approximate coordinates and IP address."
+
+msgid "自动定位 · 使用当前位置"
+msgstr "Use Current Location"
+
+msgid "选择城市"
+msgstr "Select a city"
+
+msgid "搜索城市，例如 里约热内卢"
+msgstr "Search cities, e.g. Rio de Janeiro"
+
+msgid "搜索城市"
+msgstr "Search Cities"
+
+msgid "未找到城市，请试试其他拼写或手动输入坐标。"
+msgstr "No cities found. Try another spelling or enter coordinates."
+
+msgid "选择搜索结果"
+msgstr "Choose a Search Result"
+
+msgid "城市索引 · GeoNames（CC BY 4.0）"
+msgstr "City index: GeoNames (CC BY 4.0)"
+
+msgid "手动输入坐标"
+msgstr "Enter coordinates manually"
+
+msgid "自定义地区"
+msgstr "Custom location"
+
+msgid "纬度"
+msgstr "Latitude"
+
+msgid "经度"
+msgstr "Longitude"
+
+msgid "应用"
+msgstr "Apply"
+
+msgid "预报数据已转换为像素窗景。"
+msgstr "The window reflects the forecast in pixel art."
+
+msgid "数据 · MET Norway（CC BY 4.0）"
+msgstr "Weather data: MET Norway (CC BY 4.0)"
+
+msgid "天气服务条款"
+msgstr "Weather Service Terms"
+
+msgid "请输入有效的纬度和经度"
+msgstr "Enter a valid latitude and longitude."
+
+msgid "纬度范围 −90 到 90，经度范围 −180 到 180"
+msgstr "Latitude must be between −90 and 90, and longitude between −180 and 180."
+
+msgid "自动定位不可用，可手动选择城市或输入坐标。"
+msgstr "Location is unavailable. Choose a city or enter coordinates."
+
+msgid "正在定位，请在 Windows 提示中选择是否允许"
+msgstr "Getting your location. Respond to the Windows prompt to continue."
+
+msgid "暂时无法获取位置，请重试或手动选择城市。"
+msgstr "Could not get your location. Try again or choose a city."
+
+msgid "自动定位的附近地区"
+msgstr "Nearby area"
+
+msgid "定位权限未开启，可在 Windows「隐私和安全性 → 位置」中调整，或手动选择城市。"
+msgstr "Allow location access in Windows Privacy & Security → Location Services, or choose a city."
+
+msgid "晴"
+msgstr "Clear"
+
+msgid "多云"
+msgstr "Partly cloudy"
+
+msgid "阴"
+msgstr "Overcast"
+
+msgid "雾"
+msgstr "Fog"
+
+msgid "大雨"
+msgstr "Heavy rain"
+
+msgid "雨夹雪"
+msgstr "Sleet"
+
+msgid "雪"
+msgstr "Snow"
+
+msgid "雷雨"
+msgstr "Thunderstorms"
+
+msgid "小雨"
+msgstr "Light rain"
+
+msgid "中雨"
+msgstr "Moderate rain"
+
+msgid "窗外天气已关闭"
+msgstr "Window weather is off"
+
+msgid "模拟 · %s"
+msgstr "Preview · %s"
+
+msgid "请选择天气位置"
+msgstr "Choose a weather location"
+
+msgid "此版本暂未启用当地天气"
+msgstr "Local weather is unavailable in this build"
+
+msgid "所选地区"
+msgstr "Selected location"
+
+msgid "%s · %s · 当地预报"
+msgstr "%s · %s · Local forecast"
+
+msgid "天气暂不可用，稍后重试"
+msgstr "Weather is unavailable. Try again later."
+
+msgid "显示完整小屋后更新天气"
+msgstr "Weather updates when the full room is visible"
+
+msgid "等待当地预报"
+msgstr "Waiting for the local forecast"
+
+msgid "角色状态"
+msgstr "Character stats"
+
+msgid "前台联动"
+msgstr "Foreground app"
+
+msgid "等待识别前台应用"
+msgstr "Waiting for a foreground app"
+
+msgid "无输入达到设定时间"
+msgstr "The inactivity threshold was reached"
+
+msgid "使用内置应用规则"
+msgstr "Using a built-in app rule"
+
+msgid "等待切换至%s"
+msgstr "Waiting to switch to %s"
+
+msgid "使用自定义应用规则"
+msgstr "Using a custom app rule"
+
+msgid "应用未识别，沿用最近的工作或游戏动作。"
+msgstr "Unrecognized app. Keeping the most recent work or game action."
+
+msgid "编辑此应用规则…"
+msgstr "Edit App Rule…"
+
+msgid "添加此应用规则…"
+msgstr "Add App Rule…"
+
+msgid "保存规则"
+msgstr "Save Rule"
+
+msgid "应用联动规则"
+msgstr "Foreground App Rule"
+
+msgid "选择「%s」触发的动作。"
+msgstr "Choose the action for %s."
+
+msgid "切换到「%s」时，角色将执行下面选定的动作。"
+msgstr "When you switch to %s, your character will use the action selected below."
+
+msgid "角色动作"
+msgstr "Character action"
+
+msgid "在「行为」开启后，切换应用时，角色会按应用规则切换动作。"
+msgstr "Turn this on in Behavior to change your character's action when you switch apps."
+
+msgid "测试其他应用"
+msgstr "Test Another App"
+
+msgid "场景大小"
+msgstr "Scene Size"
+
+msgid "恢复默认大小 %d%%"
+msgstr "Restore default size (%d%%)"
+
+msgid "重置"
+msgstr "Reset"
+
+msgid "鼠标移到场景角落，光标变成斜向箭头时即可拖动缩放。"
+msgstr "To resize, hover over a scene corner and drag when the diagonal arrow appears."
+
+msgid "完整布局"
+msgstr "Full Layout"
+
+msgid "迷你布局"
+msgstr "Mini Layout"
+
+msgid "暂停联动"
+msgstr "Pause App Following"
+
+msgid "恢复自动联动"
+msgstr "Resume App Following"
+
+msgid "联动已暂停"
+msgstr "App Following Paused"
+
+msgid "静音"
+msgstr "Mute"
+
+msgid "欢迎来到摸鱼搭子"
+msgstr "Welcome to BreakBuddy"
+
+msgid "完成"
+msgstr "Done"
+
+msgid "鼠标移到场景顶部或底部中央可打开快捷操作。设置在系统托盘爪印里。"
+msgstr "Hover at the top or bottom center of the scene for quick controls. Open Settings from the system tray paw."
+
+msgid "切换场景"
+msgstr "Switch Scene"
+
+msgid "切换窗外天气"
+msgstr "Change Window Weather"
+
+msgid "切换到男孩"
+msgstr "Switch to Boy"
+
+msgid "切换到女孩"
+msgstr "Switch to Girl"
+
+msgid "选择动作"
+msgstr "Choose an Action"
+
+msgid "临时休息（30 秒）"
+msgstr "Take a 30-Second Break"
+
+msgid "立即恢复跟随"
+msgstr "Resume Following Now"
+
+msgid "临时休息中"
+msgstr "Taking a Break"
+
+msgid "临时休息结束后自动恢复跟随"
+msgstr "App following resumes automatically after the break."
+
+msgid "选择动作（切换为手动）"
+msgstr "Choose an Action (Switch to Manual)"
+
+msgid "跟随应用"
+msgstr "Follow Apps"
+
+msgid "手动"
+msgstr "Manual"
+
+msgid "切换到手动"
+msgstr "Switch to Manual"
+
+msgid "切换到跟随应用"
+msgstr "Switch to Follow Apps"
+
+msgid "关闭天气效果"
+msgstr "Turn Off Weather Effects"
+
+msgid "切换到完整布局"
+msgstr "Switch to Full Layout"
+
+msgid "切换到迷你布局"
+msgstr "Switch to Mini Layout"
+
+msgid "取消静音"
+msgstr "Unmute"
+
+msgid "测试应用识别"
+msgstr "Test App Recognition"
+
+msgid "请切到要测试的应用，再回来查看结果。"
+msgstr "Switch to the app you want to test, then come back for the result."
+
+msgid "测试结果：%s 暂无匹配规则"
+msgstr "%s has no matching app rule."
+
+msgid "测试结果：%s → %s"
+msgstr "Test result: %s → %s"
+
+msgid "没有检测到其他应用，可以再试一次。"
+msgstr "No other app was detected. You can try again."
+
+msgid "专注工作"
+msgstr "Focus at the desk"
+
+msgid "看视频"
+msgstr "Watch video"
+
+msgid "小憩"
+msgstr "Take a nap"
+
+msgid "放空"
+msgstr "Unwind"
+
+msgid "听歌"
+msgstr "Listen to songs"
+
+msgid "玩掌机"
+msgstr "Play handheld games"
+
+msgid "玩手机"
+msgstr "Use phone"
+
+msgid "闭眼休息"
+msgstr "Rest with eyes closed"
+
+msgid "工位闭眼休息"
+msgstr "Doze at the desk"
+
+msgid "沙发看电视"
+msgstr "Watch TV from the sofa"
+
+msgid "躺下小憩"
+msgstr "Lie down for a break"
+
+msgid "窗边放空"
+msgstr "Unwind by the window"
+
+msgid "上床睡觉"
+msgstr "Go to bed"
+
+msgid "沙发听音乐"
+msgstr "Listen on the sofa"
+
+msgid "电脑看视频"
+msgstr "Watch video at the desk"
+
+msgid "沙发小憩"
+msgstr "Rest on the sofa"
+
+msgid "坐下休息"
+msgstr "Take a seated break"
+
+msgid "窗边透气"
+msgstr "Take a window break"
+
+msgid "闭目休息"
+msgstr "Doze at the desk"
+
+msgid "电脑听音乐"
+msgstr "Listen at the desk"
+
+msgid "工位"
+msgstr "Desk"
+
+msgid "电脑娱乐"
+msgstr "At the computer"
+
+msgid "休息区"
+msgstr "Break area"
+
+msgid "电脑"
+msgstr "Computer"
+
+msgid "沙发"
+msgstr "Sofa"
+
+msgid "窗边和床铺"
+msgstr "Window and bed"
+
+msgid "切换宠物"
+msgstr "Change pet"
+
+msgid "今日键鼠"
+msgstr "Today's input"
+
+msgid "键盘 %d 次    ·    鼠标 %d 次"
+msgstr "%d keystrokes    ·    %d mouse clicks"
+
+msgid "休息动作间隔"
+msgstr "Break action interval"
+
+msgid "长休息门槛"
+msgstr "Long break after"
+
+msgid "休息动作间隔、长休息门槛和夜间入睡时间需依次递增。"
+msgstr "Enter increasing times for the break interval, long break, and night sleep."
+
+msgid "权限与启动"
+msgstr "Permissions & Startup"
+
+msgid "权限与启动  ›"
+msgstr "Permissions & Startup  ›"
+
+msgid "开机启动"
+msgstr "Startup"
+
+msgid "声音"
+msgstr "Sound"
+
+msgid "开启后，登录 Windows 时自动打开摸鱼搭子。"
+msgstr "Launch BreakBuddy when you sign in to Windows."
+
+msgid "打开系统启动应用"
+msgstr "Open Startup Apps"
+
+msgid "位置"
+msgstr "Location Services"
+
+msgid "使用自动定位获取天气时需要允许定位。也可以手动选择城市。"
+msgstr "Allow location access for automatic weather, or choose a city manually."
+
+msgid "打开定位设置"
+msgstr "Open Location Settings"
+
+msgid "自动定位天气需要打开 Windows 位置。前台联动和键鼠统计可直接使用。"
+msgstr "Automatic weather needs Windows Location Services. App following and input counts work immediately."
+
+msgid "可在「设置 → 高级 → 权限与启动」开启登录时启动和管理定位。"
+msgstr "Manage login launch and location in Settings → Advanced → Permissions & Startup."
+
+msgid "桌面休息时间"
+msgstr "Desktop break time"
+
+msgid "观看视频"
+msgstr "Watch video"
+
+msgid "系统尚未找到此启动应用。也可在系统设置中手动添加应用。"
+msgstr "Windows has not found this startup entry. You can also add the app in System Settings."
+
+msgid "系统未接受变更。可在系统设置中管理启动应用。"
+msgstr "Windows did not accept the change. Manage startup entrys in System Settings."
+
+msgid "自动定位"
+msgstr "Auto Location"
+
+msgid "获取当前位置"
+msgstr "Get Current Location"
+
+msgid "自动定位不可用"
+msgstr "Auto location unavailable"
+
+msgid "输入城市名称"
+msgstr "Enter a city name"
+
+msgid "搜索"
+msgstr "Search"
+
+msgid "未找到城市"
+msgstr "No cities found"
+
+msgid "等待定位授权…"
+msgstr "Waiting for location permission…"
+
+msgid "正在定位…"
+msgstr "Getting location…"
+
+msgid "已获取当前位置"
+msgstr "Current location ready"
+
+msgid "已获取当前位置，点击「应用」保存。"
+msgstr "Current location found. Click Apply to save it."
+
+msgid "正在使用已保存的位置"
+msgstr "Using your saved location"
+
+msgid "请在「隐私和安全性 → 位置」开启定位服务和桌面应用位置访问，允许本应用获取当前位置。"
+msgstr "In Settings → Privacy & security → Location, enable location services and allow desktop apps to access your location."
+
+msgid "未收到定位授权"
+msgstr "Location permission was not granted"
+
+msgid "无法获取位置，请重试"
+msgstr "Could not get location. Try again."
+
+msgid "设置当地天气…"
+msgstr "Set Up Local Weather…"
+
+msgid "应用文件名（.exe），每行一个"
+msgstr "One .exe filename per line"
+
+msgid "已添加 %s"
+msgstr "Added %s"
+
+msgid "开启自动切换"
+msgstr "Enable Automatic Actions"
+
+msgid "测试识别"
+msgstr "Test Detection"
+
+msgid "从系统托盘爪印关闭"
+msgstr "Turn off from the system tray paw"
+
+msgid "无法更改启动应用"
+msgstr "Could not change the startup entry"
+
+msgid "等待系统批准"
+msgstr "Awaiting system approval"
+
+msgid "未注册启动应用"
+msgstr "Login item not registered"
+
+msgid "未识别 · 沿用动作"
+msgstr "Unrecognized · Keeping action"
+
+msgid "内置规则"
+msgstr "Built-in rule"
+
+msgid "自定义规则"
+msgstr "Custom rule"
+
+msgid "偏好"
+msgstr "Preferences"
+
+msgid "‹ 返回"
+msgstr "‹ Back"
+
+msgid "各项音量"
+msgstr "Volume Controls"
+
+msgid "开启定位权限…"
+msgstr "Enable Location Access…"
+
+msgid "在 Windows 系统设置中管理定位权限"
+msgstr "Manage location access in Windows System Settings"
+
+msgid "中文"
+msgstr "中文"
+
+msgid "英文"
+msgstr "English"
+
+msgid "圣诞主题"
+msgstr "Christmas theme"
+
+msgid "显示时段"
+msgstr "Show theme"
+
+msgid "仅 12 月"
+msgstr "December only"
+
+msgid "始终显示"
+msgstr "Always show"
+
+msgid "配乐 · 冬窗"
+msgstr "Music · Winter Window"
+
+msgid "历史记录无法完整读取，原文件已保留。本次新增时长仅在内存中，可导出 CSV。"
+msgstr "Some history could not be read. The original file is protected. Export this session to CSV before quitting."
+
+msgid "保存本机统计"
+msgstr "Save local statistics"
+
+msgid "关闭后仍可联动动作，不再累计活动时长和键鼠次数。已有记录会保留。"
+msgstr "When off, actions still follow your apps. Activity time and input counts stop accumulating. Existing records are kept."
+
+msgid "清空时长…"
+msgstr "Clear activity time…"
+
+msgid "清空今日键鼠次数…"
+msgstr "Clear today’s input counts…"
+
+msgid "清空今日键鼠次数"
+msgstr "Clear today’s input counts"
+
+msgid "删除本机保存的今日键盘和鼠标次数？活动时长会保留。"
+msgstr "Clear today’s key and mouse counts on this PC? Activity time will be kept."
+
+msgid "已清空今日键鼠次数"
+msgstr "Today’s input counts cleared"
+
+msgid "已关闭统计"
+msgstr "Statistics off"
+
+msgid "点一下同事，打个招呼。"
+msgstr "Click your coworker to say hello."
+
+msgid "点一下猫猫或小狗，打个招呼。"
+msgstr "Click your pet to say hello."
+
+msgid "显示场景"
+msgstr "Show scene"
+
+msgid "音量与配乐  ▾"
+msgstr "Volume and music  ▾"
+
+msgid "音量与配乐  ▴"
+msgstr "Volume and music  ▴"
+
+msgid "预览雨雪，或跟随当地天气。"
+msgstr "Preview rain or snow, or follow local weather."
+
+msgid "指定应用对应的动作，调整切换和休息时间。"
+msgstr "Match apps to actions and adjust delays and breaks."
+
+msgid "管理本机记录，查看、导出或清空统计。"
+msgstr "Control recording, review totals, export or clear data."
+
+msgid "切换到办公室"
+msgstr "Switch to Office"
+
+msgid "切换到小屋"
+msgstr "Switch to Cozy Room"
+
+msgid "已静音。开启场景声音后，音量设置才会生效。"
+msgstr "Muted. Turn on scene sounds to hear these levels."
+
+msgid "深夜"
+msgstr "Late night"
+
+msgid "陪伴概览"
+msgstr "Overview"
+
+msgid "场景与角色"
+msgstr "Scene & Cast"
+
+msgid "桌面与联动"
+msgstr "Desktop & Apps"
+
+msgid "高级设置"
+msgstr "Advanced"
+
+msgid "背景音乐"
+msgstr "Background Music"
+
+msgid "开始陪伴"
+msgstr "Get Started"
+
+msgid "早安，慢慢醒来"
+msgstr "Good morning, take it easy"
+
+msgid "你好，今天也一起加油"
+msgstr "Ready for the day?"
+
+msgid "傍晚好，伸个懒腰吧"
+msgstr "Time for a stretch"
+
+msgid "晚上好，今天辛苦了"
+msgstr "Good evening, nice work today"
+
+msgid "夜深了，记得休息"
+msgstr "It’s late. Time to rest?"
+
+msgid "自动"
+msgstr "Auto"
+
+msgid "冬窗"
+msgstr "Winter Window"
+
+msgid "循环播放"
+msgstr "Plays on repeat"
+
+msgid "圣诞铃声"
+msgstr "Christmas Bells"
+
+msgid "关于摸鱼搭子"
+msgstr "About BreakBuddy"
+
+msgid "工作时，角色陪你敲键盘。休息时，回小屋听雨、逗猫，或在沙发上打个盹。"
+msgstr "Work alongside your pixel companion, then head home to listen to the rain, play with the cat or nap on the sofa."
+
+msgid "由 weather401 开发 · 使用 Godot 引擎"
+msgstr "Created by weather401 with Godot"
+
+msgid "用户隐私保护"
+msgstr "Privacy"
+
+msgid "应用联动与键鼠"
+msgstr "App activity and input"
+
+msgid "角色根据前台程序文件名和空闲时间切换动作。键鼠联动只统计活动次数，不记录输入的文字、密码或点击对象。"
+msgstr "Your companion responds to the active executable name, idle time and input activity counts. BreakBuddy does not log typed text, passwords or click targets."
+
+msgid "本机统计与删除"
+msgstr "Local statistics and deletion"
+
+msgid "活动时长、今日键鼠次数和联动规则保存在这台电脑上，不会上传。关闭统计后，角色仍可联动。已有记录会保留，你可以分别清空时长和次数。"
+msgstr "Activity durations, daily input counts and app rules stay on this computer. Turning off statistics keeps app interactions working and retains past totals. You can clear durations and counts separately."
+
+msgid "天气与联网"
+msgstr "Weather and network access"
+
+msgid "模拟天气离线运行。开启当地天气后，MET Norway 会收到所选坐标、请求标识和 IP 地址。选择自动定位时，应用会请求一次位置。"
+msgstr "Simulated weather works offline. Local forecasts send selected coordinates, a request identifier and your IP address to MET Norway. Automatic location requests your position once."
+
+msgid "检查更新或下载时，GitHub 及其下载服务会收到 IP 地址等连接信息。"
+msgstr "When checking for updates or downloading, GitHub and its download services receive connection details such as your IP address."
+
+msgid "检查更新"
+msgstr "Check for Updates"
+
+msgid "请检查 Windows 定位服务，或手动选择城市。"
+msgstr "Check Windows location services or choose a city manually."

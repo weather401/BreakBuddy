@@ -2,10 +2,6 @@ extends RefCounted
 
 const CENTER := Vector2(169.5, 24.5)
 const BOUNDS := Rect2i(161, 16, 19, 19)
-const WALNUT_EDGE := [
-	Vector2(-7.5, -4.5), Vector2(-4.5, -7.5), Vector2(4.5, -7.5), Vector2(7.5, -4.5),
-	Vector2(7.5, 4.5), Vector2(4.5, 7.5), Vector2(-4.5, 7.5), Vector2(-7.5, 4.5),
-]
 
 var _time: Dictionary
 var _refresh_at := 0
@@ -35,19 +31,22 @@ func paint(canvas: CanvasItem, girl: bool, tint: Color) -> void:
 		hands = Color("#70423b") * tint
 		accent = Color("#ae5f51") * tint
 	else:
-		var outline := PackedVector2Array()
-		for point in WALNUT_EDGE:
-			outline.append(CENTER + point)
-		canvas.draw_colored_polygon(outline, Color("#452e24") * tint)
-		canvas.draw_circle(CENTER, 7.0, Color("#96734f") * tint)
-		canvas.draw_circle(CENTER, 6.25, Color("#ded5b8") * tint)
-		marks = Color("#795e46") * tint
-		hands = Color("#342c2b") * tint
-		accent = Color("#596f79") * tint
+		# A stepped brass bezel catches the light above the recessed blue dial.
+		canvas.draw_circle(CENTER + Vector2(0.6, 0.9), 8.0, Color("#44231b60"))
+		canvas.draw_circle(CENTER, 8.0, Color("#422a21") * tint)
+		canvas.draw_circle(CENTER, 7.5, Color("#ac6637") * tint)
+		canvas.draw_circle(CENTER - Vector2(0.15, 0.25), 7.1, Color("#f1be70") * tint)
+		canvas.draw_circle(CENTER, 6.5, Color("#142531") * tint)
+		canvas.draw_circle(CENTER + Vector2(0, 0.2), 6.0, Color("#284557") * tint)
+		marks = Color("#ffcd78") * tint
+		hands = Color("#fff2ce") * tint
+		accent = Color("#ff7952") * tint
 
 	for tick in 12:
 		var direction := Vector2.UP.rotated(tick * TAU / 12.0)
-		if tick % 3 == 0:
+		if not girl and tick % 3 == 0:
+			canvas.draw_circle(CENTER + direction * 5.1, 0.62, marks)
+		elif tick % 3 == 0:
 			canvas.draw_line(CENTER + direction * 4.55, CENTER + direction * 5.45, marks, 0.65, true)
 		else:
 			canvas.draw_circle(CENTER + direction * 5.25, 0.23, marks)

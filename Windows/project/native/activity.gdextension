@@ -1,0 +1,8 @@
+[configuration]
+entry_symbol = "idle_room_activity_init"
+compatibility_minimum = "4.7"
+reloadable = false
+
+[libraries]
+windows.x86_64 = "res://native/activity.dll"
+macos = "res://native/editor.dylib"

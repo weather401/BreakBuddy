@@ -15,6 +15,32 @@ static func scene_scale(base: Vector2i, available: Vector2i, density: float, per
 	return minf(intended, minf(float(available.x) / base.x, float(available.y) / base.y))
 
 
+# macOS converts window bounds to whole points. Round outward once so the
+# requested size survives that conversion and still contains the entire art.
+static func window_size(base: Vector2i, scale_factor: float, pixels_per_point: float) -> Vector2i:
+	var unit := maxi(1, roundi(pixels_per_point))
+	var pixels := Vector2i((Vector2(base) * scale_factor).ceil())
+	return ((pixels + Vector2i.ONE * (unit - 1)) / unit) * unit
+
+
+static func compact_input_polygon(size: Vector2i, left: float, right: float, grip: Rect2) -> PackedVector2Array:
+	# Construct from the upper left, then mirror toward the actual resize corner.
+	var at_right := grip.position.x > 0
+	var near := size.x - right if at_right else left
+	var far := size.x - left if at_right else right
+	var points := PackedVector2Array([Vector2(0, 0), Vector2(far, 0),
+		Vector2(far, size.y), Vector2(near, size.y)])
+	if near > 0:
+		points.append(Vector2(near, grip.size.y))
+		points.append(Vector2(0, grip.size.y))
+	for i in points.size():
+		if at_right:
+			points[i].x = size.x - points[i].x
+		if grip.position.y > 0:
+			points[i].y = size.y - points[i].y
+	return points
+
+
 static func resize_pivot(anchor: int, bounds: Rect2i, usable: Rect2i) -> Vector2:
 	if anchor != ANCHOR_FREE:
 		var slot := anchor - 1

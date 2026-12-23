@@ -4,9 +4,9 @@
 
 给 Mac 和 Windows 桌面添一间会过日子的像素小屋。你打开编辑器，搭子也坐回电脑前。你切回桌面，它起身去看晚霞。至于猫，从早上九点到现在，它只换过一次睡姿。
 
-[下载 macOS 版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-macOS.zip)　·　[下载 Windows 版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.63/BreakBuddy-0.9.63-Windows-x64.zip)　·　[更新说明](https://github.com/weather401/BreakBuddy/releases/latest)　·　[English](README.en.md)
+[下载 macOS 版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.64/BreakBuddy-0.9.64-macOS.zip)　·　[下载 Windows 版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.64/BreakBuddy-0.9.64-Windows-x64.zip)　·　[更新说明](https://github.com/weather401/BreakBuddy/releases/latest)　·　[English](README.en.md)
 
-![云窗办公室里，夕阳照到两张工位之间，一位同事起身看晚霞，另一位还在写代码](docs/screenshots/breakbuddy/break.webp)
+![云窗办公室里，夕阳照到两张工位之间，一位同事起身看晚霞，另一位还在写代码](docs/screenshots/breakbuddy/break.gif)
 
 ## 摸鱼搭子的五个特色
 
@@ -44,7 +44,7 @@
 
 ### 温馨小屋
 
-![暖黄的落地灯亮着，女孩在画画，橘猫趴在床边，小狗守着沙发](docs/screenshots/breakbuddy/home.webp)
+![女孩从书桌走到床边，蹲下摸摸橘猫，小狗也在屋里溜达](docs/screenshots/breakbuddy/home.gif)
 
 这里的室友有点挑。你点它，它会理你。你给它添了粮，它要先忙完手头的事，再决定什么时候过去吃。
 
@@ -52,7 +52,22 @@
 
 | 雨下大了，窝在沙发里打游戏 | 雪下大了，把掌机带进被窝 |
 | --- | --- |
-| ![雨夜，男孩坐在蓝色扶手椅上玩电视游戏](docs/screenshots/breakbuddy/rain.webp) | ![雪夜，女孩躺在床上玩掌机，窗边亮着节日灯串](docs/screenshots/breakbuddy/console.webp) |
+| ![雨夜，男孩坐在蓝色扶手椅上玩电视游戏](docs/screenshots/breakbuddy/rain.gif) | ![雪夜，女孩躺在床上玩掌机，窗边亮着节日灯串](docs/screenshots/breakbuddy/console.webp) |
+
+### 工作时，也能听见猫叫了
+
+打开 **「设置 → 声音 → 场景声音」**，把宠物音量调高一点。「宠物叫声频率」默认选「正常」。工作时约 3–5 分钟叫一次，看视频、玩游戏或听音乐时约 2–4 分钟，放空时约 1–3 分钟。猫狗一起养时轮流叫。
+
+想安静一点就选「偶尔」，想热闹一点就选「活跃」。选「关闭」仍可听到手动互动时的回应。搭子小憩或睡觉时，屋里会安静下来。
+
+## 圣诞主题 · 窗外落雪，屋里响起铃声
+
+![圣诞树下摆着礼物，窗边挂起彩灯，办公室里的同事走到落雪的窗前又回到工位](docs/screenshots/breakbuddy/christmas.gif)
+
+在 **「设置 → 场景与角色 → 圣诞主题」** 打开节日装饰。默认「仅 12 月」，也可以选「始终显示」，让小屋和办公室全年都留着圣诞树、灯串和礼物。
+
+- **配上铃声。** 在「声音」里开启「场景声音」，调高「背景音乐」音量。装饰出现时播放《圣诞铃声》，平时播放《冬窗》。背景音乐默认静音。
+- **再下一场雪。** 打开天气菜单，选「模拟天气 → 雪」。天气和装饰可以分开选，晴天也能过圣诞。
 
 ## 窗外的天气，听你的还是听预报的？
 
@@ -81,14 +96,14 @@
 
 | 平台与版本 | 安装方法 |
 | --- | --- |
-| [macOS 0.9.62 · macOS 13 及以上 · Apple 芯片与 Intel](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-macOS.zip) | 解压，把 **BreakBuddy.app** 拖到「应用程序」。已通过 Apple 公证。 |
-| [Windows 0.9.63 · Windows 11 x64 · 便携版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.63/BreakBuddy-0.9.63-Windows-x64.zip) | 完整解压到固定目录，双击 **BreakBuddy.exe**。保留同目录的 PCK 和 DLL。 |
+| [macOS 0.9.64 · macOS 13 及以上 · Apple 芯片与 Intel](https://github.com/weather401/BreakBuddy/releases/download/v0.9.64/BreakBuddy-0.9.64-macOS.zip) | 解压，把 **BreakBuddy.app** 拖到「应用程序」。已通过 Apple 公证。 |
+| [Windows 0.9.64 · Windows 11 x64 · 便携版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.64/BreakBuddy-0.9.64-Windows-x64.zip) | 完整解压到固定目录，双击 **BreakBuddy.exe**。保留同目录的 PCK 和 DLL。 |
 
 首次打开，选好场景和角色，点「开始陪伴」。右键桌宠，或点菜单栏、系统托盘里的爪印，就能打开设置。
 
 **Windows 0.9.63** 更新了登录时启动。已开启的用户请先在原目录关闭该选项，退出并更新后重新开启。[升级步骤与启动项检查](docs/releases/v0.9.63.md)
 
-在 Mac 上，右键桌宠即可选择「检查更新…」。[版本说明和 SHA-256 校验文件](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.62)
+在 Mac 上，右键桌宠即可选择「检查更新…」。[版本说明和 SHA-256 校验文件](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.64)
 
 ## 它知道我在摸鱼吗？
 

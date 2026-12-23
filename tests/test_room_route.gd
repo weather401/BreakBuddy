@@ -738,41 +738,46 @@ func _check_pet_calls() -> void:
 	room.show_layout(ROOM.Layout.ROOM, ROOM.Companion.CAT, Activity.WORK)
 	room.set_action_sounds(true)
 	room.set_active(true)
-	room._pet_voice_wait = 0.0
+	_check(room.pet_frequency == ROOM.PetFrequency.NORMAL, "normal pet frequency by default")
+	for kind in [Activity.WORK, Activity.VIDEO, Activity.GAME, Activity.MUSIC, Activity.IDLE]:
+		room.activity = kind
+		var extra := 120 if kind == Activity.WORK else (0 if kind == Activity.IDLE else 60)
+		for level in [ROOM.PetFrequency.OCCASIONAL, ROOM.PetFrequency.NORMAL, ROOM.PetFrequency.ACTIVE]:
+			room.pet_frequency = level
+			var factor: float = [0.0, 2.0, 1.0, 0.5][level]
+			for base in [60, 180]:
+				room._pet_idle_interval = float(base)
+				room._pet_call_progress = 0.0
+				room._pet_voice.stop()
+				var ticks := roundi((base + extra) * factor / room.clock.wait_time)
+				for tick in range(ticks - 1):
+					room._cue_pet_voice()
+				_check(not room._pet_voice.playing, "no early pet call")
+				room._cue_pet_voice()
+				_check(room._pet_voice.playing and room._pet_call_progress == 0.0,
+					"natural call at interval boundary %d/%d/%d" % [kind, level, base])
+	room._pet_voice.stop()
+	room._pet_call_progress = 0.5
+	room.pet_frequency = ROOM.PetFrequency.OFF
 	room._cue_pet_voice()
-	_check(not room._pet_voice.playing, "focus suppresses spontaneous calls")
-	room.activity = Activity.IDLE
-	room._cue_pet_voice()
-	_check(room._pet_voice.stream == ROOM.CAT_MEOW and room._pet_voice.playing, "an awake cat meows occasionally")
-	room._pet_voice_wait = 0.0
-	room._cue_pet_voice()
-	_check(room._pet_voice.stream == ROOM.CAT_MEW, "the next cat call uses the other meow")
-	room.companion = ROOM.Companion.DOG
-	room._pet_call_variants = [0, 0]
-	room._pet_voice_wait = 0.0
-	room._cue_pet_voice()
-	_check(room._pet_voice.stream == ROOM.DOG_BARK, "an awake dog barks occasionally")
+	_check(not room._pet_voice.playing and room._pet_call_progress == 0.5, "off pauses natural calls")
+	room._play_pet_call(false)
+	_check(room._pet_voice.playing and room._pet_call_progress == 0.5, "petting preserves natural progress")
+	room._pet_voice.stop()
+	room.pet_frequency = ROOM.PetFrequency.NORMAL
+	for kind in [Activity.REST, Activity.SLEEP]:
+		room.activity = kind
+		room._cue_pet_voice()
+		_check(not room._pet_voice.playing and room._pet_call_progress == 0.5, "rest pauses calls")
+	room.activity = Activity.WORK
 	room.companion = ROOM.Companion.BOTH
 	room._pet_call_dog = false
 	room._pet_call_variants = [0, 0]
-	room._pet_voice_wait = 0.0
-	room._cue_pet_voice()
-	var first: AudioStream = room._pet_voice.stream
-	room._pet_voice_wait = 0.0
-	room._cue_pet_voice()
-	_check(first == ROOM.DOG_BARK and room._pet_voice.stream == ROOM.CAT_MEOW,
-		"cat and dog take turns and each starts with its own first variant")
-	room._pet_voice_wait = 0.0
-	room._cue_pet_voice()
-	_check(room._pet_voice.stream == ROOM.DOG_YAP, "a cat call does not skip the next dog variant")
-	room.activity = Activity.SLEEP
-	room._pet_voice.stop()
-	room._pet_voice_wait = 0.0
-	room._cue_pet_voice()
-	_check(not room._pet_voice.playing, "sleeping rooms stay quiet")
-	room.preview_pet_call()
-	_check(room._pet_voice.playing and room._pet_voice_wait >= 24.0,
-		"direct preview plays immediately while automatic calls remain infrequent")
+	for stream in [ROOM.DOG_BARK, ROOM.CAT_MEOW, ROOM.DOG_YAP, ROOM.CAT_MEW]:
+		room._pet_voice.stop()
+		room._pet_call_progress = 1.0
+		room._cue_pet_voice()
+		_check(room._pet_voice.playing and room._pet_voice.stream == stream, "species and sounds alternate")
 	room.set_action_sounds(false)
 	room.preview_pet_call()
 	_check(not room._pet_voice.playing, "muting also prevents preview audio")

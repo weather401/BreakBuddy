@@ -4,9 +4,9 @@
 
 Give a corner of your Mac or Windows desktop to a tiny pixel-art household. Open your editor and your buddy pulls up a chair. Switch back to the desktop and they might wander over to catch the sunset. The cat, meanwhile, has rolled over exactly once since nine o’clock.
 
-[Download for Mac](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-macOS.zip) · [Download for Windows](https://github.com/weather401/BreakBuddy/releases/download/v0.9.63/BreakBuddy-0.9.63-Windows-x64.zip) · [Release notes](https://github.com/weather401/BreakBuddy/releases/latest) · [简体中文](README.md)
+[Download for Mac](https://github.com/weather401/BreakBuddy/releases/download/v0.9.64/BreakBuddy-0.9.64-macOS.zip) · [Download for Windows](https://github.com/weather401/BreakBuddy/releases/download/v0.9.64/BreakBuddy-0.9.64-Windows-x64.zip) · [Release notes](https://github.com/weather401/BreakBuddy/releases/latest) · [简体中文](README.md)
 
-![One coworker watches the sunset while the other keeps coding in the Cloudview Office](docs/screenshots/breakbuddy/break.webp)
+![One coworker watches the sunset while the other keeps coding in the Cloudview Office](docs/screenshots/breakbuddy/break.gif)
 
 ## Five things to try with BreakBuddy
 
@@ -44,7 +44,7 @@ Wait for your coworker to stop walking, then click to say hello.
 
 ### Cozy Room
 
-![A girl draws at her desk in the lamplight while an orange cat and a dog settle in for the evening](docs/screenshots/breakbuddy/home.webp)
+![A girl leaves her desk to pet the orange cat by the bed while the dog explores the room](docs/screenshots/breakbuddy/home.gif)
 
 Click a pet and see how it reacts. Fill the bowls and watch the cat take its time getting there. Apparently there’s a very important patch of floor to investigate first.
 
@@ -52,7 +52,22 @@ Move in with the orange cat, the dog, or both. Switch characters and the room ch
 
 | Rain calls for a game on the big screen | Snow calls for a handheld under the covers |
 | --- | --- |
-| ![A boy plays a TV game from a blue armchair on a rainy night](docs/screenshots/breakbuddy/rain.webp) | ![A girl plays a handheld game in bed as snow falls outside](docs/screenshots/breakbuddy/console.webp) |
+| ![A boy plays a TV game from a blue armchair on a rainy night](docs/screenshots/breakbuddy/rain.gif) | ![A girl plays a handheld game in bed as snow falls outside](docs/screenshots/breakbuddy/console.webp) |
+
+### Hear a meow while you work
+
+Turn on **Settings → Sound → Scene sounds** and raise the pet volume. **Pet call frequency** defaults to Normal. Expect a call every 3–5 minutes at work, 2–4 minutes during videos, games or music, and 1–3 minutes while idle. The cat and dog take turns.
+
+Choose Occasional for a quieter room or Frequent for more company. Off still lets pets respond when you pet them. The room stays quiet during naps and sleep.
+
+## Christmas theme · Snow outside, bells inside
+
+![A coworker walks to the snowy window and back as lights hang above the desks and gifts sit under the tree](docs/screenshots/breakbuddy/christmas.gif)
+
+Open **Settings → Scene & Cast → Christmas theme**. The tree, lights and presents appear in both scenes in December by default. Choose **Always show** to keep them year-round.
+
+- **Add music.** Turn on Scene sounds and raise Background Music in Sound settings. You’ll hear *Christmas Bells* when the decorations are up and *Winter Window* the rest of the year. Music starts muted.
+- **Let it snow.** Pick **Simulated Weather → Snow** in the weather menu. Decorations and weather work independently, so you can have a sunny Christmas too.
 
 ## Pick the weather or follow a forecast
 
@@ -81,14 +96,14 @@ Hover over the center of the top or bottom edge of the scene and click the weath
 
 | Platform | Getting started |
 | --- | --- |
-| [macOS 0.9.62 · macOS 13+ · Apple silicon and Intel](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-macOS.zip) | Unzip and drag **BreakBuddy.app** to Applications. Signed with Developer ID and notarized by Apple. |
-| [Windows 0.9.63 · Windows 11 x64 · Portable](https://github.com/weather401/BreakBuddy/releases/download/v0.9.63/BreakBuddy-0.9.63-Windows-x64.zip) | Extract the entire ZIP to a permanent folder. Open **BreakBuddy.exe** with the PCK and DLL alongside it. |
+| [macOS 0.9.64 · macOS 13+ · Apple silicon and Intel](https://github.com/weather401/BreakBuddy/releases/download/v0.9.64/BreakBuddy-0.9.64-macOS.zip) | Unzip and drag **BreakBuddy.app** to Applications. Signed with Developer ID and notarized by Apple. |
+| [Windows 0.9.64 · Windows 11 x64 · Portable](https://github.com/weather401/BreakBuddy/releases/download/v0.9.64/BreakBuddy-0.9.64-Windows-x64.zip) | Extract the entire ZIP to a permanent folder. Open **BreakBuddy.exe** with the PCK and DLL alongside it. |
 
 Choose a room and character on the welcome screen. Right-click the scene or click the paw in the Mac menu bar or Windows system tray to open settings.
 
 **Windows 0.9.63** changes launch at login. Turn it off in your old copy before moving the app, then enable it again after updating. [Upgrade and shortcut checks](docs/releases/v0.9.63.md)
 
-On Mac, right-click your buddy and choose **Check for Updates**. [Release notes and SHA-256 checksums](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.62)
+On Mac, right-click your buddy and choose **Check for Updates**. [Release notes and SHA-256 checksums](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.64)
 
 ## Can my buddy tell when I’m slacking off?
 

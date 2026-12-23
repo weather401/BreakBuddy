@@ -54,6 +54,15 @@ func _run() -> void:
 	desktop._apply_system_language("zh-Hans-CN")
 	var room = desktop.room
 	var audio_config := ConfigFile.new()
+	_check(desktop._restore_pet_frequency(audio_config) == room.PetFrequency.NORMAL, "legacy audio defaults to normal")
+	for bad in [-1, 4, false, "0", []]:
+		audio_config.set_value("audio", "pet_frequency", bad)
+		_check(desktop._restore_pet_frequency(audio_config) == room.PetFrequency.NORMAL, "invalid pet frequency")
+	for level in range(4):
+		audio_config.set_value("audio", "pet_frequency", level)
+		var restored_audio := ConfigFile.new()
+		restored_audio.parse(audio_config.encode_to_text())
+		_check(desktop._restore_pet_frequency(restored_audio) == level, "pet frequency config round trip")
 	_check(desktop._restore_sound_level(audio_config, room.SoundChannel.DESK) == desktop.DEFAULT_SOUND_LEVEL,
 		"missing sound preferences use the quiet default level")
 	audio_config.set_value("audio", "desk_volume", 0)

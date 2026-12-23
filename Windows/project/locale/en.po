@@ -1372,3 +1372,18 @@ msgstr "Check for Updates"
 
 msgid "请检查 Windows 定位服务，或手动选择城市。"
 msgstr "Check Windows location services or choose a city manually."
+
+msgid "宠物叫声频率"
+msgstr "Pet call frequency"
+
+msgid "偶尔"
+msgstr "Occasional"
+
+msgid "正常"
+msgstr "Normal"
+
+msgid "活跃"
+msgstr "Frequent"
+
+msgid "仅影响自然叫声。关闭后，主动摸宠物仍有声音。"
+msgstr "Only affects spontaneous calls. Pets can still respond when you pet them."

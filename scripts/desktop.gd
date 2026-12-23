@@ -394,6 +394,7 @@ func _ready() -> void:
 		room.set_sound_level(channel, _restore_sound_level(preferences, channel))
 	room.set_action_sounds(action_sounds)
 	room.set_desk_audio_profile(_restore_desk_audio_profile(preferences))
+	room.pet_frequency = _restore_pet_frequency(preferences)
 	if automatic:
 		activity = Activity.WORK
 	_record_timeline()
@@ -1884,6 +1885,10 @@ func _add_sound_settings(page: VBoxContainer) -> void:
 	_sound_toggle = _settings_toggle(sound, "场景声音", action_sounds, _set_action_sounds, "sound")
 	var profile := _settings_choice(sound, "鼠标音色", RoomArt.DESK_AUDIO_LABELS, _set_desk_audio_profile, "cursor")
 	profile.select(room.desk_audio_profile)
+	var calls := _settings_choice(sound, "宠物叫声频率", RoomArt.PET_FREQUENCY_LABELS, _set_pet_frequency, "pet")
+	calls.name = "PetFrequency"
+	calls.select(room.pet_frequency)
+	calls.tooltip_text = tr("仅影响自然叫声。关闭后，主动摸宠物仍有声音。")
 	_muted_hint = SettingsTheme.label("已静音。开启场景声音后，音量设置才会生效。", &"SecondaryLabel", 12)
 	_muted_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_muted_hint.visible = not action_sounds
@@ -2390,6 +2395,18 @@ func _set_action_sounds(enabled: bool) -> void:
 func _set_desk_audio_profile(index: int) -> void:
 	room.set_desk_audio_profile(index)
 	_save()
+
+
+func _set_pet_frequency(index: int) -> void:
+	room.pet_frequency = index as RoomArt.PetFrequency
+	_save()
+
+
+static func _restore_pet_frequency(config: ConfigFile) -> RoomArt.PetFrequency:
+	var saved: Variant = config.get_value("audio", "pet_frequency", RoomArt.PetFrequency.NORMAL)
+	if saved is int and saved >= 0 and saved < RoomArt.PET_FREQUENCY_LABELS.size():
+		return saved as RoomArt.PetFrequency
+	return RoomArt.PetFrequency.NORMAL
 
 
 static func _restore_sound_level(config: ConfigFile, channel: int) -> int:
@@ -3312,6 +3329,7 @@ func _save() -> void:
 	preferences.set_value("desktop", "action_sounds", action_sounds)
 	preferences.set_value("desktop", "desk_audio_profile", room.desk_audio_profile)
 	preferences.set_value("desktop", "desk_audio_version", 2)
+	preferences.set_value("audio", "pet_frequency", room.pet_frequency)
 	for channel in SOUND_LEVEL_KEYS.size():
 		preferences.set_value("audio", SOUND_LEVEL_KEYS[channel], room.sound_level(channel))
 	preferences.set_value("activity", "automatic", automatic)

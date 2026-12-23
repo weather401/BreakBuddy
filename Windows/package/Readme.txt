@@ -1,4 +1,4 @@
-摸鱼搭子 BreakBuddy 0.9.63 · Windows 11 x64 便携版
+摸鱼搭子 BreakBuddy 0.9.64 · Windows 11 x64 便携版
 
 完整解压到固定目录，双击 BreakBuddy.exe。请保留同目录的 BreakBuddy.pck 和 activity.dll。
 首次启动在欢迎页选择场景和角色，点击「开始陪伴」。右键场景或点击系统托盘里的爪印打开设置。

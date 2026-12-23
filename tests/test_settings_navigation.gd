@@ -52,6 +52,13 @@ func _run() -> void:
 	d._show_settings()
 	await process_frame
 	_check(d.settings.size == Vector2i(1440, 1068), "short 2x screen reserves the title bar")
+	var calls := d.settings.find_child("PetFrequency", true, false) as OptionButton
+	_check(calls != null and calls.item_count == 4 and calls.selected == 2, "four pet call options default to normal")
+	if calls != null:
+		for index in [0, 1, 3, 2]:
+			calls.select(index)
+			calls.item_selected.emit(index)
+			_check(d.room.pet_frequency == index and not d.action_sounds, "frequency changes without unmuting")
 	for locale in ["en", "zh_CN"]:
 		d._apply_system_language(locale)
 		for mode in [1, 2]:

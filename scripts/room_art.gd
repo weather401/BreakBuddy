@@ -96,6 +96,9 @@ const GOLD := Color("#dfac73")
 enum Layout { ROOM, STRIP, DUO }
 enum Companion { CAT, DOG, BOTH, NONE }
 enum SoundChannel { DESK, PET, WEATHER, MUSIC }
+enum PetFrequency { OFF, OCCASIONAL, NORMAL, ACTIVE }
+const PET_FREQUENCY_LABELS := ["关闭", "偶尔", "正常", "活跃"]
+const PET_CALL_RATES := [0.0, 0.5, 1.0, 2.0]
 enum Display { OFF, LAPTOP, TELEVISION }
 enum ScreenProgram { OFF, WORK, GAME, FILM }
 enum SceneTouch { NONE, CAT, DOG, MUG, LEFT_LAMP, RIGHT_LAMP, FOOD_BOWL, WATER_BOWL, COWORKER, WINDOW }
@@ -264,7 +267,9 @@ var _snore_voice := AudioStreamPlayer.new()
 var _snore_wait := -1.0
 var _rain_level := -1
 var _rain_fade: Tween
-var _pet_voice_wait := 120.0
+var pet_frequency := PetFrequency.NORMAL
+var _pet_call_progress := 0.0
+var _pet_idle_interval := randf_range(60.0, 180.0)
 var _pet_call_variants := [0, 0]
 var _pet_call_index := 0
 var _pet_call_dog := false
@@ -876,8 +881,6 @@ func show_layout(next: int, pet: int, action: int, pose := Apartment.Pose.DEFAUL
 	var change_stage := layout_changed and (next == Layout.DUO or layout == Layout.DUO)
 	var update_pets := not _laid_out or change_stage or companion_changed or settled_preview
 	var animate_pets := _active and _laid_out and not layout_changed and not settled_preview and companion_changed
-	if companion_changed:
-		_pet_voice_wait = minf(_pet_voice_wait, 8.0)
 	if companion_changed and pet == Companion.NONE:
 		_pet_voice.stop()
 	if layout_changed and not apartment and layout == Layout.ROOM:
@@ -1338,7 +1341,7 @@ func welcome_greeting() -> void:
 			_send_pet_to_resident(pet)
 
 
-func pet_apartment_companion() -> bool:
+func pet_apartment_companion(manual := true) -> bool:
 	if not _active or watching_fireworks or not _is_full_apartment() or _pet_visit != null:
 		return false
 	apartment_pet_play.cancel()
@@ -1348,7 +1351,7 @@ func pet_apartment_companion() -> bool:
 		return false
 	# Menu petting should interrupt a sip or window stare, including while resting or asleep.
 	desk_sip = -1.0
-	if _pet_caller == null and _action_sounds and not _is_sleeping() and not _pet_voice.playing:
+	if manual and _action_sounds and not _resident_resting() and not _pet_voice.playing:
 		_play_pet_call(pet.is_dog())
 	_begin_pet_visit(pet)
 	return true
@@ -1380,8 +1383,6 @@ func _send_pet_to_resident(pet: ApartmentPet) -> void:
 		x = route.position.x - side * PET_SEEK_GAP
 	_pet_caller = pet
 	pet.start_seek(clampf(x, PETTING_MARGIN, FULL_SIZE.x - PETTING_MARGIN))
-	if _action_sounds and _active and not _is_sleeping() and _pet_voice_wait <= 2.0:
-		_play_pet_call(pet.is_dog())
 	_update_animation_processing()
 	queue_redraw()
 
@@ -1461,7 +1462,7 @@ func _tick_pet_visit() -> void:
 		if activity == Activity.IDLE:
 			_idle_pet_seconds += clock.wait_time
 			if _idle_pet_seconds >= 24.0:
-				pet_apartment_companion()
+				pet_apartment_companion(false)
 				return
 		if activity not in [Activity.WORK, Activity.SLEEP]:
 			_pet_seek_seconds += clock.wait_time
@@ -1851,15 +1852,24 @@ func _tick_screen_program(delta: float) -> void:
 		film.set_program(_screen_choices[program], _girl_apartment())
 		film.advance(delta)
 
+# Keep the fraction earned when switching activities. Only a natural call
+# starts a new interval, so petting and app switches cannot postpone it.
 func _cue_pet_voice() -> void:
-	if theme != Themes.Style.APARTMENT or companion == Companion.NONE or not _sound_enabled(SoundChannel.PET) or not _active or _resident_resting():
+	if pet_frequency == PetFrequency.OFF or not _active or _resident_resting():
 		return
+	if theme != Themes.Style.APARTMENT or companion == Companion.NONE or not _sound_enabled(SoundChannel.PET):
+		return
+	var interval := _pet_idle_interval
 	if activity == Activity.WORK:
-		return
-	_pet_voice_wait -= clock.wait_time
-	if _pet_voice_wait > 0.0:
+		interval += 120.0
+	elif activity in [Activity.VIDEO, Activity.GAME, Activity.MUSIC]:
+		interval += 60.0
+	_pet_call_progress += clock.wait_time * PET_CALL_RATES[pet_frequency] / interval
+	if _pet_call_progress < 1.0 - 1e-9 or _pet_voice.playing:
 		return
 	preview_pet_call()
+	_pet_call_progress = 0.0
+	_pet_idle_interval = randf_range(60.0, 180.0)
 
 
 func preview_pet_call(prefer_dog := false) -> void:
@@ -1875,7 +1885,6 @@ func preview_pet_call(prefer_dog := false) -> void:
 func _play_pet_call(dog: bool) -> void:
 	if not _sound_enabled(SoundChannel.PET):
 		return
-	_pet_voice_wait = randf_range(180.0, 360.0)
 	_pet_voice.stream = _pet_call_stream(dog)
 	_pet_voice_base_db = 0.0 if dog else -4.0
 	_pet_voice.volume_db = _pet_voice_base_db + _sound_gain_db(SoundChannel.PET)

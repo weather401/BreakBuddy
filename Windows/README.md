@@ -1,12 +1,12 @@
-# BreakBuddy 0.9.63 · Windows 11 x64
+# BreakBuddy 0.9.64 · Windows 11 x64
 
-[下载便携版 / Download portable ZIP](https://github.com/weather401/BreakBuddy/releases/download/v0.9.63/BreakBuddy-0.9.63-Windows-x64.zip) · [项目首页](../README.md) · [English](../README.en.md)
+[下载便携版 / Download portable ZIP](https://github.com/weather401/BreakBuddy/releases/download/v0.9.64/BreakBuddy-0.9.64-Windows-x64.zip) · [项目首页](../README.md) · [English](../README.en.md)
 
 完整解压后运行 `BreakBuddy.exe`，把 `BreakBuddy.pck` 和 `activity.dll` 留在同一目录。右键场景或点击系统托盘的爪印打开设置。联动规则按 EXE 文件名匹配，偏好和记录保存在 `%APPDATA%\BreakBuddy`。
 
 Extract the entire folder and run `BreakBuddy.exe` alongside its PCK and DLL. Open settings from the scene or the tray paw. App rules match executable names. Preferences and local records live in `%APPDATA%\BreakBuddy`.
 
-[0.9.63 更新说明与启动项检查 / Launch at login and upgrade notes](../docs/releases/v0.9.63.md)
+[0.9.64 宠物叫声设置 / Pet call frequency](../docs/releases/v0.9.64.md) · [启动项检查 / Launch at login](../docs/releases/v0.9.63.md)
 
 ## 在 macOS 上交叉构建 / Cross-build on macOS
 
@@ -21,7 +21,7 @@ python3 -m pip install --target tools/pe lief==0.16.6
 ./build.sh
 ```
 
-输出为 `dist/BreakBuddy-0.9.63-Windows-x64.zip` 和同名 SHA-256 文件。脚本编译原生扩展，运行 Godot 测试，导出正式版，写入图标和版本信息，再检查压缩包及资源包启动。日志在 `reports/` 和 `project/reports/`。
+输出为 `dist/BreakBuddy-0.9.64-Windows-x64.zip` 和同名 SHA-256 文件。脚本编译原生扩展，运行 Godot 测试，导出正式版，写入图标和版本信息，再检查压缩包及资源包启动。日志在 `reports/` 和 `project/reports/`。
 
 The build compiles the native extension, runs the Godot tests, exports and brands the executable, then checks the ZIP and starts the resource pack. Look in `dist/` for the portable ZIP and checksum. Logs go to `reports/` and `project/reports/`.
 

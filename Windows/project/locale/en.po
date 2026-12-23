@@ -1175,11 +1175,11 @@ msgstr "Turn off from the system tray paw"
 msgid "无法更改启动应用"
 msgstr "Could not change the startup entry"
 
-msgid "等待系统批准"
-msgstr "Awaiting system approval"
+msgid "已注册，但 Windows 已禁用。请在系统启动应用中启用 BreakBuddy。"
+msgstr "Disabled by Windows. Enable BreakBuddy in Startup Apps."
 
-msgid "未注册启动应用"
-msgstr "Login item not registered"
+msgid "正在使用旧版启动项。关闭再开启可改用启动快捷方式。"
+msgstr "Legacy startup entry. Toggle off and on to switch to a startup shortcut."
 
 msgid "未识别 · 沿用动作"
 msgstr "Unrecognized · Keeping action"

@@ -2287,13 +2287,13 @@ func _refresh_login_item(change_failed := false) -> void:
 	if _login_item_available():
 		current = ClassDB.class_call_static(ActivityTracker.NATIVE_CLASS, &"login_item_status")
 	login_toggle.disabled = current < 0
-	login_toggle.set_pressed_no_signal(current == 1 or current == 2)
+	login_toggle.set_pressed_no_signal(current > 0)
 	if change_failed:
 		login_status_label.text = "无法更改启动应用"
 	elif current == 2:
-		login_status_label.text = "等待系统批准"
+		login_status_label.text = "已注册，但 Windows 已禁用。请在系统启动应用中启用 BreakBuddy。"
 	elif current == 3:
-		login_status_label.text = "未注册启动应用"
+		login_status_label.text = "正在使用旧版启动项。关闭再开启可改用启动快捷方式。"
 	elif current < 0:
 		login_status_label.text = "当前环境不可用"
 	else:

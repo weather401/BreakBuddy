@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="BreakBuddy"
-config/version="0.9.62"
+config/version="0.9.63"
 config/icon="res://art/settings/pause.png"
 config/name_localized={"en": "BreakBuddy", "zh": "摸鱼搭子", "zh_CN": "摸鱼搭子", "zh_TW": "摸鱼搭子"}
 config/use_custom_user_dir=true

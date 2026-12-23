@@ -6,6 +6,7 @@
 #include <commctrl.h>
 #include <objbase.h>
 #include <initguid.h>
+#include <shlobj.h>
 #include <roapi.h>
 #include <winstring.h>
 #include <asyncinfo.h>
@@ -107,30 +108,7 @@ int64_t set_window_opacity(int64_t handle, int64_t percent) {
 #include "input.inc"
 
 constexpr wchar_t run_key[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-bool command(wchar_t *text) {
-    text[0] = L'"';
-    DWORD n = GetModuleFileNameW(nullptr,text+1,32765);
-    if (!n || n >= 32765) return false;
-    text[n+1] = L'"';
-    text[n+2] = 0;
-    return true;
-}
-int64_t login_item_status() {
-    wchar_t text[32768], value[32768];
-    DWORD bytes = sizeof(value);
-    LONG result = RegGetValueW(HKEY_CURRENT_USER,run_key,L"BreakBuddy",RRF_RT_REG_SZ,nullptr,value,&bytes);
-    if (result == ERROR_FILE_NOT_FOUND) return 0;
-    if (result != ERROR_SUCCESS || !command(text)) return -1;
-    return !_wcsicmp(text,value);
-}
-int64_t enable_login_item() {
-    wchar_t text[32768];
-    return command(text) && RegSetKeyValueW(HKEY_CURRENT_USER,run_key,L"BreakBuddy",REG_SZ,text,
-        (wcslen(text)+1)*sizeof(wchar_t)) == ERROR_SUCCESS ? 1 : -1;
-}
-int64_t disable_login_item() {
-    return login_item_status() == 1 && RegDeleteKeyValueW(HKEY_CURRENT_USER,run_key,L"BreakBuddy") == ERROR_SUCCESS ? 0 : -1;
-}
+#include "startup.inc"
 
 #include "location.inc"
 #include "context_menu.inc"

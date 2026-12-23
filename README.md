@@ -4,7 +4,7 @@
 
 给 Mac 和 Windows 桌面添一间会过日子的像素小屋。你打开编辑器，搭子也坐回电脑前。你切回桌面，它起身去看晚霞。至于猫，从早上九点到现在，它只换过一次睡姿。
 
-[下载 macOS 版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-macOS.zip)　·　[下载 Windows 版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-Windows-x64.zip)　·　[更新说明](https://github.com/weather401/BreakBuddy/releases/latest)　·　[English](README.en.md)
+[下载 macOS 版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-macOS.zip)　·　[下载 Windows 版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.63/BreakBuddy-0.9.63-Windows-x64.zip)　·　[更新说明](https://github.com/weather401/BreakBuddy/releases/latest)　·　[English](README.en.md)
 
 ![云窗办公室里，夕阳照到两张工位之间，一位同事起身看晚霞，另一位还在写代码](docs/screenshots/breakbuddy/break.webp)
 
@@ -38,7 +38,18 @@
 | --- | --- |
 | ![雨夜，男孩坐在蓝色扶手椅上玩电视游戏](docs/screenshots/breakbuddy/rain.webp) | ![雪夜，女孩躺在床上玩掌机，窗边亮着节日灯串](docs/screenshots/breakbuddy/console.webp) |
 
-窗外会跟着当地时间天亮、日落。也可以手动点一场大雨，配上雨声，把下午三点过成周五晚上。雨雪都能离线看，偶尔还有烟花。
+## 窗外的天气，听你的还是听预报的？
+
+把鼠标移到场景上沿或下沿的正中间，点天气图标。也可以打开「设置 → 窗外天气」。
+
+- **自己选一场雨。**「模拟天气」离线就能用。晴、多云、阴、雾、小雨、中雨、大雨、雨夹雪、雪、雷雨，共 10 种。想听雨声，到「声音」里开启场景声音，调节天气音量。
+- **跟着城市换天气。** 点「设置当地天气…」，搜索城市，选中后点「应用」，无需定位权限。也可以选「自动定位 → 获取当前位置」，授权一次后点「应用」。窗外会按所选地点的逐小时预报变化。
+- **想看回晴空。** 选「关闭天气效果」。光线仍可跟随本机时间，从清晨变到深夜。
+
+| 天气快捷菜单 | 云窗办公室 · 白天起雾、傍晚大雨、夜里飘雪 |
+| --- | --- |
+| <img src="docs/screenshots/breakbuddy/weather-zh.png" alt="天气快捷菜单" width="168"> | <img src="docs/screenshots/breakbuddy/weather-fog.png" alt="白天，薄雾掩住楼群" width="590"><br><img src="docs/screenshots/breakbuddy/weather-rain.png" alt="傍晚，雨丝斜穿晚霞" width="590"><br><img src="docs/screenshots/breakbuddy/weather-snow.png" alt="雪夜，工位亮起台灯" width="590"> |
+
 
 ## 桌面只剩一个角，也住得下
 
@@ -52,12 +63,14 @@
 
 ## 下载与安装
 
-| 0.9.62 正式版 | 安装方法 |
+| 平台与版本 | 安装方法 |
 | --- | --- |
-| [macOS 13 及以上 · Apple 芯片与 Intel](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-macOS.zip) | 解压，把 **BreakBuddy.app** 拖到「应用程序」。已通过 Apple 公证。 |
-| [Windows 11 x64 · 便携版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-Windows-x64.zip) | 完整解压到固定目录，双击 **BreakBuddy.exe**。保留同目录的 PCK 和 DLL。 |
+| [macOS 0.9.62 · macOS 13 及以上 · Apple 芯片与 Intel](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-macOS.zip) | 解压，把 **BreakBuddy.app** 拖到「应用程序」。已通过 Apple 公证。 |
+| [Windows 0.9.63 · Windows 11 x64 · 便携版](https://github.com/weather401/BreakBuddy/releases/download/v0.9.63/BreakBuddy-0.9.63-Windows-x64.zip) | 完整解压到固定目录，双击 **BreakBuddy.exe**。保留同目录的 PCK 和 DLL。 |
 
 首次打开，选好场景和角色，点「开始陪伴」。右键桌宠，或点菜单栏、系统托盘里的爪印，就能打开设置。
+
+**Windows 0.9.63** 更新了登录时启动。已开启的用户请先在原目录关闭该选项，退出并更新后重新开启。[升级步骤与启动项检查](docs/releases/v0.9.63.md)
 
 在 Mac 上，右键桌宠即可选择「检查更新…」。[版本说明和 SHA-256 校验文件](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.62)
 
@@ -73,4 +86,4 @@
 
 想让它学会转笔、给绿植浇水，还是趁你开会偷偷拆包裹？[来 Issues 说说](https://github.com/weather401/BreakBuddy/issues)。如果遇到故障，请带上系统版本、应用版本和复现步骤。
 
-**0.9.62 源码** · [macOS 工程](project.godot) · [macOS 构建指南](docs/development.md) · [Windows 工程和构建指南](Windows/) · [MIT 许可证](LICENSE)
+**源码** · [macOS 工程](project.godot) · [macOS 构建指南](docs/development.md) · [Windows 工程和构建指南](Windows/) · [MIT 许可证](LICENSE)

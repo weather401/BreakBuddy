@@ -4,7 +4,7 @@
 
 Give a corner of your Mac or Windows desktop to a tiny pixel-art household. Open your editor and your buddy pulls up a chair. Switch back to the desktop and they might wander over to catch the sunset. The cat, meanwhile, has rolled over exactly once since nine o’clock.
 
-[Download for Mac](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-macOS.zip) · [Download for Windows](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-Windows-x64.zip) · [Release notes](https://github.com/weather401/BreakBuddy/releases/latest) · [简体中文](README.md)
+[Download for Mac](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-macOS.zip) · [Download for Windows](https://github.com/weather401/BreakBuddy/releases/download/v0.9.63/BreakBuddy-0.9.63-Windows-x64.zip) · [Release notes](https://github.com/weather401/BreakBuddy/releases/latest) · [简体中文](README.md)
 
 ![One coworker watches the sunset while the other keeps coding in the Cloudview Office](docs/screenshots/breakbuddy/break.webp)
 
@@ -38,7 +38,18 @@ Move in with the orange cat, the dog, or both. Switch characters and the room ch
 | --- | --- |
 | ![A boy plays a TV game from a blue armchair on a rainy night](docs/screenshots/breakbuddy/rain.webp) | ![A girl plays a handheld game in bed as snow falls outside](docs/screenshots/breakbuddy/console.webp) |
 
-Let the light follow your local time or put on a rainstorm and make three in the afternoon feel like Friday night. Rain and snow work offline. Keep an eye out for the occasional fireworks show.
+## Pick the weather or follow a forecast
+
+Hover over the center of the top or bottom edge of the scene and click the weather icon, or open **Settings → Window Weather**.
+
+- **Make it rain offline.** Simulated Weather offers ten options. Pick clear skies, partial cloud, overcast skies, fog, light rain, moderate rain, heavy rain, sleet, snow, or thunderstorms. Turn on scene sounds and adjust the weather volume to hear the rain.
+- **Follow a city.** Choose **Set Up Local Weather…**, search for a city, select it and click **Apply**. No location permission is needed. Alternatively, choose **Auto Location → Get Current Location**, allow a one-time location request and click **Apply**. The view follows the hourly forecast for that location.
+- **Clear the sky.** Choose **Turn Off Weather Effects**. Lighting can still follow your computer’s clock from dawn to late night.
+
+| Weather menu | Cloud Office · daytime fog, evening rain and nighttime snow |
+| --- | --- |
+| <img src="docs/screenshots/breakbuddy/weather-en.png" alt="Weather menu" width="220"> | <img src="docs/screenshots/breakbuddy/weather-fog.png" alt="Fog softens the daytime skyline" width="590"><br><img src="docs/screenshots/breakbuddy/weather-rain.png" alt="Heavy rain at sunset" width="590"><br><img src="docs/screenshots/breakbuddy/weather-snow.png" alt="Desk lamps glow on a snowy night" width="590"> |
+
 
 ## Only a corner to spare?
 
@@ -50,14 +61,16 @@ Let the light follow your local time or put on a rainstorm and make three in the
 - **Click-through** lets you reach a button behind the scene. To pet the cat again, turn it off from the paw in the menu bar or system tray. You can also move or resize the room.
 - **Sound** starts muted on a fresh install. Adjust typing, pets, and weather separately.
 
-## Install BreakBuddy 0.9.62
+## Install BreakBuddy
 
 | Platform | Getting started |
 | --- | --- |
-| [macOS 13+ · Apple silicon and Intel](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-macOS.zip) | Unzip and drag **BreakBuddy.app** to Applications. Signed with Developer ID and notarized by Apple. |
-| [Windows 11 x64 · Portable](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-Windows-x64.zip) | Extract the entire ZIP to a permanent folder. Open **BreakBuddy.exe** with the PCK and DLL alongside it. |
+| [macOS 0.9.62 · macOS 13+ · Apple silicon and Intel](https://github.com/weather401/BreakBuddy/releases/download/v0.9.62/BreakBuddy-0.9.62-macOS.zip) | Unzip and drag **BreakBuddy.app** to Applications. Signed with Developer ID and notarized by Apple. |
+| [Windows 0.9.63 · Windows 11 x64 · Portable](https://github.com/weather401/BreakBuddy/releases/download/v0.9.63/BreakBuddy-0.9.63-Windows-x64.zip) | Extract the entire ZIP to a permanent folder. Open **BreakBuddy.exe** with the PCK and DLL alongside it. |
 
 Choose a room and character on the welcome screen. Right-click the scene or click the paw in the Mac menu bar or Windows system tray to open settings.
+
+**Windows 0.9.63** changes launch at login. Turn it off in your old copy before moving the app, then enable it again after updating. [Upgrade and shortcut checks](docs/releases/v0.9.63.md)
 
 On Mac, right-click your buddy and choose **Check for Updates**. [Release notes and SHA-256 checksums](https://github.com/weather401/BreakBuddy/releases/tag/v0.9.62)
 
@@ -73,4 +86,4 @@ Local weather is optional and off by default. When enabled, MET Norway receives 
 
 Pen spinning? Watering the plants? Opening a suspicious number of parcels while you’re in a meeting? [Tell us in Issues](https://github.com/weather401/BreakBuddy/issues). For bugs, include the OS, app version, and steps to reproduce.
 
-**0.9.62 source** · [macOS project](project.godot) · [Mac build guide](docs/development.md) · [Windows project and build guide](Windows/) · [MIT license](LICENSE)
+**Source code** · [macOS project](project.godot) · [Mac build guide](docs/development.md) · [Windows project and build guide](Windows/) · [MIT license](LICENSE)
